@@ -68,7 +68,8 @@ class DeviceClock:
     not. Anchor on the least-delayed packet seen so far: a packet that would map
     after its own receipt is faster than the anchor, so it becomes the anchor.
     A lag over 1 s means a device reset, a t_ms wrap or a long stall: re-anchor.
-    ponytail: no drift model; at ~50 ppm crystal error the 1 s re-anchor fires every ~5 h.
+    Known limit: clock drift is not modelled. At about 50 ppm crystal error (assumed)
+    the lag reaches 1 s and the clock re-anchors roughly every 5 h.
     """
 
     def __init__(self):
