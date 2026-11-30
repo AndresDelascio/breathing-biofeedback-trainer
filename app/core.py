@@ -172,17 +172,31 @@ class PulseTracker:
         return 60000 * len(self.intervals) / sum(self.intervals)
 
 
+# Artifact beat rejection for the swing: drop a beat whose interval differs from the
+# previous beat's by more than this fraction (the common 20% successive-difference rule
+# for beat-interval cleaning). A missed beat doubles the interval, an extra beat splits it,
+# so both are caught. ASSUMED: not yet checked on recorded beats from this sensor.
+MAX_BEAT_CHANGE = 0.2
+
+
 def hr_swing(beats: list[tuple[float, float]], period_s: float) -> float | None:
     """Heart-rate swing per guided breath (max − min bpm), the size of RSA.
 
     Respiratory sinus arrhythmia: heart rate rises on the inhale and falls on the
     exhale, most strongly near 6 breaths/min, so this is the number paced breathing
-    can change. beats: (session_s, bpm) per beat. Median over the last 5 completed
-    guide cycles with at least 3 beats each; None until there are 2 such cycles.
+    can change. beats: (session_s, bpm) per beat. Beats failing MAX_BEAT_CHANGE are
+    left out. Median over the last 5 completed guide cycles with at least 3 beats
+    each; None until there are 2 such cycles.
     """
     cycles: dict[int, list[float]] = {}
+    previous = None
     for elapsed, bpm in beats:
-        cycles.setdefault(int(elapsed // period_s), []).append(bpm)
+        # Compare with the previous raw beat, not the last kept one, so one bad
+        # first beat cannot lock out every good beat after it.
+        artifact = previous is not None and abs(60 / bpm - 60 / previous) > MAX_BEAT_CHANGE * 60 / previous
+        previous = bpm
+        if not artifact:
+            cycles.setdefault(int(elapsed // period_s), []).append(bpm)
     if not cycles:
         return None
     current = max(cycles)  # still in progress, so not a full breath yet
