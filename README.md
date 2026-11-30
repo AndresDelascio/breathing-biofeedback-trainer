@@ -53,6 +53,8 @@ The project is human-led engineering with AI-assisted implementation. I reviewed
 
 **Software tests:** 23 automated tests, all passing on Windows 11 with Python 3.13 (see [verification](docs/verification.md)). They cover the protocol parser, the guide timing, the device clock, the serial reader (through pyserial's `loop://` port), the breath detector (including a shallow GY-6500 tilt case), the heart-rate swing (including 3% missed beats) and the full GUI in demo mode.
 
+**Requirements and error budget:** [one page](docs/requirements.md) with the numbered requirements, the simulated error budget for the heart-rate swing, and which test covers each requirement.
+
 **Breath detector stress test (SYNTHETIC signals).** Each cell is a 10-minute simulated session with human-like variation: per-breath period jitter (CV), ±25% breath size, a 40:60 inhale:exhale ratio, slow belt drift and sighs. *Shown* is the share of time a rate is displayed after warm-up. *MAE* is the mean error in breaths/min.
 
 | Case | 6/min shown / MAE | 12/min | 18/min |
