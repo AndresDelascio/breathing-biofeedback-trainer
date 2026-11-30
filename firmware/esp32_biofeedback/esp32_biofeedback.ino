@@ -187,8 +187,9 @@ void updateBelt() {
   // on X (sitting) or Z (lying back), so posture only moves the baseline.
   const float tiltDeg = atan2f(ax, az) * RAD_TO_DEG;
   if (isnan(tiltBaselineDeg)) tiltBaselineDeg = tiltDeg;
-  // atan2 jumps from +180 to -180 deg when lying near flat on the back; remainderf wraps
-  // each difference to +-180 so that jump is not read as a 360 deg breath.
+  // atan2 jumps from +180 to -180 deg when the board is near upside down (Z axis pointing
+  // down, e.g. lying face down). remainderf wraps each difference to +-180 deg so that
+  // jump is not read as a 360 deg breath.
   tiltBaselineDeg = remainderf(tiltBaselineDeg + (BELT_PERIOD_MS / (IMU_BASELINE_TAU_S * 1000.0f)) *
                                                      remainderf(tiltDeg - tiltBaselineDeg, 360.0f), 360.0f);
   const float counts = RESP_CENTRE + remainderf(tiltDeg - tiltBaselineDeg, 360.0f) * IMU_COUNTS_PER_DEG;
