@@ -74,7 +74,7 @@ The first version of the detector showed a rate only 26–82% of the time on the
 
 ## Connect real sensors
 
-1. Buy the parts in [the budget](docs/budget.md), one build stage at a time. Estimated total for stages 1–3: **US$15–33** before shipping and tax (planning estimates, not supplier quotes). Stage 1 (pulse sensor only) is US$9–20.
+1. Buy the parts in [the bill of materials](hardware/bom.md): seven Amazon.ca items, **$104.45 CAD** before tax for stages 1–3, including spares and solder (cart prices on November 29, 2026; not ordered yet). It also lists the purpose of each part and the checks to do before building. The original planning ranges by build stage (US$15–33) are in [the budget](docs/budget.md).
 2. Follow [the wiring and belt guide](hardware/wiring.md), including the 3.3 V logic check. For a diagram and a shopping list you can tick off, open [`docs/wiring_bom.html`](docs/wiring_bom.html) in a browser.
 3. Upload [the ESP32 firmware](firmware/README.md).
 4. Install the one USB dependency in a local virtual environment:
@@ -114,7 +114,9 @@ Breathing_Biofeedback_Trainer/
 │   ├── sources.py             Demo generator and USB serial reader
 │   └── requirements.txt       pyserial only; not needed for demo
 ├── firmware/                  ESP32 sketch and pinned PlatformIO build
-├── hardware/wiring.md         ESP32, MAX30102 and GY-6500 belt assembly
+├── hardware/
+│   ├── bom.md                 Parts chosen, prices and purpose of each
+│   └── wiring.md              ESP32, MAX30102 and GY-6500 belt assembly
 ├── docs/                      Protocol, budget, testing plan, verification, review
 ├── tests/                     Unit, serial, GUI and breathing stress tests
 └── sessions/                  Default folder for optional CSV recordings

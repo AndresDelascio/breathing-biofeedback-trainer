@@ -1,6 +1,6 @@
 # Hardware and wiring
 
-Visual version with the wiring diagram, desk setup and a tick-off shopping list: open [`docs/wiring_bom.html`](../docs/wiring_bom.html) in a browser.
+Visual version with the wiring diagram, desk setup and a tick-off shopping list: open [`docs/wiring_bom.html`](../docs/wiring_bom.html) in a browser. The specific parts chosen, with prices and pre-build checks, are in [`bom.md`](bom.md).
 
 ## Choose compatible parts first
 
@@ -10,6 +10,8 @@ Visual version with the wiring diagram, desk setup and a tick-off shopping list:
 - Optional trade study instead of the GY-6500: a **resistive stretch sensor** (conductive rubber cord), a fixed resistor close to its relaxed resistance (initially **10 kΩ**) and one **100 nF capacitor**.
 
 The bare MAX30102 has a 1.8 V core supply and a separate LED supply. A breakout's `VIN` label alone does **not** establish its logic levels. Some boards pull SDA/SCL to 1.8 V; others can pull them to 5 V. For this design, choose a breakout that explicitly supports 3.3 V I²C. If you already own a different breakout, follow its schematic and add the required level shifter instead of connecting it blindly. ESP32 GPIO pins are not 5 V tolerant.
+
+The chosen board (MH-ET LIVE MAX30102, see [`bom.md`](bom.md)) selects its pull-up voltage with a 3-pad solder jumper labelled `1V8` / `3V3`. Make sure it is bridged to `3V3` before connecting it to the ESP32.
 
 ## MAX30102 connections
 
@@ -44,7 +46,7 @@ ASSUMPTION, not yet checked on this board: `NCS` is pulled high on the board so 
 1. Lay the board flat on the belly, just above the navel, over a thin shirt. Chip side facing out, the board's **X axis (printed arrow) pointing toward the head**. Hold it there with the elastic strap, snug but not tight.
 2. Breathing tilts the board forward and back about its left-right (Y) axis. The firmware sends that tilt angle, so sitting upright and lying back both work.
 3. After changing position, the firmware re-centres within one sample. The app then calibrates again for 20 s.
-4. Run the 1 m cable with strain relief to the desk. Long I²C wires at the library's 400 kHz clock can fail. ASSUMPTION: 1 m works with the boards' own pull-ups; if readings drop out, shorten the cable.
+4. Run the cable with strain relief to the desk. Long I²C wires at the library's 400 kHz clock can fail. The chosen build uses about 40 cm (one M-F and one F-F jumper joined per wire, taped). ASSUMPTION: up to 1 m works with the boards' own pull-ups; if readings drop out, shorten the cable.
 
 Set `BELT_SOURCE` near the top of the sketch: `BELT_IMU` (default), `BELT_ADC` for the stretch cord below, or `BELT_NONE` for pulse only.
 

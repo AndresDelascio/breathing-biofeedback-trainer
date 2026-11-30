@@ -319,7 +319,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
     <li><b>Charge-only USB cables</b>Many cables carry power but no data, and no COM port appears. Use one you've synced a phone with.</li>
     <li><b>USB driver</b>The board's USB chip is usually CP2102 or CH340. Windows 11 often installs it. If not, get it from <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers" target="_blank" rel="noopener">Silicon Labs</a> or <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html" target="_blank" rel="noopener">WCH</a>.</li>
     <li><b>Loose headers</b>Cheap MAX30102 boards often ship with the pin header unsoldered. Buy pre-soldered or plan to borrow a soldering iron.</li>
-    <li><b>1.8 V pull-ups</b>Some MAX30102 boards pull SDA and SCL to 1.8 V. Buy one whose listing or schematic says 3.3 V I²C.</li>
+    <li><b>1.8 V pull-ups</b>Some MAX30102 boards pull SDA and SCL to 1.8 V. Buy one whose listing or schematic says 3.3 V I²C. On the MH-ET LIVE board, bridge the <code>1V8</code>/<code>3V3</code> jumper to <code>3V3</code>.</li>
     <li><b>Breadboard width</b>Wide 38-pin ESP32 boards cover every free hole on one side of a standard breadboard. A 30-pin board, or two breadboards side by side, leaves room for wires.</li>
     <li><b>GY-6500 on 3.3 V</b>Feed its <code>VCC</code> from 3V3, never 5 V. ASSUMPTION, not yet checked on this board: <code>NCS</code> is pulled high so the chip stays in I²C mode. If the firmware reports "GY-6500 not found", tie <code>NCS</code> to 3V3.</li>
     <li><b>Belt cable</b>Use stranded wire, twist the four wires together, keep it near 1 m, and add strain relief at the clip so tugging doesn't pull on the pins.</li>
@@ -333,6 +333,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
   <span class="eyebrow">5 · Shopping list</span>
   <h2>Bill of materials, by stage</h2>
   <p class="muted">Prices are planning estimates in <b>US dollars</b> from <code>docs/budget.md</code> (updated November 21, 2026), not live quotes. Buy one stage at a time. Links are searches or product pages, so check the listing against "What to look for" before you buy. Tick items as they arrive; ticks stay in this browser only.</p>
+  <p class="muted">The specific Amazon.ca parts chosen on November 29, 2026 ($104.45 CAD before tax, with the purpose of each) are in <a href="../hardware/bom.md"><code>hardware/bom.md</code></a>.</p>
   <div class="scroll">
     <table class="bom">
       <thead><tr><th><span class="mono">✓</span></th><th>Part</th><th>What to look for</th><th>Qty</th><th>Estimate</th><th>Where to look</th></tr></thead>
