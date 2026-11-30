@@ -17,14 +17,18 @@ Passing these tests verifies software behavior on synthetic inputs. It does **no
 
 | Test | Method | Expected result / record |
 | --- | --- | --- |
-| Electrical check | Inspect board documentation; check rails and divider before attaching sensors | 3.3 V-compatible wiring; no 5 V on GPIO; ADC divider present |
-| Optical discovery | Boot with correctly wired MAX30102 | Ready message at address 0x57; red/IR samples update |
-| Belt alone | Disconnect optical board while power is off, then restart | Optical errors reported; belt raw data continues; no pulse/SpO₂ fabricated |
+| Power check | Before connecting sensors, check 3V3 to GND with a multimeter for a short; confirm nothing connects to 5 V or VIN | No short; both sensor boards on 3V3 only |
+| MAX30102 jumper | Inspect the pull-up jumper before power-on | Jumper on `3V3`, not 1.8 V |
+| I²C discovery | Boot with both sensors wired | `MAX30102 ready` and `GY-6500 ready at 0x68` messages; nothing else on the bus |
+| GY-6500 identity | Same boot | Ready message appears, so `WHO_AM_I` read 0x70. A "not found" message with a board fitted means a wrong part (a GY-521 reads 0x68) or wiring |
+| Belt at rest | Strap the board flat on the belly, keep still | `resp_raw` sits near 2048 and moves with each breath; record its peak-to-peak range |
+| Belt unplugged | Unplug the GY-6500 leads while running, then plug them back in | `GY-6500 not found` info message, `resp_raw` is null and breathing rate clears; readings return within about 1 s of reconnecting |
+| Posture change | Sit up, lean back, stand | `resp_raw` re-centres near 2048 without a reset; record how long it takes |
+| 40 cm belt leads | Breathe and move normally for 5 minutes | No I²C dropouts or "not found" messages; if there are, shorten the leads or twist SDA and SCL with GND |
+| Optical alone | Unplug the MAX30102 while power is off, then restart | Optical error reported; `resp_raw` continues; no pulse/SpO₂ shown |
 | Finger removal | Remove finger after readings settle | Contact false; pulse/SpO₂ clear; belt continues |
 | Optical disturbances | Move finger, change pressure, introduce ordinary ambient light | Record artifacts and invalid windows; note any plausible but wrong readings |
-| Belt disconnect / short | Disconnect sensor with fixed resistor retained; test divider rails safely | No breathing rate for near-zero or near-full-scale ADC input |
-| Flat belt | Leave the belt stationary | No continuing rate after the recent-cycle timeout; no apnea diagnosis |
-| Belt fit | Compare a few comfortable fits over clothing | Smooth changing ADC; no pressure restriction or intermittent connections |
+| Flat belt | Leave the belt stationary on a table | No continuing rate after the recent-cycle timeout; no apnea diagnosis |
 | USB unplug | Unplug during recording | Live readings clear, recording closes, explicit reconnect works |
 | Reset | Press ESP32 reset while connected | Old metric histories clear; reacquisition required |
 | 30-minute run | Record at rest with occasional normal repositioning | No crash/unbounded memory; inspect timing gaps, lost data and drift |
@@ -33,7 +37,7 @@ Passing these tests verifies software behavior on synthetic inputs. It does **no
 
 Use comfortable normal or paced breathing, without forced deep breathing or breath holds. Count complete breaths (belly rise and fall) for **60 seconds** independently of the guide. Wait for the belt calibration and three cycles before evaluating its displayed value. Repeat at several comfortable rates and after re-fitting the belt.
 
-For each trial record: duration, manual count, guide target (if used), displayed rate and its averaging delay, raw ADC range, fit, posture, movement and missing-reading periods. As a **proposed development target**, aim for agreement within **2 breaths/min at rest** after settling. This is an acceptance goal, not demonstrated accuracy. The display averages recent cycles; do not compare it with a single instantaneous breath immediately after changing pace. Investigate harmonics, missed cycles and motion-induced false breaths.
+For each trial record: duration, manual count, guide target (if used), displayed rate and its averaging delay, `resp_raw` range, fit, posture, movement and missing-reading periods. As a **proposed development target**, aim for agreement within **2 breaths/min at rest** after settling. This is an acceptance goal, not demonstrated accuracy. The display averages recent cycles; do not compare it with a single instantaneous breath immediately after changing pace. Investigate harmonics, missed cycles and motion-induced false breaths.
 
 ## Beat detection and heart-rate swing
 

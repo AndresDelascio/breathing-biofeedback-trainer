@@ -127,6 +127,22 @@ class HeartRateSwingTests(unittest.TestCase):
         self.assertIsNone(hr_swing(beats[:20], 10))  # under 2 completed breaths
         self.assertIsNone(hr_swing([], 10))
 
+    def test_missed_beats_do_not_inflate_swing(self):
+        # SIMULATED: true swing 10 bpm (70 ± 5 bpm, 10 s breaths), beats on the 10 ms
+        # sample grid, 3% of beats missed. A missed beat doubles one interval (~35 bpm).
+        rng = random.Random(1)
+        readings = []
+        for _ in range(100):
+            t, detected = rng.uniform(0, 1), []
+            while t < 300:
+                if rng.random() >= 0.03:
+                    detected.append(round(t * 100) * 10)  # ms
+                t += 60 / (70 + 5 * math.sin(2 * math.pi * t / 10))
+            beats = [(b / 1000, 60000 / (b - a)) for a, b in zip(detected, detected[1:])
+                     if 300 <= b - a <= 2000]
+            readings.append(hr_swing(beats, 10))
+        self.assertAlmostEqual(statistics.quantiles(readings, n=10)[-1], 10, delta=1)
+
 
 class BreathingTests(unittest.TestCase):
     def drive(self, rate, seconds=120, invert=False, noisy=False):

@@ -350,7 +350,7 @@ class Trainer:
         if self.session.running:
             settings = self.session.settings
             period = settings.inhale + settings.exhale
-            # ponytail: maps the guide back assuming no pause inside the window.
+            # Known limit: the bands assume the guide was not paused inside the 60 s window.
             start = now - self.session.elapsed(now)
             first = int((now - window_s - start) // period)
             for k in range(max(0, first), int((now - start) // period) + 1):

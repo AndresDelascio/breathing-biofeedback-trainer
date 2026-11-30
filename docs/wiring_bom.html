@@ -332,72 +332,64 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
 <section id="bom">
   <span class="eyebrow">5 · Shopping list</span>
   <h2>Bill of materials, by stage</h2>
-  <p class="muted">Prices are planning estimates in <b>US dollars</b> from <code>docs/budget.md</code> (updated November 21, 2026), not live quotes. Buy one stage at a time. Links are searches or product pages, so check the listing against "What to look for" before you buy. Tick items as they arrive; ticks stay in this browser only.</p>
-  <p class="muted">The specific Amazon.ca parts chosen on November 29, 2026 ($104.45 CAD before tax, with the purpose of each) are in <a href="../hardware/bom.md"><code>hardware/bom.md</code></a>.</p>
+  <p class="muted">These are the parts chosen in <a href="../hardware/bom.md"><code>hardware/bom.md</code></a>, the reference list. Prices are Amazon.ca cart prices in <b>CAD on November 29, 2026</b>, before tax: listed prices, not amounts paid, not ordered yet. The older planning ranges in US dollars are in <a href="budget.md"><code>docs/budget.md</code></a>. Tick items as they arrive; ticks stay in this browser only.</p>
   <div class="scroll">
     <table class="bom">
-      <thead><tr><th><span class="mono">✓</span></th><th>Part</th><th>What to look for</th><th>Qty</th><th>Estimate</th><th>Where to look</th></tr></thead>
+      <thead><tr><th><span class="mono">✓</span></th><th>Part</th><th>Purpose</th><th>Qty</th><th>CAD</th><th>Where</th></tr></thead>
       <tbody>
-        <tr class="group"><td colspan="6">Stage 1 · Bench build · $9–20</td></tr>
-        <tr><td><input type="checkbox" id="b-esp32" aria-label="Bought ESP32 DevKit"></td>
-          <td class="part-name">ESP32 DevKit</td>
-          <td>Original ESP32 (WROOM-32 or WROOM-32E), USB port, headers already soldered. A 30-pin board fits one breadboard best.</td>
-          <td class="num">1</td><td class="num">$5–9</td>
-          <td class="links"><a href="https://www.amazon.ca/s?k=ESP32+WROOM-32+DevKit+30+pin" target="_blank" rel="noopener">Amazon.ca search</a><a href="https://www.digikey.ca/en/products/result?keywords=ESP32-DevKitC-32E" target="_blank" rel="noopener">DigiKey: official DevKitC</a></td></tr>
-        <tr><td><input type="checkbox" id="b-max" aria-label="Bought MAX30102 breakout"></td>
-          <td class="part-name">MAX30102 breakout</td>
-          <td>Pre-assembled board that states a 3.3 V supply <b>and</b> 3.3 V I²C logic. Skip listings that don't say.</td>
-          <td class="num">1</td><td class="num">$3–6</td>
-          <td class="links"><a href="https://www.amazon.ca/s?k=MAX30102+module+3.3V" target="_blank" rel="noopener">Amazon.ca search</a><a href="https://www.sparkfun.com/products/14045" target="_blank" rel="noopener">SparkFun MAX30105 board</a><span class="tag">ASSUMPTION: works unchanged (same library, 0x57)</span></td></tr>
-        <tr><td><input type="checkbox" id="b-jump" aria-label="Bought jumper wires"></td>
-          <td class="part-name">Jumper wires</td>
-          <td>Female-female for stage 1 (board to board, no breadboard). Male-male and male-female for stage 3. A mixed pack covers both.</td>
-          <td class="num">mixed pack</td><td class="num">$1–2</td>
-          <td class="links"><a href="https://www.amazon.ca/s?k=dupont+jumper+wires+assortment" target="_blank" rel="noopener">Amazon.ca search</a></td></tr>
-        <tr><td><input type="checkbox" id="b-usb" aria-label="Bought USB cable"></td>
-          <td class="part-name">USB data cable</td>
-          <td>Matches the board's port (micro-USB or USB-C). Must carry data. Reuse one if you have it.</td>
-          <td class="num">1</td><td class="num">$0–3</td>
+        <tr class="group"><td colspan="6">Stages 1–3 · chosen parts · $104.45 CAD</td></tr>
+        <tr><td><input type="checkbox" id="b-esp32" aria-label="Bought ELEGOO ESP-32 board, USB-C, CP2102"></td>
+          <td class="part-name">ELEGOO ESP-32 board, USB-C, CP2102</td>
+          <td>The trainer: reads both sensors on I²C (GPIO21/22) and streams JSON over USB. Classic ESP32-WROOM-32, 30 pins. Second board is a spare.</td>
+          <td class="num">2-pack</td><td class="num">22.99</td>
+          <td class="links"><a href="https://www.amazon.ca/dp/B0D8T7Z1P5" target="_blank" rel="noopener">Amazon.ca listing</a></td></tr>
+        <tr><td><input type="checkbox" id="b-max" aria-label="Bought MAX30102 board (MH-ET LIVE)"></td>
+          <td class="part-name">MAX30102 board (MH-ET LIVE)</td>
+          <td>Fingertip pulse sensor, I²C 0x57. Set the pull-up jumper to <code>3V3</code> before power-on. Extras are spares.</td>
+          <td class="num">5-pack</td><td class="num">25.00</td>
+          <td class="links"><a href="https://www.amazon.ca/dp/B0DZP6X86Y" target="_blank" rel="noopener">Amazon.ca listing</a></td></tr>
+        <tr><td><input type="checkbox" id="b-imu" aria-label="Bought Robojax GY-6500 (MPU-6500)"></td>
+          <td class="part-name">Robojax GY-6500 (MPU-6500)</td>
+          <td>Breathing sensor, I²C 0x68, strapped flat on the belly. A GY-521 (MPU-6050) is not a drop-in: it reports a different <code>WHO_AM_I</code>.</td>
+          <td class="num">1</td><td class="num">14.20</td>
+          <td class="links"><a href="https://www.amazon.ca/dp/B0GX7VWZ34" target="_blank" rel="noopener">Amazon.ca listing</a></td></tr>
+        <tr><td><input type="checkbox" id="b-bb" aria-label="Bought 830-point breadboards"></td>
+          <td class="part-name">830-point breadboards</td>
+          <td>Stage 3 wiring base. Two side by side hold the ESP32 and the shared I²C bus.</td>
+          <td class="num">3-pack</td><td class="num">13.59</td>
+          <td class="links"><a href="https://www.amazon.ca/dp/B09CH1DN7V" target="_blank" rel="noopener">Amazon.ca listing</a></td></tr>
+        <tr><td><input type="checkbox" id="b-jump" aria-label="Bought Dupont jumpers, 20 cm (M-M, M-F, F-F)"></td>
+          <td class="part-name">Dupont jumpers, 20 cm (M-M, M-F, F-F)</td>
+          <td>F-F for stage 1, M-M and M-F for stage 3. One M-F joined to one F-F and taped makes each belt lead (about 40 cm).</td>
+          <td class="num">120</td><td class="num">8.75</td>
+          <td class="links"><a href="https://www.amazon.ca/dp/B08TWSV2DY" target="_blank" rel="noopener">Amazon.ca listing</a></td></tr>
+        <tr><td><input type="checkbox" id="b-strap" aria-label="Bought Elastic hook-and-loop straps, 61 × 5 cm"></td>
+          <td class="part-name">Elastic hook-and-loop straps, 61 × 5 cm</td>
+          <td>One is the belly belt, one holds the fingertip lightly on the MAX30102.</td>
+          <td class="num">4-pack</td><td class="num">12.31</td>
+          <td class="links"><a href="https://www.amazon.ca/dp/B099RNRT7Z" target="_blank" rel="noopener">Amazon.ca listing</a></td></tr>
+        <tr><td><input type="checkbox" id="b-solder" aria-label="Bought 63/37 rosin-core solder, 0.8 mm"></td>
+          <td class="part-name">63/37 rosin-core solder, 0.8 mm</td>
+          <td>Solder the loose header pins on both sensor boards.</td>
+          <td class="num">18 g</td><td class="num">7.61</td>
+          <td class="links"><a href="https://www.amazon.ca/dp/B00425DZGK" target="_blank" rel="noopener">Amazon.ca listing</a></td></tr>
+        <tr><td><input type="checkbox" id="b-usb" aria-label="Have USB-C data cable"></td>
+          <td class="part-name">USB-C data cable</td>
+          <td>Board to laptop. Must carry data: a charge-only cable shows no COM port. Not in the order.</td>
+          <td class="num">1</td><td class="num muted">not priced</td>
           <td class="links muted">Reuse</td></tr>
-        <tr class="group"><td colspan="6">Stage 2 · Steady finger · $1–2 plus printing</td></tr>
-        <tr><td><input type="checkbox" id="b-velcro" aria-label="Bought hook-and-loop strap"></td>
-          <td class="part-name">Hook-and-loop strap roll</td>
-          <td>Narrow Velcro strap to hold the fingertip on the sensor. The same roll closes the stage 3 belt.</td>
-          <td class="num">1 roll</td><td class="num">$1–2</td>
-          <td class="links"><a href="https://www.amazon.ca/s?k=hook+and+loop+cable+strap+roll" target="_blank" rel="noopener">Amazon.ca search</a></td></tr>
         <tr><td><input type="checkbox" id="b-print" aria-label="Have 3D printer access"></td>
-          <td class="part-name">3D printing</td>
-          <td>Finger cradle (stage 2) and belt clip for the GY-6500 (stage 3). PLA or PETG is fine. CAD not drawn yet.</td>
-          <td class="num">2 parts</td><td class="num muted">not estimated</td>
+          <td class="part-name">3D printing (optional)</td>
+          <td>Finger cradle (stage 2) and belt clip (stage 3). The straps work without them. CAD not drawn yet.</td>
+          <td class="num">2 parts</td><td class="num muted">not priced</td>
           <td class="links muted">Library or makerspace</td></tr>
-        <tr class="group"><td colspan="6">Stage 3 · Motion-sensor belt · $5–11 · firmware written, not hardware-tested</td></tr>
-        <tr><td><input type="checkbox" id="b-imu" aria-label="Have GY-6500 board"></td>
-          <td class="part-name">GY-6500 board (MPU-6500)</td>
-          <td>Accelerometer and gyro on I²C, address 0x68. Included in the ELEGOO ESP32 starter kit. A GY-521 (MPU-6050) is not a drop-in: it reports a different <code>WHO_AM_I</code>.</td>
-          <td class="num">1</td><td class="num">$2–4</td>
-          <td class="links"><a href="https://www.amazon.ca/s?k=GY-6500+MPU-6500" target="_blank" rel="noopener">Amazon.ca search</a></td></tr>
-        <tr><td><input type="checkbox" id="b-cable" aria-label="Bought 4-wire cable"></td>
-          <td class="part-name">4-wire belt cable</td>
-          <td>Stranded, about 1 m, 22–26 AWG. Four long jumper wires twisted together also work.</td>
-          <td class="num">1 m</td><td class="num">$1–3</td>
-          <td class="links"><a href="https://www.amazon.ca/s?k=4+conductor+stranded+wire+24+AWG" target="_blank" rel="noopener">Amazon.ca search</a></td></tr>
-        <tr><td><input type="checkbox" id="b-bb" aria-label="Bought breadboard"></td>
-          <td class="part-name">Breadboard</td>
-          <td>Full size, 830 tie-points. Joins both sensors to the same four ESP32 pins.</td>
-          <td class="num">1</td><td class="num">$1–2</td>
-          <td class="links"><a href="https://www.amazon.ca/s?k=830+point+breadboard" target="_blank" rel="noopener">Amazon.ca search</a></td></tr>
-        <tr><td><input type="checkbox" id="b-strap" aria-label="Bought elastic band"></td>
-          <td class="part-name">Elastic band</td>
-          <td>Soft, 3–5 cm wide, long enough to go around your waist. The Velcro roll closes it.</td>
-          <td class="num">1</td><td class="num">$1–2</td>
-          <td class="links"><a href="https://www.amazon.ca/s?k=elastic+band+sewing+5cm" target="_blank" rel="noopener">Amazon.ca search</a></td></tr>
-        <tr class="group"><td colspan="6">Stage 4 · Reference · about $90, or borrow</td></tr>
+        <tr class="group"><td colspan="6">Stage 4 · Reference · about US$90 (planning estimate), or borrow</td></tr>
         <tr><td><input type="checkbox" id="b-ref" aria-label="Have chest-strap reference"></td>
           <td class="part-name">Chest-strap heart-rate monitor</td>
           <td>Must give <b>beat-to-beat (RR) intervals</b>, not just average heart rate. The Polar H10 is a common research reference. You also need a way to log its data; not set up yet.</td>
           <td class="num">1</td><td class="num">≈$90</td>
           <td class="links"><a href="https://www.amazon.ca/s?k=Polar+H10" target="_blank" rel="noopener">Amazon.ca search</a><span class="links muted">or borrow</span></td></tr>
-        <tr class="group"><td colspan="6">Optional · Stretch-cord trade study · $4–9</td></tr>
+        <tr class="group"><td colspan="6">Optional · Stretch-cord trade study · US$4–9 (planning estimate)</td></tr>
         <tr><td><input type="checkbox" id="b-cord" aria-label="Bought stretch cord"></td>
           <td class="part-name">Stretch cord</td>
           <td>Conductive rubber cord whose resistance rises when stretched. A short segment is enough.</td>
@@ -431,11 +423,11 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
     </table>
   </div>
   <div class="total">
-    <span>Stages 1–3, planning estimate (USD)</span>
-    <strong>$15–33</strong>
+    <span>Stages 1–3, chosen parts, CAD before tax</span>
+    <strong>$104.45</strong>
     <span id="bought" aria-live="polite">0 of 17 ticked</span>
   </div>
-  <p class="muted">Excludes the stage 4 strap (about $90, or borrow one), the optional cord study ($4–9), shipping, tax, conversion to CAD, printing and tools. An electronics starter kit often covers the breadboard, jumper wires, resistors and capacitor in one box.</p>
+  <p class="muted">Excludes the stage 4 strap and the optional cord study (US$ planning estimates from <code>docs/budget.md</code>), tax, printing and tools. The soldering iron and multimeter are already owned.</p>
 </section>
 
 <section id="power-on">
@@ -450,12 +442,12 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
     <li>Open Serial Monitor at <b>115200 baud</b>. Look for the ready message and JSON lines.</li>
     <li>Check that <code>finger</code> changes when you touch the sensor. With the GY-6500 fitted, <code>resp_raw</code> sits near 2048 when still and moves smoothly as you breathe. Look for <code>GY-6500 ready at 0x68</code> at boot.</li>
     <li><b>Close Serial Monitor</b>, start the app, pick the COM port and click <b>Connect USB</b>.</li>
-    <li>Sit still. Heart rate appears after three beats. Without a belt, breathing rate shows <code>—</code>; with the cord, it calibrates over about 20 seconds plus three full breaths.</li>
+    <li>Sit still. Heart rate appears after three beats. Without a belt, breathing rate shows <code>—</code>; with the GY-6500 belt, it calibrates over about 20 seconds plus three full breaths.</li>
   </ol>
 </section>
 
 <footer>
-  <span>Source of truth: <code>hardware/wiring.md</code>, <code>docs/budget.md</code> and <code>firmware/README.md</code>. Check each part against its supplier's schematic.</span>
+  <span>Source of truth: <code>hardware/wiring.md</code>, <code>hardware/bom.md</code> and <code>firmware/README.md</code>. Check each part against its supplier's schematic.</span>
   <span>References: <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/MAX30102.pdf" target="_blank" rel="noopener">MAX30102 datasheet</a> · <a href="https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf" target="_blank" rel="noopener">ESP32 datasheet</a> · <a href="https://github.com/sparkfun/SparkFun_MAX3010x_Sensor_Library" target="_blank" rel="noopener">SparkFun MAX3010x library</a></span>
 </footer>
 </div>

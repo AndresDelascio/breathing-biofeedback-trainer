@@ -22,7 +22,7 @@ class GuiTests(unittest.TestCase):
         self.app = Trainer(self.root)
         self.root.after_cancel(self.app.after_id)
         self.root.update_idletasks()
-        self.base = time.monotonic()
+        self.base = float(int(time.monotonic()))  # whole seconds: base + 5 - base is exactly 5, so the 30 s boundary checks cannot fail on float rounding
         self.app.source = DemoSource(self.base)
 
     def tearDown(self):

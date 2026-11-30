@@ -1,8 +1,10 @@
 # Breathing Biofeedback Trainer
 
+[![CI](https://github.com/AndresDelascio/breathing-biofeedback-trainer/actions/workflows/ci.yml/badge.svg)](https://github.com/AndresDelascio/breathing-biofeedback-trainer/actions/workflows/ci.yml)
+
 A low-cost desktop trainer that paces your breathing and shows, breath by breath, how your heart rate responds. An ESP32 reads a fingertip pulse sensor and a motion sensor strapped to the belly and streams both to a Python app over USB. A built-in demo mode lets you try it before buying any parts.
 
-**Status:** software done and covered by 22 automated tests; ESP32 firmware compiles; not yet tested on hardware or a person.
+**Status:** software done and covered by 23 automated tests; ESP32 firmware compiled on 2026-11-23 (the later tilt wrap edit is not rebuilt yet); not yet tested on hardware or a person.
 
 ![Application preview with simulated readings](docs/demo_preview.png)
 
@@ -51,7 +53,9 @@ The project is human-led engineering with AI-assisted implementation. I reviewed
 
 ## Evidence
 
-**Software tests:** 22 automated tests, all passing on Windows 11 with Python 3.13 (see [verification](docs/verification.md)). They cover the protocol parser, the guide timing, the device clock, the serial reader (through pyserial's `loop://` port), the breath detector (including a shallow GY-6500 tilt case), the heart-rate swing and the full GUI in demo mode.
+**Software tests:** 23 automated tests, all passing on Windows 11 with Python 3.13 (see [verification](docs/verification.md)). They cover the protocol parser, the guide timing, the device clock, the serial reader (through pyserial's `loop://` port), the breath detector (including a shallow GY-6500 tilt case), the heart-rate swing (including 3% missed beats) and the full GUI in demo mode.
+
+**Requirements and error budget:** [one page](docs/requirements.md) with the numbered requirements, the simulated error budget for the heart-rate swing, and which test covers each requirement.
 
 **Breath detector stress test (SYNTHETIC signals).** Each cell is a 10-minute simulated session with human-like variation: per-breath period jitter (CV), ±25% breath size, a 40:60 inhale:exhale ratio, slow belt drift and sighs. *Shown* is the share of time a rate is displayed after warm-up. *MAE* is the mean error in breaths/min.
 
@@ -70,7 +74,7 @@ The first version of the detector showed a rate only 26–82% of the time on the
 .\.venv\Scripts\python.exe tests\test_breathing_stress.py
 ```
 
-**Not yet measured:** nothing in this repo has been tested on a person or a physical sensor. The firmware, including the GY-6500 belt code, compiles with PlatformIO (7% RAM, 23% flash), but its tilt scale (`IMU_COUNTS_PER_DEG = 200`) is an estimate. Belt accuracy against manual counts and pulse against a reference oximeter are still open. The [testing plan](docs/testing_plan.md) lists the procedure.
+**Not yet measured:** nothing in this repo has been tested on a person or a physical sensor. The firmware, including the GY-6500 belt code, compiled with PlatformIO on 2026-11-23 (7% RAM, 23% flash; the later tilt wrap edit is not rebuilt yet), but its tilt scale (`IMU_COUNTS_PER_DEG = 200`) is an estimate. Belt accuracy against manual counts and pulse against a reference oximeter are still open. The [testing plan](docs/testing_plan.md) lists the procedure.
 
 ## Connect real sensors
 
@@ -99,7 +103,7 @@ This is an educational prototype, **not a medical device**. It is not a pulse ox
 - The belt measures belly movement, not airflow. Body movement can look like breathing.
 - Pulse comes from an optical sensor and SparkFun's simple beat detector. Motion, cold fingers and light leaks cause missed or extra beats, which show up directly in the heart-rate swing.
 - SpO₂ is an uncalibrated estimate from the Maxim reference algorithm. Don't use it for any health decision.
-- The heart-rate swing is a simple max minus min per breath, not a validated HRV measure.
+- The heart-rate swing is a simple max minus min per breath, not a validated HRV measure. Beats whose interval jumps more than 20% from the previous beat are left out first, so one missed beat doesn't inflate it. That 20% limit is a common rule, not yet checked on this sensor.
 
 Breathe comfortably and stop if you feel dizzy.
 
@@ -128,4 +132,4 @@ Breathing_Biofeedback_Trainer/
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-The GUI tests need a desktop display. The stress test takes about 25 s. The firmware builds with `.\.venv\Scripts\pio.exe run -d firmware` after `.\.venv\Scripts\python.exe -m pip install platformio`; the first build downloads the ESP32 toolchain (about 5 min).
+The GUI tests need a desktop display. The stress test takes about 25 s. The firmware builds with `.\.venv\Scripts\pio.exe run -d firmware` after `.\.venv\Scripts\python.exe -m pip install platformio`; the first build downloads the ESP32 toolchain (about 5 min). GitHub Actions runs the tests on Ubuntu and Windows with Python 3.13 and the same firmware build on every push (`.github/workflows/ci.yml`).

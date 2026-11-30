@@ -23,7 +23,7 @@ On Windows, use `py -3` or `.venv\Scripts\python.exe` in place of `python`. The 
 | Pulse | Estimate from the latest 3–8 accepted pulse intervals |
 | Experimental SpO₂ | Uncalibrated firmware estimate in small print; `—` means unavailable |
 | 60 s chart | Heart rate of every beat (mint), belt signal (grey, auto-scaled) and the guide's inhale periods (bands) |
-| Heart-rate swing per breath · RSA | Max − min beat heart rate inside each completed guided breath, median of the last 5; needs 2 breaths with at least 3 beats each, blank whenever the pulse is blank |
+| Heart-rate swing per breath · RSA | Max − min beat heart rate inside each completed guided breath, median of the last 5; needs 2 breaths with at least 3 beats each, blank whenever the pulse is blank. Beats whose interval jumps more than 20% from the previous beat are left out |
 | Connect USB | Opens a COM/serial port at 115200 baud; opening may reset the ESP32 |
 | Use demo | Releases the serial connection and resets measurement histories |
 | Record CSV… | Starts optional recording to a location you choose |
@@ -50,7 +50,7 @@ Files stay on your computer; the app does not upload or transmit them. Writes fl
 | Linux permission error | Follow your distribution's serial-device access instructions; do not run the GUI as root |
 | Optical readings stay blank | Confirm 0x57 wiring, finger placement, ambient-light shielding, contact threshold and signal amplitude |
 | SpO₂ blank but pulse available | The oxygen algorithm needs usable red AND IR windows; allow settling and inspect raw data |
-| Belt never finishes calibration | Check stable USB data and divider wiring; reconnect after adjusting the belt |
+| Belt never finishes calibration | Look for `GY-6500 ready at 0x68` at boot. If it says not found, check 3V3, GND, SDA and SCL on the belt leads. `resp_raw` must not be null; keep still for the first 20 s |
 | Belt calibrates but no rate | Ensure breathing tilts the GY-6500 (flat on the belly, X arrow toward the head); inspect `resp_raw` for changing, non-saturated counts |
 | Values disappear | Data over one second old is cleared; no pulse for three seconds clears pulse history |
 | USB unplugged | Reconnect the cable, select the correct port and click Connect USB again; reconnect is explicit |
