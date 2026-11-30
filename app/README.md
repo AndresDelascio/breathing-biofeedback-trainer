@@ -16,15 +16,16 @@ On Windows, use `py -3` or `.venv\Scripts\python.exe` in place of `python`. The 
 | --- | --- |
 | Start / Pause / Resume breathing | Runs or pauses the guide; paused time does not count toward the session |
 | Reset session | Returns the guide to zero and unlocks timing controls; sensor streaming continues |
+| Edit timing | Opens the inhale, exhale, and duration fields in the session toolbar. Select Done or start the guide to apply the values. |
 | Inhale / Exhale | 2–10 seconds each, with no breath holds |
 | Session | 0.5–30 minutes; timing settings are locked during an unfinished session |
 | Target breaths/min | `60 / (inhale + exhale)`; this is the guide's pace |
 | Breathing rate · belly belt | Detected belly-movement cycles; independent of the guide |
 | Pulse | Estimate from the latest 3–8 accepted pulse intervals |
 | Experimental SpO₂ | Uncalibrated firmware estimate in small print; `—` means unavailable |
-| 60 s chart | Heart rate of every beat (mint), belt signal (grey, auto-scaled) and the guide's inhale periods (bands) |
+| Trends | Beat-to-beat heart rate (rose, bpm) and belt movement (mint, relative scale) share a 60-second time axis. Shaded bands show guided inhales. |
 | Heart-rate swing per breath · RSA | Max − min beat heart rate inside each completed guided breath, median of the last 5; needs 2 breaths with at least 3 beats each, blank whenever the pulse is blank. Beats whose interval jumps more than 20% from the previous beat are left out |
-| Connect USB | Opens a COM/serial port at 115200 baud; opening may reset the ESP32 |
+| Sensor setup → Connect USB | Opens the selected COM/serial port at 115200 baud. Opening it may reset the ESP32. |
 | Use demo | Releases the serial connection and resets measurement histories |
 | Record CSV… | Starts optional recording to a location you choose |
 

@@ -441,7 +441,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
     <li>Plug in USB and upload the firmware (<code>firmware/README.md</code> has Arduino IDE and PlatformIO steps).</li>
     <li>Open Serial Monitor at <b>115200 baud</b>. Look for the ready message and JSON lines.</li>
     <li>Check that <code>finger</code> changes when you touch the sensor. With the GY-6500 fitted, <code>resp_raw</code> sits near 2048 when still and moves smoothly as you breathe. Look for <code>GY-6500 ready at 0x68</code> at boot.</li>
-    <li><b>Close Serial Monitor</b>, start the app, pick the COM port and click <b>Connect USB</b>.</li>
+    <li><b>Close Serial Monitor</b>, start the app, open <b>Sensor setup</b>, pick the COM port and click <b>Connect USB</b>.</li>
     <li>Sit still. Heart rate appears after three beats. Without a belt, breathing rate shows <code>—</code>; with the GY-6500 belt, it calibrates over about 20 seconds plus three full breaths.</li>
   </ol>
 </section>

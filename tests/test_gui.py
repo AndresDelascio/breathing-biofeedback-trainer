@@ -60,8 +60,8 @@ class GuiTests(unittest.TestCase):
                 self.tick_at(self.base + 62)
             self.assertEqual(self.app.pulse_label.cget("text"), "—")
             self.assertEqual(self.app.oxygen_label.cget("text"), "— %")
-            self.assertEqual(self.app.breath_label.cget("text"), "— breaths/min")
-            self.assertEqual(self.app.swing_label.cget("text"), "— bpm")
+            self.assertEqual(self.app.breath_label.cget("text"), "—")
+            self.assertEqual(self.app.swing_label.cget("text"), "—")
 
     def test_pause_resume_completion_and_source_switch(self):
         self.app.setting_vars[2].set("0.5")
@@ -83,7 +83,8 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(str(self.app.setting_inputs[0].cget("state")), "normal")
 
     def test_footer_and_controls_fit_minimum_window(self):
-        self.root.geometry("940x760")
+        width, height = self.root.minsize()
+        self.root.geometry(f"{width}x{height}")
         for _ in range(5):
             self.root.update()
             time.sleep(0.02)
@@ -100,6 +101,68 @@ class GuiTests(unittest.TestCase):
         self.assertLessEqual(footer.winfo_rooty() + footer.winfo_height(),
                              self.root.winfo_rooty() + self.root.winfo_height())
         self.assertTrue(self.app.record_button.winfo_ismapped())
+
+    def test_overview_prioritizes_pulse_and_trends_are_available(self):
+        self.root.update()
+        self.assertTrue(self.app.pulse_label.winfo_viewable())
+        self.assertFalse(self.app.chart.winfo_viewable())
+        self.app.trends_button.invoke()
+        self.root.update()
+        self.assertTrue(self.app.chart.winfo_viewable())
+        self.assertFalse(self.app.pulse_label.winfo_viewable())
+        self.assertTrue(self.app.trends_button.instate(["selected"]))
+        self.app.overview_button.invoke()
+        self.root.update()
+        self.assertTrue(self.app.pulse_label.winfo_viewable())
+        self.assertFalse(self.app.chart.winfo_viewable())
+
+    def test_timing_readouts_and_editor_follow_session_state(self):
+        self.root.update()
+        entry = self.app.setting_inputs[0]
+        self.assertFalse(entry.winfo_viewable())
+        self.app.timing_button.invoke()
+        self.root.update()
+        self.assertTrue(entry.winfo_viewable())
+        self.app.setting_vars[0].set("1")
+        with patch("trainer.messagebox.showerror") as message:
+            self.app.timing_button.invoke()
+            message.assert_called_once()
+        self.assertTrue(entry.winfo_viewable())
+        self.app.setting_vars[0].set("3.5")
+        self.app.start_button.invoke()
+        self.root.update()
+        self.assertEqual(self.app.session.settings.inhale, 3.5)
+        self.assertFalse(entry.winfo_viewable())
+        self.assertTrue(self.app.timing_button.instate(["disabled"]))
+        self.app.reset_session()
+        self.app.timing_button.invoke()
+        self.root.update()
+        self.assertTrue(entry.winfo_viewable())
+
+    def test_sensor_setup_reopens_and_preserves_port_selection(self):
+        self.app.port.set("")
+        with patch("trainer.list_ports", return_value=["COM7", "COM9"]):
+            self.app.setup_button.invoke()
+            self.root.update()
+            self.assertEqual(tuple(self.app.port_box["values"]), ("COM7", "COM9"))
+            self.app.port.set("COM9")
+            self.app.close_sensor_setup()
+            self.app.setup_button.invoke()
+            self.root.update()
+            self.assertEqual(self.app.port_box.get(), "COM9")
+            self.app.use_demo()
+            self.assertIsNone(self.app.sensor_window)
+
+    def test_stretched_images_have_a_wide_centre(self):
+        # ttk tiles the centre of each image; a centre of a few pixels made the first paint take 11.8 s.
+        self.assertGreaterEqual(min(image.width() for image in self.app.appearance.images), 64)
+
+    def test_inhale_shading_skips_paused_time(self):
+        for offset in (0, 2, 12):
+            with patch("trainer.time.monotonic", return_value=self.base + offset):
+                self.app.toggle_session()
+        bands = list(self.app._inhale_bands(self.base + 17, 60))
+        self.assertEqual(bands, [(self.base, self.base + 2), (self.base + 12, self.base + 14)])
 
 
 if __name__ == "__main__":

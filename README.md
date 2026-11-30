@@ -18,8 +18,9 @@ A low-cost desktop trainer that paces your breathing and shows, breath by breath
    py -3 app\trainer.py
    ```
 
-4. Click **Start breathing**. The default guide is 4 s in and 6 s out (6 breaths/min) for 5 minutes. Change the timing to anything that feels comfortable.
-5. The **DEMO · SIMULATED** badge stays visible. Demo breathing runs at 12 breaths/min while the guide runs at 6, so you can see that the measured rate never just copies the target.
+4. Click **Start breathing** and follow the woven ring. It grows during each inhale and contracts during each exhale. The default is 4 s in and 6 s out for 5 minutes. **Edit timing** lets you change those values before starting.
+5. The **Demo · simulated** badge stays visible. Demo breathing runs at 12 breaths/min while the guide runs at 6, so you can see that the measured rate never just copies the target.
+6. **Overview** shows the current pulse estimate. Select **Trends** to compare heart rate and belt movement on a shared 60-second timeline. The shaded bands mark guided inhales.
 
 The breathing rate stays blank for the first 20 s while the belt settles. The heart-rate swing appears after two complete guided breaths.
 
@@ -91,7 +92,7 @@ The first version of the detector showed a rate only 26–82% of the time on the
 
    **Launch_Demo.bat** uses `.venv` automatically when it exists.
 
-5. Close the Arduino Serial Monitor, pick the ESP32's COM port and click **Connect USB**. Rest a finger lightly on the MAX30102 and strap the GY-6500 flat on the belly, X arrow toward your head. Keep still.
+5. Close the Arduino Serial Monitor. In **Sensor setup**, pick the ESP32's COM port and click **Connect USB**. Rest a finger lightly on the MAX30102 and strap the GY-6500 flat on the belly, X arrow toward your head. Keep still.
 6. Pulse appears after about 3 beats. Breathing rate takes 20 s of settling plus a few breaths (up to about a minute at slow rates). **Record CSV…** saves raw readings locally.
 
 See [app usage and troubleshooting](app/README.md) for the controls, CSV columns and common problems.
