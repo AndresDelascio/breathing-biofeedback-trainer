@@ -2,20 +2,25 @@
 
 Reviewed 2026-11-20 on Windows 11, Python 3.13.17, Tk scaling 1.33, no pyserial installed. Every file was read. The findings below describe the code as it was before the fixes.
 
-## Status after the fixes (2026-11-20)
+## Status after the fixes (updated 2026-11-30)
 
 | Finding | Status |
 | --- | --- |
 | F2 SpO₂ headline | **Done.** 60 s beat-to-beat heart-rate chart over the guide's inhale bands, plus a heart-rate swing per breath tile. SpO₂ moved to a small "experimental" line |
 | F3 breath detector | **Done.** Cycle-by-cycle peak/trough detection. The stress table is now `tests/test_breathing_stress.py` and gates ≥95% shown. New results are in the root README (26–82% shown before, 97–100% now; 62% at 6/min with 1× drift, a known limit) |
 | F5 device clock | **Done.** `core.DeviceClock` maps `t_ms` onto host time |
-| F6 Windows tests | **Done.** Footer packed first; serial test uses `loop://`; 21 tests pass on Windows, none skipped |
+| F6 Windows tests | **Done.** Footer packed first; serial test uses `loop://`; all tests pass on Windows, none skipped (23 tests as of 2026-11-30) |
 | F8 UX messages | **Done.** Readable error text; only firmware errors reset pulse history |
 | F9 getters | Partly. `BreathTracker.rate()` has no side effects now; `PulseTracker.bpm()` still clears on staleness (a test relies on it) |
-| F10 hygiene | Done: leftover text removed, git initialised, README rewritten. LICENSE and CI wait on Q2 |
-| F1, F4, F7 | Open. Hardware build and validation, belt sensor choice, firmware belt timing |
+| F10 hygiene | **Done.** Leftover text removed, git initialised, README rewritten, MIT LICENSE added, GitHub Actions CI runs the tests and the firmware build |
+| F4 belt sensor | **Done (O1).** GY-6500 belly tilt is the default belt; the stretch cord stays as a compile-time option |
+| F7 firmware | Partly. The belt is read on a fixed 25 Hz tick. Beat-detection quality and the `usableOpticalWindow()` threshold still need hardware data |
+| F1 physical evidence | Open. Parts chosen ([BOM](../hardware/bom.md)), not built or recorded yet |
+| New: swing artifacts | **Done.** One missed beat inflated the swing (simulated 90th percentile 38.0 bpm against a true 10). Beats that jump over 20% are now left out; see [requirements](requirements.md) |
 
-## Workflow as built
+## Workflow as built (before the fixes)
+
+The current design is in [`system_overview.svg`](system_overview.svg).
 
 ```text
 MAX30102 (100 Hz red/IR) ─┐
@@ -95,3 +100,5 @@ I tried a quick 8-s baseline removal. It recovered roughly 20 points at moderate
 Not software: F1 (build it, record it, compare it) and F4 (choosing the belt sensor).
 
 **Open questions:** Q1 Is any hardware bought or built yet? Q2 Will this go on GitHub under your name? (If so, add a LICENSE and CI.) Q3 OK to replace the tuned breath-detection thresholds (F3)?
+
+**Answers (2026-11-30):** Q1 Not yet. The parts are chosen in `hardware/bom.md` but not ordered. Q2 Yes; the MIT licence and CI are in place. Q3 Yes; the detector was replaced and is tuned on the synthetic stress cases.

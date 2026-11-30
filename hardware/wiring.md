@@ -6,7 +6,7 @@ Visual version with the wiring diagram, desk setup and a tick-off shopping list:
 
 - **Original ESP32 DevKit / ESP32-WROOM-32 development board** with USB, regulator and soldered headers. This pin map is not for ESP32-C3/S3 boards.
 - **MAX30102 breakout**, not the bare chip, with documented **3.3 V input supply and ESP32-compatible 3.3 V I²C logic**. Buy a preassembled board with a schematic or clear vendor documentation. Generic modules differ.
-- **GY-6500 board (MPU-6500 accelerometer/gyro)** for the breathing belt, plus an elastic strap and about 1 m of 4-wire cable. A GY-521 (MPU-6050) is **not** a drop-in: it reports a different `WHO_AM_I` and the firmware will not find it.
+- **GY-6500 board (MPU-6500 accelerometer/gyro)** for the breathing belt, plus an elastic strap and four leads of about 40 cm (two 20 cm jumpers joined, as in [`bom.md`](bom.md)). A GY-521 (MPU-6050) is **not** a drop-in: it reports a different `WHO_AM_I` and the firmware will not find it.
 - Optional trade study instead of the GY-6500: a **resistive stretch sensor** (conductive rubber cord), a fixed resistor close to its relaxed resistance (initially **10 kΩ**) and one **100 nF capacitor**.
 
 The bare MAX30102 has a 1.8 V core supply and a separate LED supply. A breakout's `VIN` label alone does **not** establish its logic levels. Some boards pull SDA/SCL to 1.8 V; others can pull them to 5 V. For this design, choose a breakout that explicitly supports 3.3 V I²C. If you already own a different breakout, follow its schematic and add the required level shifter instead of connecting it blindly. ESP32 GPIO pins are not 5 V tolerant.

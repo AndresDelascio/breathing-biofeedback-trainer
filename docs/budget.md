@@ -2,7 +2,7 @@
 
 Planning ranges in **US dollars**, prepared November 20, 2026 and reorganized into build stages on November 21, 2026. These are approximate component targets, **not live supplier quotes**. Shipping, tax, local currency conversion, 3D printing and tools are excluded. Confirm 3.3 V compatibility and included headers before ordering. The same list with store links and checkboxes is in [`wiring_bom.html`](wiring_bom.html).
 
-**Parts chosen (November 29, 2026):** the specific Amazon.ca parts, their purposes and their prices are in [`hardware/bom.md`](../hardware/bom.md): **$104.45 CAD** before tax for stages 1–3, including spares and solder. Those are listed cart prices, not amounts paid.
+**Parts chosen (November 29, 2026):** the specific Amazon.ca parts, their purposes and their prices are in [`hardware/bom.md`](../hardware/bom.md): **$104.45 CAD** before tax for stages 1–3, including spares and solder. Those are listed cart prices, not amounts paid. That list is the reference. The ranges below are the earlier plan and differ from it: the GY-6500 is bought on its own (CAD 14.20), not part of a kit; each belt lead is two jumpers joined (about 40 cm), not 1 m of cable; the belt is a hook-and-loop strap; the breadboards come as a 3-pack.
 
 Buy one stage at a time. Each stage ends with evidence (photo, trace or comparison) before money goes into the next.
 
@@ -14,7 +14,7 @@ Buy one stage at a time. Each stage ends with evidence (photo, trace or comparis
 | 1 Bench build | USB data cable | 1 | $0–3 | Reuse a known data cable |
 | 2 Steady finger | Hook-and-loop strap roll (finger strap, later the belt closure) | 1 | $1–2 | Reuse Velcro you have |
 | 2–3 | 3D-printed finger cradle and belt clip | 2 parts | not estimated | Library or makerspace printer |
-| 3 Motion belt | GY-6500 board (MPU-6500), I²C 0x68 | 1 | $2–4 | Included in the ELEGOO ESP32 starter kit. A GY-521 (MPU-6050) needs different register code |
+| 3 Motion belt | GY-6500 board (MPU-6500), I²C 0x68 | 1 | $2–4 | Planning guess. The chosen Robojax board costs CAD 14.20 on its own (see `hardware/bom.md`). A GY-521 (MPU-6050) needs different register code |
 | 3 Motion belt | Stranded 4-wire cable, about 1 m | 1 | $1–3 | Twist four long jumper wires |
 | 3 Motion belt | Breadboard | 1 | $1–2 | Reuse one |
 | 3 Motion belt | Elastic band | 1 | $1–2 | Reuse suitable elastic |
