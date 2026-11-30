@@ -1,5 +1,7 @@
 # Breathing Biofeedback Trainer
 
+[![CI](https://github.com/AndresDelascio/breathing-biofeedback-trainer/actions/workflows/ci.yml/badge.svg)](https://github.com/AndresDelascio/breathing-biofeedback-trainer/actions/workflows/ci.yml)
+
 A low-cost desktop trainer that paces your breathing and shows, breath by breath, how your heart rate responds. An ESP32 reads a fingertip pulse sensor and a motion sensor strapped to the belly and streams both to a Python app over USB. A built-in demo mode lets you try it before buying any parts.
 
 **Status:** software done and covered by 23 automated tests; ESP32 firmware compiles; not yet tested on hardware or a person.
@@ -130,4 +132,4 @@ Breathing_Biofeedback_Trainer/
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-The GUI tests need a desktop display. The stress test takes about 25 s. The firmware builds with `.\.venv\Scripts\pio.exe run -d firmware` after `.\.venv\Scripts\python.exe -m pip install platformio`; the first build downloads the ESP32 toolchain (about 5 min).
+The GUI tests need a desktop display. The stress test takes about 25 s. The firmware builds with `.\.venv\Scripts\pio.exe run -d firmware` after `.\.venv\Scripts\python.exe -m pip install platformio`; the first build downloads the ESP32 toolchain (about 5 min). GitHub Actions runs the tests on Ubuntu and Windows with Python 3.13 and the same firmware build on every push (`.github/workflows/ci.yml`).
