@@ -80,7 +80,7 @@ The first version of the detector showed a rate only 26–82% of the time on the
 ## Connect real sensors
 
 1. Buy the parts in [the bill of materials](hardware/bom.md): seven Amazon.ca items, **$104.45 CAD** before tax for stages 1–3, including spares and solder (cart prices on November 29, 2026; not ordered yet). It also lists the purpose of each part and the checks to do before building. The original planning ranges by build stage (US$15–33) are in [the budget](docs/budget.md).
-2. Follow [the wiring and belt guide](hardware/wiring.md), including the 3.3 V logic check. For a diagram and a shopping list you can tick off, open [`docs/wiring_bom.html`](docs/wiring_bom.html) in a browser.
+2. Follow [the wiring and belt guide](hardware/wiring.md), including the 3.3 V logic check. For a diagram and a shopping list you can tick off, open [`docs/wiring_bom.html`](docs/wiring_bom.html) in a browser. For a step-by-step build with drawings, checklists and multimeter checks, open [`docs/assembly_guide.html`](docs/assembly_guide.html).
 3. Upload [the ESP32 firmware](firmware/README.md).
 4. Install the one USB dependency in a local virtual environment:
 

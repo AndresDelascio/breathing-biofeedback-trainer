@@ -1,0 +1,1309 @@
+<meta charset="utf-8">
+<title>Breathing Trainer Assembly</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one reading column. With JavaScript, one step shows at a time with Back/Next fixed at the bottom
+   (phone on the bench). Without it, every step shows in order. Each step: drawing, tick list, "Done when". */
+:root {
+  --bg: #f4f6f3; --surface: #ffffff; --ink: #1a2420; --muted: #56635d; --line: #d6dcd6;
+  --accent: #0d6b57; --accent-soft: #dff0ea; --warn: #a64b12; --warn-soft: #fbeadc; --bad: #b3261e; --good: #1f7a3a;
+  --w-red: #d0312d; --w-blk: #161616; --w-yel: #d9a800; --w-grn: #2e9e48; --wire-edge: #ffffff;
+  --esp: #23272b; --esp-text: #e8ecea; --pcb-blue: #2a5ca6; --pcb-purple: #5b3a8e; --metal: #b9c0c4;
+  --pin-grn: #6fdc86; --pin-yel: #ffd54a; --pin-red: #ff8a80; --chip: #111111;
+  --term-bg: #0f1513; --term-ink: #d8e6df; --term-line: #3b4843;
+  --bb: #eceee8; --bb-hole: #8d948f; --copper: #c08a3e; --solder: #9aa3a8; --skin: #e9c3a5; --strap: #3a3f45;
+  --f-head: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111614; --surface: #19201d; --ink: #e3e9e6; --muted: #9eaba5; --line: #2f3833;
+  --accent: #4cc3a3; --accent-soft: #163a31; --warn: #f0a368; --warn-soft: #3a2616; --bad: #ff8a80; --good: #7fd38f;
+  --w-blk: #0b0b0b; --wire-edge: #8d9893; --esp: #2c3237; --bb: #2a302d; --bb-hole: #6d7671; --skin: #b98f72; --strap: #59616a;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #111614; --surface: #19201d; --ink: #e3e9e6; --muted: #9eaba5; --line: #2f3833;
+  --accent: #4cc3a3; --accent-soft: #163a31; --warn: #f0a368; --warn-soft: #3a2616; --bad: #ff8a80; --good: #7fd38f;
+  --w-blk: #0b0b0b; --wire-edge: #8d9893; --esp: #2c3237; --bb: #2a302d; --bb-hole: #6d7671; --skin: #b98f72; --strap: #59616a;
+  color-scheme: dark; }
+
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 24px 120px; display: flex; flex-direction: column; gap: 24px; }
+h1, h2, h3 { font-family: var(--f-head); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.02rem; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.25rem; display: flex; flex-direction: column; gap: 4px; }
+a { color: var(--accent); }
+.lede { color: var(--muted); max-width: 65ch; }
+.eyebrow { font: 600 .75rem/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+code, .mono { font-family: var(--f-mono); font-size: .88em; }
+code { background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header.top { display: flex; flex-direction: column; gap: 10px; }
+.progress { display: flex; align-items: center; gap: 12px; font: 500 .85rem var(--f-mono); color: var(--muted); flex-wrap: wrap; }
+.bar { flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; max-width: 260px; min-width: 80px; }
+.bar > span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+.linkbtn { font: 500 .8rem var(--f-body); padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .9rem; }
+nav.toc a { text-decoration: none; padding: 3px 0; }
+nav.toc a:hover, nav.toc a[aria-current] { text-decoration: underline; }
+nav.toc a[aria-current] { font-weight: 600; }
+nav.toc a.ok::after { content: " \2713"; color: var(--good); }
+
+section.step { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.step-head { display: flex; gap: 14px; align-items: baseline; }
+.num { font: 700 1.6rem/1 var(--f-head); color: var(--accent); min-width: 2ch; }
+.step-head .sub { color: var(--muted); font-size: .9rem; }
+.fig { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.fig svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.figs > * { min-width: 0; }
+.figs .fig svg { max-width: 380px; }
+.split { display: grid; gap: 14px; }
+.split > * { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+@media (min-width: 780px) { .split { grid-template-columns: 1fr 1fr; align-items: start; } }
+.readout { padding: 8px 12px; border-top: 1px solid var(--line); background: var(--surface); font: 500 .85rem/1.4 var(--f-mono); }
+.cap { font-size: .82rem; color: var(--muted); }
+.note, .warn, .assume, .see { padding: 10px 14px; border-radius: 8px; font-size: .92rem; }
+.note { background: var(--accent-soft); }
+.warn { background: var(--warn-soft); color: var(--ink); border-left: 3px solid var(--warn); }
+.assume { border: 1px dashed var(--muted); color: var(--muted); }
+.assume b, .warn b { color: var(--ink); }
+.see { border: 1px solid var(--line); border-left: 3px solid var(--accent); display: flex; flex-direction: column; gap: 8px; }
+.see h3 { color: var(--accent); }
+ul.checks { list-style: none; padding: 0; gap: 6px; }
+.done, .ck { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.done input, .ck input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); flex: none; }
+.done:has(input:checked), .ck:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.ck.hot { border-color: var(--ink); }
+.done b { font-family: var(--f-head); }
+details { border: 1px solid var(--line); border-radius: 8px; }
+details > summary { cursor: pointer; padding: 10px 14px; font: 600 .95rem var(--f-head); }
+details.fixit > summary { color: var(--warn); }
+details[open] > summary { border-bottom: 1px solid var(--line); }
+details > div { padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; font-size: .92rem; }
+.cmd { position: relative; }
+.cmd pre { margin: 0; padding: 12px 70px 12px 14px; background: var(--term-bg); color: var(--term-ink); border-radius: 8px; overflow-x: auto; font: .85rem/1.5 var(--f-mono); }
+.cmd button { position: absolute; top: 8px; right: 8px; font: 500 .75rem var(--f-body); padding: 4px 9px; border-radius: 5px; border: 1px solid var(--term-line); background: var(--term-bg); color: var(--term-ink); cursor: pointer; }
+pre.out { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; font: .78rem/1.55 var(--f-mono); background: var(--bg); white-space: pre; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.two > * { min-width: 0; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 .75rem var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; border: 1px solid var(--wire-edge); }
+.chip { display: inline-block; font: 600 .7rem var(--f-mono); padding: 2px 7px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); vertical-align: middle; }
+.q { font: 600 .75rem var(--f-mono); color: var(--warn); }
+
+/* Back / Next bar, fixed to the bottom edge. Big targets: the builder's hands are busy. */
+.stepbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; gap: 8px; align-items: center; justify-content: center;
+  padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: var(--surface); border-top: 1px solid var(--line); }
+.stepbar button { font: 600 1rem var(--f-head); min-height: 48px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.stepbar #nav-next { background: var(--accent); border-color: var(--accent); color: var(--surface); flex: 1; max-width: 220px; }
+.stepbar #nav-all { font: 500 .8rem var(--f-body); padding: 0 10px; color: var(--muted); }
+.stepbar button:disabled { opacity: .4; cursor: default; }
+.stepbar .where { flex: 1; min-width: 0; max-width: 220px; text-align: center; font: 500 .8rem/1.3 var(--f-mono); color: var(--muted); }
+
+[hidden] { display: none !important; }
+
+/* SVG text and shapes. :is(svg,g) because Chrome matches rules inside a <use> copy, where the <svg> ancestor is not visible. */
+:is(svg,g) text { font-family: var(--f-mono); fill: var(--ink); }
+:is(svg,g) .t-xs { font-size: 10px; } :is(svg,g) .t-s { font-size: 12px; } :is(svg,g) .t-m { font-size: 14px; } :is(svg,g) .t-l { font-size: 15px; font-family: var(--f-head); font-weight: 700; }
+:is(svg,g) .b { font-weight: 600; fill: var(--ink); }
+:is(svg,g) .muted { fill: var(--muted); } :is(svg,g) .accent { fill: var(--accent); } :is(svg,g) .bad { fill: var(--bad); } :is(svg,g) .good { fill: var(--good); } :is(svg,g) .warn { fill: var(--warn); }
+:is(svg,g) .on-dark { fill: var(--esp-text); } :is(svg,g) .on-metal { fill: var(--esp); }
+:is(svg,g) .pin-grn { fill: var(--pin-grn); font-weight: 600; } :is(svg,g) .pin-yel { fill: var(--pin-yel); font-weight: 600; } :is(svg,g) .pin-red { fill: var(--pin-red); font-weight: 600; } :is(svg,g) .pin-b { font-weight: 600; }
+:is(svg,g) .dimtxt { opacity: .55; }
+svg .edge { fill: none; stroke: var(--wire-edge); stroke-width: 7; stroke-linecap: round; }
+svg .w { fill: none; stroke-width: 4; stroke-linecap: round; }
+svg .red { stroke: var(--w-red); } svg .blk { stroke: var(--w-blk); } svg .yel { stroke: var(--w-yel); } svg .grn { stroke: var(--w-grn); }
+svg .fred { fill: var(--w-red); } svg .fblk { fill: var(--w-blk); stroke: var(--wire-edge); } svg .fyel { fill: var(--w-yel); } svg .fgrn { fill: var(--w-grn); }
+svg .ln { stroke: var(--ink); fill: none; } svg .ln-m { stroke: var(--muted); fill: none; }
+svg .old { opacity: .5; }
+svg .todo { fill: none; stroke: var(--muted); stroke-dasharray: 3 2; stroke-width: 1.5; }
+/* Wires you can tap: .hit is a wide invisible stroke so a fingertip can land on a 4 px wire. */
+svg .wire { cursor: pointer; outline: none; }
+svg .hit { fill: none; stroke: transparent; stroke-width: 24; pointer-events: stroke; }
+svg.dim .wire:not(.hot) { opacity: .18; }
+svg .wire.hot .w { stroke-width: 6; }
+svg .wire.hot .edge { stroke-width: 10; }
+svg .wire:focus-visible .edge { stroke: var(--accent); stroke-width: 12; }
+
+@media (max-width: 520px) {
+  h1 { font-size: 1.6rem; }
+  /* Drop the card frame on phones so drawings get the full width. */
+  section.step { padding: 0; border: 0; border-radius: 0; background: none; }
+}
+@media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } }
+tr[data-w] { cursor: pointer; }
+tr.hot td { background: var(--accent-soft); }
+.qs { list-style: none; padding: 0; }
+.qs li { padding: 8px 10px; border-radius: 8px; }
+.qs li:target { background: var(--accent-soft); }
+</style>
+
+<!-- Shared drawings, reused with <use>: the ESP32 board (top view) and an 11-row piece of breadboard. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <g id="sym-esp">
+    <rect width="140" height="520" rx="8" fill="var(--esp)"/>
+    <rect x="22" y="8" width="96" height="100" rx="3" fill="var(--metal)"/>
+    <path d="M32 18h10v12h10v-12h10v12h10v-12h10v12h10" stroke="var(--esp)" stroke-width="3" fill="none"/>
+    <text x="70" y="66" text-anchor="middle" class="t-xs on-metal">ESP32-WROOM-32</text>
+    <text x="70" y="88" text-anchor="middle" class="t-xs on-metal">antenna end UP</text>
+    <rect x="50" y="506" width="40" height="20" rx="5" fill="var(--metal)"/>
+    <path d="M10 125V471M130 125V471" stroke="var(--metal)" stroke-width="10" stroke-dasharray="10 14" fill="none"/>
+    <text class="t-s on-dark" x="20" y="134">EN<tspan x="20" dy="24">VP</tspan><tspan x="20" dy="24">VN</tspan><tspan x="20" dy="24">D34</tspan><tspan x="20" dy="24">D35</tspan><tspan x="20" dy="24">D32</tspan><tspan x="20" dy="24">D33</tspan><tspan x="20" dy="24">D25</tspan><tspan x="20" dy="24">D26</tspan><tspan x="20" dy="24">D27</tspan><tspan x="20" dy="24">D14</tspan><tspan x="20" dy="24">D12</tspan><tspan x="20" dy="24">D13</tspan><tspan x="20" dy="24">GND</tspan><tspan x="20" dy="24" class="pin-red">VIN</tspan></text>
+    <text class="t-s on-dark" text-anchor="end" x="120" y="134">D23<tspan x="120" dy="24" class="pin-grn">D22</tspan><tspan x="120" dy="24">TX0</tspan><tspan x="120" dy="24">RX0</tspan><tspan x="120" dy="24" class="pin-yel">D21</tspan><tspan x="120" dy="24">D19</tspan><tspan x="120" dy="24">D18</tspan><tspan x="120" dy="24">D5</tspan><tspan x="120" dy="24">TX2</tspan><tspan x="120" dy="24">RX2</tspan><tspan x="120" dy="24">D4</tspan><tspan x="120" dy="24">D2</tspan><tspan x="120" dy="24">D15</tspan><tspan x="120" dy="24" class="pin-b">GND</tspan><tspan x="120" dy="24" class="pin-red">3V3</tspan></text>
+    <circle cx="10" cy="466" r="11" fill="none" stroke="var(--pin-red)" stroke-width="2.5"/>
+  </g>
+  <g id="sym-bb">
+    <rect width="200" height="380" rx="6" fill="var(--bb)" stroke="var(--line)"/>
+    <rect x="146" y="38" width="10" height="324" rx="3" fill="var(--line)"/>
+    <rect x="34" y="98" width="108" height="24" rx="12" fill="var(--w-red)" opacity=".15"/>
+    <rect x="34" y="158" width="108" height="24" rx="12" fill="var(--muted)" opacity=".18"/>
+    <rect x="34" y="218" width="108" height="24" rx="12" fill="var(--w-yel)" opacity=".2"/>
+    <rect x="34" y="278" width="108" height="24" rx="12" fill="var(--w-grn)" opacity=".18"/>
+    <path d="M44 46V354M66 46V354M88 46V354M110 46V354M132 46V354" stroke="var(--bb-hole)" stroke-width="8" stroke-dasharray="8 22" fill="none"/>
+    <text class="t-xs muted" x="8" y="14">a=ESP32 b=MAX30102 c=GY-6500</text>
+    <text class="t-s muted" text-anchor="middle" y="30"><tspan x="44">a</tspan><tspan x="66">b</tspan><tspan x="88">c</tspan><tspan x="110">d</tspan><tspan x="132">e</tspan></text>
+    <text class="t-s muted" text-anchor="end" x="26" y="54">8<tspan x="26" dy="30">9</tspan><tspan x="26" dy="30" class="b">10</tspan><tspan x="26" dy="30">11</tspan><tspan x="26" dy="30" class="b">12</tspan><tspan x="26" dy="30">13</tspan><tspan x="26" dy="30" class="b">14</tspan><tspan x="26" dy="30">15</tspan><tspan x="26" dy="30" class="b">16</tspan><tspan x="26" dy="30">17</tspan><tspan x="26" dy="30">18</tspan></text>
+    <text class="t-m b" x="162" y="114">3V3<tspan x="162" dy="60">GND</tspan><tspan x="162" dy="60">SDA</tspan><tspan x="162" dy="60">SCL</tspan></text>
+  </g>
+</defs></svg>
+
+<div class="wrap">
+<header class="top">
+  <span class="eyebrow">Stage 1 build · ESP32 + MAX30102 + GY-6500</span>
+  <h1>Breathing Trainer Assembly</h1>
+  <p class="lede">Step-by-step build of the biofeedback trainer: a finger pulse sensor and a belly-tilt belt sharing one I²C bus on an ESP32. Each step proves one thing before you add the next part, so when something fails you know where to look.</p>
+  <div class="note"><b>Status, 1 Dec 2026:</b> the ESP32 is flashed and streams on <span class="mono">COM3</span>. Both sensors report "not found" because nothing is wired yet. Step 3 is already done on that board: tick it. The wiring starts at step 4.</div>
+  <div class="progress"><div class="bar"><span id="bar"></span></div><span id="count">10 steps</span><button type="button" class="linkbtn" id="clear" hidden>Clear ticks</button></div>
+  <nav class="toc" aria-label="Steps">
+    <a href="#s0">0 · Bench</a><a href="#s1">1 · Check parts</a><a href="#s2">2 · Solder</a><a href="#s3">3 · Flash</a><a href="#s4">4 · Bus</a><a href="#s5">5 · Meter</a><a href="#s6">6 · Pulse sensor</a><a href="#s7">7 · Belt</a><a href="#s8">8 · Wear</a><a href="#s9">9 · App</a><a href="#map">Wiring map</a><a href="#fix">Troubleshooting</a><a href="#open">Open questions</a>
+  </nav>
+</header>
+
+<!-- 0 -->
+<section class="step view" id="s0" data-name="Step 0 · Bench">
+  <div class="step-head"><span class="num">0</span><div><h2>Set up the bench</h2><p class="sub">About 10 minutes. Nothing is powered yet.</p></div></div>
+  <div class="two">
+    <div>
+      <h3>From the order</h3>
+      <ul>
+        <li>ELEGOO ESP32-WROOM-32 (USB-C, CP2102), use one of the two</li>
+        <li>MAX30102 pulse board (MH-ET LIVE), use one of the five</li>
+        <li>GY-6500 motion board (Robojax)</li>
+        <li>830-hole breadboard, use one</li>
+        <li>Dupont jumper kit: M-F, F-F and M-M</li>
+        <li>Trilancer elastic strap</li>
+        <li>63/37 0.8 mm solder</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Already on your bench</h3>
+      <ul>
+        <li>Weller WLIRK3012A iron (30 W, fixed temperature). Fit the chisel tip if you have it <a class="q" href="#q11">Q11</a></li>
+        <li>Sperry SP-5A analog multimeter (a needle, no beep)</li>
+        <li>This repo, with <code>.venv</code> and PlatformIO already installed</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Likely missing: tick each one</h3>
+  <div class="progress sp"><div class="bar"><span></span></div><span class="tally"></span></div>
+  <ul class="checks">
+    <li><label class="ck"><input type="checkbox" id="c0-1"><span><b>USB-C data cable.</b> None came in the order. A charge-only cable powers the board but no COM port appears. If unsure, try a phone cable that has synced files before.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c0-2"><span><b>Electrical or masking tape</b> for the belt-lead joints and the finger rest.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c0-3"><span><b>A small box</b> (pill bottle, cardboard box) to hold the pulse sensor still.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c0-4"><span><b>Damp sponge</b> to wipe the iron tip, and an <b>open window or fan</b>: the solder contains lead and the flux smoke irritates. Wash your hands after soldering.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c0-5"><span><b>Phone camera</b> as a magnifier to inspect the joints.</span></label></li>
+  </ul>
+  <p class="cap"><b>CP210x driver</b> from Silicon Labs: only if Windows shows no COM port (step 3).</p>
+  <label class="done"><input type="checkbox" id="done-0"><span><b>Done when</b> you have a cable that has carried data before, tape, and a ventilated spot to solder.</span></label>
+</section>
+
+<!-- 1 -->
+<section class="step view" id="s1" data-name="Step 1 · Check parts">
+  <div class="step-head"><span class="num">1</span><div><h2>Identify the parts and check the pulse-board jumper</h2><p class="sub">5 minutes. Read the labels printed on each board; this guide follows them.</p></div></div>
+  <div class="fig">
+    <svg viewBox="0 0 440 190" role="img" aria-labelledby="pt">
+      <title id="pt">The three boards: ESP32 with metal can and USB-C, MAX30102 with a small sensor window, GY-6500 with a small chip and printed arrows</title>
+      <rect x="14" y="26" width="70" height="154" rx="5" fill="var(--esp)"/>
+      <rect x="26" y="32" width="46" height="44" rx="2" fill="var(--metal)"/>
+      <rect x="38" y="172" width="22" height="10" rx="3" fill="var(--metal)"/>
+      <path d="M19 88V164M79 88V164" stroke="var(--metal)" stroke-width="4" stroke-dasharray="3 2.2" fill="none"/>
+      <text x="96" y="44" class="t-m b">ESP32</text>
+      <text x="96" y="60" class="t-s">black, metal can,</text>
+      <text x="96" y="74" class="t-s">USB-C, 30 pins</text>
+      <text x="96" y="92" class="t-s muted">pins already on</text>
+      <rect x="214" y="26" width="60" height="62" rx="4" fill="var(--pcb-purple)"/>
+      <rect x="232" y="42" width="22" height="16" rx="2" fill="var(--chip)"/>
+      <path d="M222 80H268" stroke="var(--copper)" stroke-width="4" stroke-dasharray="3 4.17" fill="none"/>
+      <text x="286" y="40" class="t-m b">MAX30102</text>
+      <text x="286" y="56" class="t-s">small sensor</text>
+      <text x="286" y="70" class="t-s">window, 7 holes*</text>
+      <rect x="214" y="106" width="60" height="74" rx="4" fill="var(--pcb-blue)"/>
+      <rect x="238" y="132" width="16" height="16" fill="var(--chip)"/>
+      <path d="M222 112V172" stroke="var(--copper)" stroke-width="4" stroke-dasharray="3 3.33" fill="none"/>
+      <text x="286" y="120" class="t-m b">GY-6500</text>
+      <text x="286" y="136" class="t-s">tiny chip, printed</text>
+      <text x="286" y="150" class="t-s">arrows, 10 holes*</text>
+      <text x="96" y="176" class="t-xs muted">* hole counts assumed</text>
+    </svg>
+  </div>
+  <p class="cap">Not to scale. Board colours in every drawing are only there to tell the boards apart; yours may differ.</p>
+  <p>The MAX30102 board has a three-pad jumper that sets which voltage its I²C pull-up resistors use. It must join the middle pad to <b>3V3</b>. On <b>1V8</b> the ESP32 may not read the signals reliably.</p>
+  <div class="figs">
+    <div class="fig">
+      <svg viewBox="0 0 340 200" role="img" aria-labelledby="jt1">
+        <title id="jt1">Correct jumper: the middle pad is bridged to 3V3</title>
+        <g transform="translate(30,30)">
+          <rect x="0" y="0" width="280" height="150" rx="10" fill="var(--pcb-purple)"/>
+          <text x="140" y="-8" text-anchor="middle" class="t-l good">Correct: middle + 3V3</text>
+          <text x="50" y="50" text-anchor="middle" class="t-m on-dark">1V8</text>
+          <text x="230" y="50" text-anchor="middle" class="t-m on-dark">3V3</text>
+          <rect x="30" y="65" width="40" height="40" rx="4" fill="var(--copper)"/>
+          <rect x="120" y="65" width="40" height="40" rx="4" fill="var(--copper)"/>
+          <rect x="210" y="65" width="40" height="40" rx="4" fill="var(--copper)"/>
+          <rect x="128" y="70" width="114" height="30" rx="14" fill="var(--solder)" stroke="var(--muted)"/>
+          <text x="140" y="135" text-anchor="middle" class="t-s on-dark">solder bridge joins middle to 3V3</text>
+        </g>
+      </svg>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 340 200" role="img" aria-labelledby="jt2">
+        <title id="jt2">Wrong jumper: the middle pad is bridged to 1V8</title>
+        <g transform="translate(30,30)">
+          <rect x="0" y="0" width="280" height="150" rx="10" fill="var(--pcb-purple)"/>
+          <text x="140" y="-8" text-anchor="middle" class="t-l bad">Wrong: middle + 1V8</text>
+          <text x="50" y="50" text-anchor="middle" class="t-m on-dark">1V8</text>
+          <text x="230" y="50" text-anchor="middle" class="t-m on-dark">3V3</text>
+          <rect x="30" y="65" width="40" height="40" rx="4" fill="var(--copper)"/>
+          <rect x="120" y="65" width="40" height="40" rx="4" fill="var(--copper)"/>
+          <rect x="210" y="65" width="40" height="40" rx="4" fill="var(--copper)"/>
+          <rect x="38" y="70" width="114" height="30" rx="14" fill="var(--solder)" stroke="var(--muted)"/>
+          <text x="140" y="128" text-anchor="middle" class="t-s on-dark">fix: heat the bridge, wipe it off,</text>
+          <text x="140" y="142" text-anchor="middle" class="t-s on-dark">re-bridge to 3V3</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <p class="cap">Drawing is schematic: pad size and spacing on your board will differ.</p>
+  <div class="assume"><b>ASSUMPTION</b> <a class="q" href="#q5">Q5</a>: the jumper sits on the back of the board near the header, labelled <span class="mono">1V8</span> and <span class="mono">3V3</span>. Some batches use a small zero-ohm resistor instead of a blob. If there is no such jumper at all, skip this check and go on; step 6 shows whether the sensor answers.</div>
+  <div class="note">Check all five MAX30102 boards now and pick one already set to 3V3, so you don't have to re-solder.</div>
+  <div class="progress sp"><div class="bar"><span></span></div><span class="tally"></span></div>
+  <ul class="checks">
+    <li><label class="ck"><input type="checkbox" id="c1-1"><span>Found the 3-pad jumper on the MAX30102 (or confirmed there is none).</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c1-2"><span>The board you will use has the middle pad joined to <b>3V3</b>.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c1-3"><span>Read every pin label on all three boards (use the phone camera).</span></label></li>
+  </ul>
+  <details class="fixit"><summary>If all five boards are on 1V8</summary><div>
+    <p>Do this in step 2, when the iron is hot. Heat the solder bridge, wipe it off with the tip, then bridge the middle pad to the <span class="mono">3V3</span> pad with a small blob of solder.</p>
+    <p>Why it matters: on 1V8 the board would also fight the GY-6500's 3.3 V pull-ups on the shared wires.</p>
+  </div></details>
+  <label class="done"><input type="checkbox" id="done-1"><span><b>Done when</b> you have one MAX30102 with the jumper on 3V3, and you can read every pin label on all three boards (use the phone camera).</span></label>
+</section>
+
+<!-- 2 -->
+<section class="step view" id="s2" data-name="Step 2 · Solder">
+  <div class="step-head"><span class="num">2</span><div><h2>Solder the headers</h2><p class="sub">20 minutes. The headers ship loose. The ESP32 already has its pins.</p></div></div>
+  <div class="warn"><b>Iron safety.</b> It has no temperature dial: it is hot a few minutes after you plug it in and stays hot for minutes after you unplug it. Hold the handle only. Park it on its stand, never on the bench or across the cable. Window open or fan on. Leaded solder: no food at the bench, wash your hands after. Unplug it when you finish.</div>
+  <p>Use the breadboard as a jig: it holds the header straight while you solder. Push the <b>long</b> ends of the header into the breadboard, drop the board onto the short ends, then solder from the top.</p>
+  <div class="figs">
+    <div class="fig">
+      <svg viewBox="0 0 380 226" role="img" aria-labelledby="st1">
+        <title id="st1">Side view: header in the breadboard, board resting on it, iron touching pin and pad together, solder fed to the joint</title>
+        <text x="20" y="22" class="t-l">Board in the jig</text>
+        <rect x="20" y="170" width="340" height="48" rx="4" fill="var(--bb)" stroke="var(--line)"/>
+        <path d="M90 100V198M140 100V198M190 100V198M240 100V198M290 100V198" stroke="var(--metal)" stroke-width="6" fill="none"/>
+        <rect x="70" y="134" width="240" height="14" fill="var(--esp)"/>
+        <rect x="54" y="124" width="272" height="10" fill="var(--pcb-purple)"/>
+        <path d="M81 124L90 104L99 124ZM131 124L140 104L149 124Z" fill="var(--solder)"/>
+        <path d="M90 100V106M140 100V106" stroke="var(--metal)" stroke-width="6"/>
+        <text x="64" y="146" text-anchor="end" class="t-s muted">spacer</text>
+        <text x="190" y="212" text-anchor="middle" class="t-s muted">long ends down, in the breadboard</text>
+        <path d="M196 120L250 60" stroke="var(--muted)" stroke-width="5" stroke-linecap="round"/>
+        <path d="M250 60L286 20" stroke="var(--ink)" stroke-width="14" stroke-linecap="round"/>
+        <text x="228" y="94" class="t-s">tip touches</text>
+        <text x="228" y="108" class="t-s">pin AND pad</text>
+        <path d="M40 74Q120 72 186 118" stroke="var(--solder)" stroke-width="3" fill="none"/>
+        <text x="20" y="46" class="t-s muted">solder: feed the joint,</text>
+        <text x="20" y="60" class="t-s muted">not the tip</text>
+      </svg>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 380 200" role="img" aria-labelledby="st2">
+        <title id="st2">End views in the jig: MAX30102 with the sensor on top, GY-6500 with the chip underneath</title>
+        <g>
+          <text x="10" y="20" class="t-m b">MAX30102</text>
+          <text x="10" y="36" class="t-s good">sensor face UP</text>
+          <rect x="10" y="140" width="170" height="40" rx="4" fill="var(--bb)" stroke="var(--line)"/>
+          <rect x="47" y="78" width="6" height="90" fill="var(--metal)"/>
+          <rect x="38" y="126" width="24" height="14" fill="var(--esp)"/>
+          <rect x="30" y="116" width="140" height="10" fill="var(--pcb-purple)"/>
+          <path d="M41 116L50 96L59 116Z" fill="var(--solder)"/>
+          <rect x="105" y="108" width="30" height="8" fill="var(--chip)"/>
+          <text x="120" y="102" text-anchor="middle" class="t-s">sensor</text>
+          <text x="64" y="88" class="t-s muted">solder here</text>
+          <text x="10" y="195" class="t-xs muted">after: pins leave the back</text>
+        </g>
+        <g transform="translate(190,0)">
+          <text x="10" y="20" class="t-m b">GY-6500</text>
+          <text x="10" y="36" class="t-s warn">chip side DOWN</text>
+          <rect x="10" y="140" width="170" height="40" rx="4" fill="var(--bb)" stroke="var(--line)"/>
+          <rect x="47" y="78" width="6" height="90" fill="var(--metal)"/>
+          <rect x="38" y="126" width="24" height="14" fill="var(--esp)"/>
+          <rect x="30" y="116" width="140" height="10" fill="var(--pcb-blue)"/>
+          <path d="M41 116L50 96L59 116Z" fill="var(--solder)"/>
+          <rect x="100" y="126" width="30" height="8" fill="var(--chip)"/>
+          <text x="138" y="137" class="t-s">chip</text>
+          <text x="64" y="88" class="t-s muted">solder here</text>
+          <text x="10" y="195" class="t-xs muted">after: pins leave the chip side</text>
+        </g>
+      </svg>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 380 130" role="img" aria-labelledby="st3">
+        <title id="st3">One joint in four moves: heat pin and pad, feed solder, take the solder away, take the iron away</title>
+        <text x="10" y="18" class="t-l">One joint, 2 to 3 s</text>
+        <g id="padpin"><rect x="20" y="90" width="55" height="6" fill="var(--copper)"/></g>
+        <use href="#padpin" x="95"/><use href="#padpin" x="190"/><use href="#padpin" x="285"/>
+        <path d="M133 90L142 76L151 90ZM224 90L237 62L250 90ZM319 90L332 62L345 90Z" fill="var(--solder)"/>
+        <path d="M47 50V90M142 50V90M237 50V90M332 50V90" stroke="var(--metal)" stroke-width="6" fill="none"/>
+        <path d="M54 87L84 40M149 87L179 40M244 87L274 40" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" fill="none"/>
+        <path d="M105 50L136 84" stroke="var(--solder)" stroke-width="3" stroke-linecap="round"/>
+        <text class="t-xs" text-anchor="middle" y="114"><tspan x="47">1 heat, 1 s</tspan><tspan x="142">2 feed, 1–2 s</tspan><tspan x="237">3 solder away</tspan><tspan x="332">4 iron away</tspan></text>
+      </svg>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 380 142" role="img" aria-labelledby="st4">
+        <title id="st4">Joint check: good shiny cone, blob with too much solder, bridge between two pins</title>
+        <text x="10" y="18" class="t-l">Joint check</text>
+        <rect x="30" y="76" width="50" height="8" fill="var(--copper)"/>
+        <path d="M36 76L55 42L74 76Z" fill="var(--solder)"/>
+        <rect x="52" y="32" width="6" height="14" fill="var(--metal)"/>
+        <text x="55" y="102" text-anchor="middle" class="t-m good">Good</text><text text-anchor="middle" class="t-xs muted" y="118"><tspan x="55">shiny cone,</tspan><tspan x="55" dy="12">pin visible</tspan></text>
+        <rect x="165" y="76" width="50" height="8" fill="var(--copper)"/>
+        <rect x="187" y="32" width="6" height="44" fill="var(--metal)"/>
+        <circle cx="190" cy="60" r="16" fill="var(--solder)"/>
+        <text x="190" y="102" text-anchor="middle" class="t-m bad">Blob</text><text text-anchor="middle" class="t-xs muted" y="118"><tspan x="190">too much,</tspan><tspan x="190" dy="12">may not wet pad</tspan></text>
+        <rect x="275" y="76" width="80" height="8" fill="var(--copper)"/>
+        <path d="M279 76Q315 46 351 76Z" fill="var(--solder)"/>
+        <path d="M290 32V76M340 32V76" stroke="var(--metal)" stroke-width="6" fill="none"/>
+        <text x="315" y="102" text-anchor="middle" class="t-m bad">Bridge</text><text text-anchor="middle" class="t-xs muted" y="118"><tspan x="315">short</tspan><tspan x="315" dy="12">between pins</tspan></text>
+      </svg>
+    </div>
+  </div>
+  <div class="two">
+    <div>
+      <h3>MAX30102: pins point down</h3>
+      <p>Sensor face up, pins out the bottom. The sensor then lies flat on the finger rest with the face up.</p>
+    </div>
+    <div>
+      <h3>GY-6500: board chip-side down in the jig</h3>
+      <p>Put the board chip-side down on the short pins and solder on the back. The pins then stick out of the chip side, so the back of the board sits flat on the strap and the cable comes off the outside.</p>
+    </div>
+  </div>
+  <ol>
+    <li>Plug the iron in and wait about 3 minutes; it has no temperature dial. Tin the tip with a little solder and wipe it on the damp sponge.</li>
+    <li>Solder <b>one end pin</b> first. Check the header is square to the board; if not, reheat that one pin and straighten it.</li>
+    <li>Solder the rest: tip on pin and pad together for 1 s, feed solder for 1 to 2 s, take the solder away, then the iron. 2 to 3 s per joint in total.</li>
+    <li>Solder <b>every</b> pin, including the unused ones. It holds the header firmly.</li>
+    <li>Pull the board straight up out of the breadboard and look at every joint with the phone camera.</li>
+  </ol>
+  <div class="progress sp"><div class="bar"><span></span></div><span class="tally"></span></div>
+  <ul class="checks">
+    <li><label class="ck"><input type="checkbox" id="c2-1"><span>Iron hot (about 3 minutes), tip tinned and wiped.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c2-2"><span><b>MAX30102:</b> sensor face up in the jig. One end pin soldered, header square.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c2-3"><span><b>MAX30102:</b> every pin soldered.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c2-4"><span><b>GY-6500:</b> chip side down in the jig. One end pin soldered, header square.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c2-5"><span><b>GY-6500:</b> every pin soldered.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c2-6"><span>Every joint checked with the phone camera.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c2-7"><span>Iron unplugged and on its stand.</span></label></li>
+  </ul>
+  <details><summary>Meter check for a bridge (optional)</summary><div>
+    <div class="tbl"><table>
+      <thead><tr><th>Check</th><th>Probes</th><th>Needle should</th><th>If not</th></tr></thead>
+      <tbody><tr><td>Bridge between pins</td><td>Lowest Ω range. One probe on a pin, the other on its neighbour. Repeat along the header.</td><td>Stay left or rest part-way. Not a full swing to 0.</td><td>Full swing to 0 Ω: look at that pair with the camera for a solder bridge.</td></tr></tbody>
+    </table></div>
+    <p class="cap">UNVERIFIED on these boards: some pin pairs may be joined on purpose through parts on the board and read low. The camera check decides; the meter only points at where to look.</p>
+  </div></details>
+  <details class="fixit"><summary>If a joint looks wrong</summary><div>
+    <ul>
+      <li><b>Header crooked:</b> reheat the one end pin and straighten it before soldering the rest.</li>
+      <li><b>Blob, or dull and lumpy:</b> reheat the joint for 2 s so the solder flows onto pin and pad. Too much solder: wipe the tip on the sponge, reheat, and the tip lifts some off.</li>
+      <li><b>Bridge between two pins:</b> wipe the tip clean, heat the bridge and draw the tip out between the pins.</li>
+      <li><b>Solder will not stick:</b> the tip is dirty. Wipe it, tin it again, and heat pin and pad together before feeding solder.</li>
+    </ul>
+  </div></details>
+  <label class="done"><input type="checkbox" id="done-2"><span><b>Done when</b> both headers are straight, every joint is a shiny cone, and no two neighbouring pins are joined by solder.</span></label>
+</section>
+
+<!-- 3 -->
+<section class="step view" id="s3" data-name="Step 3 · Flash">
+  <div class="step-head"><span class="num">3</span><div><h2>Flash the bare ESP32</h2><p class="sub">10 minutes. No sensors connected. This proves the cable, driver and upload work.</p></div></div>
+  <div class="note"><b>Already done on your first board</b> (status above). Open the monitor once to see the lines below, tick the step and move on. Repeat the upload only if you switch to the spare ESP32.</div>
+  <p>Plug the ESP32 into the PC. Open PowerShell in the repo folder and list the serial ports:</p>
+  <div class="cmd"><pre>.\.venv\Scripts\pio.exe device list</pre><button type="button" id="cp-1">Copy</button></div>
+  <p>Look for a line that mentions <span class="mono">CP210x</span>, for example <span class="mono">COM3</span>. Use your number in the next two commands.</p>
+  <div class="cmd"><pre>.\.venv\Scripts\pio.exe run -d firmware -t upload --upload-port COM3</pre><button type="button" id="cp-2">Copy</button></div>
+  <div class="cmd"><pre>.\.venv\Scripts\pio.exe device monitor -b 115200 -p COM3</pre><button type="button" id="cp-3">Copy</button></div>
+  <div class="see">
+    <h3>What you should see</h3>
+    <p>With no sensors attached (stop the monitor with <span class="mono">Ctrl+C</span>):</p>
+    <pre class="out">{"type":"error","v":1,"message":"MAX30102 not found at 0x57; check 3V3, GND, SDA and SCL"}
+{"type":"info","v":1,"message":"GY-6500 not found at 0x68/0x69; check 3V3, GND, SDA and SCL"}
+{"type":"sample","v":1,"t_ms":…,"ir":0,"red":0,"finger":false,"beat":false,"ibi_ms":null,"spo2":null,"resp_raw":null}</pre>
+    <p>The "not found" lines are expected here. The MAX30102 one repeats every second. The GY-6500 one prints once.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Now, nothing wired</th><th>After step 6</th><th>After step 7</th></tr></thead>
+    <tbody>
+      <tr><td><span class="mono">ir</span></td><td><span class="mono">0</span></td><td>Raw light count, 0 to 262143. Rises past 50,000 with a finger on.</td><td>Same</td></tr>
+      <tr><td><span class="mono">finger</span></td><td><span class="mono">false</span></td><td><span class="mono">true</span> with a finger on</td><td>Same</td></tr>
+      <tr><td><span class="mono">ibi_ms</span></td><td><span class="mono">null</span></td><td>Time between beats, 300 to 2000 ms, on lines with <span class="mono">"beat":true</span>. Otherwise <span class="mono">null</span>.</td><td>Same</td></tr>
+      <tr><td><span class="mono">resp_raw</span></td><td><span class="mono">null</span></td><td><span class="mono">null</span></td><td>Near 2048 when still. Moves with tilt.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="progress sp"><div class="bar"><span></span></div><span class="tally"></span></div>
+  <ul class="checks">
+    <li><label class="ck"><input type="checkbox" id="c3-1"><span>A COM port shows in <span class="mono">device list</span>.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c3-2"><span>The upload ends with <span class="mono">SUCCESS</span>.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c3-3"><span>The monitor prints both "not found" lines and sample lines.</span></label></li>
+  </ul>
+  <details class="fixit"><summary>If it doesn't work</summary><div>
+    <ul>
+      <li><b>No COM port?</b> Try another cable first (most failures are charge-only cables), then install the Silicon Labs CP210x driver and replug.</li>
+      <li><b>Upload stuck at "Connecting…"?</b> Hold the <span class="mono">BOOT</span> button on the ESP32 until the percentage starts climbing.</li>
+      <li><b>Garbled characters in the monitor?</b> Wrong speed. Use <span class="mono">-b 115200</span>.</li>
+    </ul>
+  </div></details>
+  <label class="done"><input type="checkbox" id="done-3"><span><b>Done when</b> the upload ends with <span class="mono">SUCCESS</span> and the monitor prints sample lines.</span></label>
+</section>
+
+<!-- 4 -->
+<section class="step view" id="s4" data-name="Step 4 · Bus">
+  <div class="step-head"><span class="num">4</span><div><h2>Build the breadboard bus</h2><p class="sub">10 minutes. <b>Unplug USB first.</b> The ESP32 stays off the breadboard.</p></div></div>
+  <div class="warn"><b>USB out before you touch a wire.</b> Power only from <span class="mono">3V3</span>. <span class="mono">VIN</span> is 5 V and the ESP32's signal pins cannot take 5 V.</div>
+  <p>Both sensors talk over the same two signal wires (I²C). The breadboard is a hub: four breadboard rows carry 3V3, GND, SDA and SCL. In each row, hole <b>a</b> takes the wire from the ESP32, <b>b</b> the MAX30102 and <b>c</b> the GY-6500. The five holes a to e in one row are connected inside the breadboard.</p>
+  <div class="split">
+    <div>
+      <div class="fig">
+        <svg class="wiring" viewBox="0 0 440 590" role="img" aria-labelledby="bt">
+          <title id="bt">Four wires from the ESP32 to hole a of breadboard rows 10, 12, 14 and 16. VIN stays empty.</title>
+          <use href="#sym-esp" x="10" y="16"/>
+          <use href="#sym-bb" x="232" y="96"/>
+          <text x="232" y="68" class="t-m b">Breadboard</text>
+          <text x="232" y="84" class="t-xs muted">one side of the centre groove</text>
+          <text x="160" y="161" class="t-s">SCL</text>
+          <text x="160" y="233" class="t-s">SDA</text>
+          <circle class="todo" cx="298" cy="206" r="6"/><circle class="todo" cx="320" cy="206" r="6"/><circle class="todo" cx="298" cy="266" r="6"/><circle class="todo" cx="320" cy="266" r="6"/><circle class="todo" cx="298" cy="326" r="6"/><circle class="todo" cx="320" cy="326" r="6"/><circle class="todo" cx="298" cy="386" r="6"/><circle class="todo" cx="320" cy="386" r="6"/>
+          <circle class="todo" cx="246" cy="498" r="6"/>
+          <text x="260" y="496" class="t-s muted">sensors go here,</text>
+          <text x="260" y="510" class="t-s muted">steps 6 and 7</text>
+          <g class="wire" data-w="w4-3v3" data-color="red" data-from="ESP32 3V3" data-to="row 10, hole a" data-src="wiring.md l.22, l.36" tabindex="0" role="button" aria-label="Red wire: ESP32 3V3 to row 10, hole a">
+            <path class="edge" d="M156 482 C 220 482, 212 206, 276 206"/><path class="w red" d="M156 482 C 220 482, 212 206, 276 206"/><path class="hit" d="M156 482 C 220 482, 212 206, 276 206"/>
+            <rect class="fred" x="140" y="476" width="16" height="12" rx="2"/><circle class="fred" cx="276" cy="206" r="6"/>
+          </g>
+          <g class="wire" data-w="w4-gnd" data-color="black" data-from="ESP32 GND" data-to="row 12, hole a" data-src="wiring.md l.23, l.37" tabindex="0" role="button" aria-label="Black wire: ESP32 GND to row 12, hole a">
+            <path class="edge" d="M156 458 C 214 458, 218 266, 276 266"/><path class="w blk" d="M156 458 C 214 458, 218 266, 276 266"/><path class="hit" d="M156 458 C 214 458, 218 266, 276 266"/>
+            <rect class="fblk" x="140" y="452" width="16" height="12" rx="2"/><circle class="fblk" cx="276" cy="266" r="6"/>
+          </g>
+          <g class="wire" data-w="w4-sda" data-color="yellow" data-from="ESP32 D21" data-to="row 14, hole a" data-src="wiring.md l.24, l.38" tabindex="0" role="button" aria-label="Yellow wire: ESP32 D21 to row 14, hole a">
+            <path class="edge" d="M156 242 C 205 242, 215 310, 251 310 C 262 310, 262 326, 276 326"/><path class="w yel" d="M156 242 C 205 242, 215 310, 251 310 C 262 310, 262 326, 276 326"/><path class="hit" d="M156 242 C 205 242, 215 310, 251 310 C 262 310, 262 326, 276 326"/>
+            <rect class="fyel" x="140" y="236" width="16" height="12" rx="2"/><circle class="fyel" cx="276" cy="326" r="6"/>
+          </g>
+          <g class="wire" data-w="w4-scl" data-color="green" data-from="ESP32 D22" data-to="row 16, hole a" data-src="wiring.md l.25, l.39" tabindex="0" role="button" aria-label="Green wire: ESP32 D22 to row 16, hole a">
+            <path class="edge" d="M156 170 C 222 170, 210 386, 276 386"/><path class="w grn" d="M156 170 C 222 170, 210 386, 276 386"/><path class="hit" d="M156 170 C 222 170, 210 386, 276 386"/>
+            <rect class="fgrn" x="140" y="164" width="16" height="12" rx="2"/><circle class="fgrn" cx="276" cy="386" r="6"/>
+          </g>
+          <path d="M20 494V570" stroke="var(--bad)" stroke-width="2" fill="none"/>
+          <text x="10" y="584" class="t-s bad">VIN is 5 V. Never wire it to a sensor.</text>
+          <text x="110" y="560" class="t-s muted">USB-C down</text>
+        </svg>
+        <div class="readout" aria-live="polite" data-idle="Tap a wire, or a line in the list, to see both ends.">Tap a wire, or a line in the list, to see both ends.</div>
+      </div>
+      <p class="cap">ESP32 seen from the top, antenna up, USB down. Pin order follows the common 30-pin DevKit layout.</p>
+    </div>
+    <div>
+      <p>Use four <b>M-F</b> jumpers: female end on the ESP32 pin, male end in the breadboard.</p>
+      <div class="progress sp"><div class="bar"><span></span></div><span class="tally"></span></div>
+      <ul class="checks">
+        <li><label class="ck"><input type="checkbox" id="c4-0"><span>USB cable unplugged from the ESP32.</span></label></li>
+        <li><label class="ck" data-w="w4-3v3"><input type="checkbox" id="c4-1"><span><span class="sw" style="background:var(--w-red)"></span><b>Power, red:</b> <span class="mono">3V3</span> → row 10, hole a</span></label></li>
+        <li><label class="ck" data-w="w4-gnd"><input type="checkbox" id="c4-2"><span><span class="sw" style="background:var(--w-blk)"></span><b>Ground, black:</b> <span class="mono">GND</span> (next to 3V3) → row 12, hole a</span></label></li>
+        <li><label class="ck" data-w="w4-sda"><input type="checkbox" id="c4-3"><span><span class="sw" style="background:var(--w-yel)"></span><b>Data (SDA), yellow:</b> <span class="mono">D21</span> → row 14, hole a</span></label></li>
+        <li><label class="ck" data-w="w4-scl"><input type="checkbox" id="c4-4"><span><span class="sw" style="background:var(--w-grn)"></span><b>Clock (SCL), green:</b> <span class="mono">D22</span> → row 16, hole a</span></label></li>
+        <li><label class="ck"><input type="checkbox" id="c4-5"><span>Nothing touches <span class="mono">VIN</span>.</span></label></li>
+        <li><label class="ck"><input type="checkbox" id="c4-6"><span>All four wires are on the a–e side of the centre groove.</span></label></li>
+      </ul>
+      <p>If the kit has no yellow or green, pick any two other colours and write them down; the colours only help you check. <a class="q" href="#q4">Q4</a></p>
+    </div>
+  </div>
+  <div class="fig">
+    <svg viewBox="0 0 380 96" role="img" aria-labelledby="rt">
+      <title id="rt">Inside the breadboard: holes a to e of one row share a metal strip. Holes f to j across the groove are a separate strip.</title>
+      <text x="10" y="16" class="t-m b">One row, seen from inside</text>
+      <rect x="40" y="42" width="140" height="16" rx="8" fill="var(--copper)"/>
+      <rect x="230" y="42" width="140" height="16" rx="8" fill="var(--copper)" opacity=".35"/>
+      <rect x="198" y="30" width="14" height="40" rx="3" fill="var(--line)"/>
+      <path d="M54 50H166M244 50H356" stroke="var(--bb-hole)" stroke-width="8" stroke-dasharray="8 20" fill="none"/>
+      <text class="t-s" text-anchor="middle" y="36"><tspan x="58">a</tspan><tspan x="86">b</tspan><tspan x="114">c</tspan><tspan x="142">d</tspan><tspan x="170">e</tspan></text>
+      <text class="t-s muted" text-anchor="middle" y="36"><tspan x="248">f</tspan><tspan x="276">g</tspan><tspan x="304">h</tspan><tspan x="332">i</tspan><tspan x="360">j</tspan></text>
+      <text x="110" y="84" text-anchor="middle" class="t-s good">a to e: joined</text>
+      <text x="300" y="84" text-anchor="middle" class="t-s muted">f to j: separate</text>
+      <text x="205" y="84" text-anchor="middle" class="t-xs muted">groove</text>
+    </svg>
+  </div>
+  <p class="cap">Rows 10, 12, 14 and 16 are this guide's own choice: one empty row between the wires keeps them apart. Any four free rows work if you keep the same row for the same signal. The long rails along the board's edges are not used.</p>
+  <div class="assume"><b>ASSUMPTION</b> <a class="q" href="#q6">Q6</a>: your board's pin order matches this drawing. Trust the labels printed next to the pins over the drawing. On some boards D21 and D22 are printed as <span class="mono">G21</span>/<span class="mono">G22</span> or <span class="mono">GPIO21</span>/<span class="mono">GPIO22</span>.</div>
+  <div class="assume"><b>OPEN QUESTION</b> <a class="q" href="#q2">Q2</a>: the parts list says this ESP32 is too wide for one breadboard and plans two side by side to hold it. That layout is not drawn in any project file, so this guide keeps the ESP32 off the breadboard. All 12 connections are on one page in the <a href="#map">wiring map</a>.</div>
+  <details class="fixit"><summary>If it doesn't work</summary><div>
+    <ul>
+      <li><b>Jumper will not go into the hole:</b> push the pin straight down, holding it close to the tip. It should sink until the plastic meets the board.</li>
+      <li><b>Jumper is loose on the ESP32 pin:</b> try another jumper from the kit.</li>
+      <li><b>Not sure a wire is in the right row:</b> follow it with a finger from the pin label to the row number. Step 5 checks it with the meter.</li>
+    </ul>
+  </div></details>
+  <label class="done"><input type="checkbox" id="done-4"><span><b>Done when</b> the four wires go 3V3→row 10, GND→row 12, D21→row 14, D22→row 16, nothing touches VIN, and the rows used are on the a–e side.</span></label>
+</section>
+
+<!-- 5 -->
+<section class="step view" id="s5" data-name="Step 5 · Meter">
+  <div class="step-head"><span class="num">5</span><div><h2>Check for shorts, then check 3.3 V</h2><p class="sub">5 minutes with the analog meter.</p></div></div>
+  <p>Your meter has a needle and no beep. On the Ω scale the needle rests at the <b>left</b> (∞, no connection) and swings to the <b>right</b> (0 Ω, direct connection).</p>
+  <div class="figs">
+    <div class="fig">
+      <svg viewBox="30 0 300 275" role="img" aria-labelledby="mt1">
+        <title id="mt1">Ohms check with USB unplugged: the needle rests at infinity on the left. A brief flick toward zero is fine.</title>
+        <rect x="40" y="20" width="260" height="175" rx="12" fill="var(--surface)" stroke="var(--ink)"/>
+        <path d="M83.4 140 A 100 100 0 0 1 256.6 140" class="ln" stroke-width="2"/>
+        <text x="80" y="160" class="t-m">∞</text><text x="252" y="160" class="t-m">0</text>
+        <line x1="170" y1="190" x2="88" y2="133" stroke="var(--good)" stroke-width="3"/>
+        <line x1="170" y1="190" x2="252" y2="133" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/>
+        <circle cx="170" cy="190" r="6" fill="var(--ink)"/>
+        <text x="170" y="45" text-anchor="middle" class="t-l">1 · Ω range, USB OUT</text>
+        <text x="48" y="72" class="t-s good">rests here: OK</text>
+        <text x="292" y="72" text-anchor="end" class="t-s muted">brief flick only</text>
+        <text x="40" y="222" class="t-s">red → row 10 · black → row 12</text>
+        <text x="40" y="240" class="t-s">then row 14 and row 16 against row 12</text>
+        <text x="40" y="262" class="t-s bad">stays at 0 Ω = short. Stop and find it.</text>
+      </svg>
+    </div>
+    <div class="fig">
+      <svg viewBox="410 0 300 275" role="img" aria-labelledby="mt2">
+        <title id="mt2">Volts check with USB plugged in: the needle points to about 3.3 on the 0 to 10 scale.</title>
+        <rect x="420" y="20" width="260" height="175" rx="12" fill="var(--surface)" stroke="var(--ink)"/>
+        <path d="M463.4 140 A 100 100 0 0 1 636.6 140" class="ln" stroke-width="2"/>
+        <text x="458" y="160" class="t-m">0</text><text x="626" y="160" class="t-m">10</text>
+        <line x1="516" y1="62" x2="519" y2="72" class="ln" stroke-width="2"/>
+        <text x="505" y="58" class="t-s">3.3</text>
+        <line x1="550" y1="190" x2="517" y2="98" stroke="var(--good)" stroke-width="3"/>
+        <circle cx="550" cy="190" r="6" fill="var(--ink)"/>
+        <text x="550" y="45" text-anchor="middle" class="t-l">2 · DCV 10 range, USB IN</text>
+        <text x="420" y="222" class="t-s">red → row 10 · black → row 12</text>
+        <text x="420" y="240" class="t-s">read about 3.3 on the 0–10 scale</text>
+        <text x="420" y="262" class="t-s warn">needle kicks left: swap the probes</text>
+      </svg>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 380 160" role="img" aria-labelledby="mt3">
+        <title id="mt3">Where the probes go: red probe in a free hole d or e of row 10, black probe in a free hole d or e of row 12</title>
+        <use href="#sym-bb" x="10" y="-58"/>
+        <path d="M54 52h.01M54 112h.01" stroke="var(--muted)" stroke-width="12" stroke-linecap="round"/>
+        <path d="M120 52L210 34" stroke="var(--metal)" stroke-width="3"/>
+        <path d="M210 34L286 20" stroke="var(--w-red)" stroke-width="10" stroke-linecap="round"/>
+        <path d="M120 112L210 130" stroke="var(--metal)" stroke-width="3"/>
+        <path d="M210 130L286 144" stroke="var(--w-blk)" stroke-width="10" stroke-linecap="round"/>
+        <text x="298" y="24" class="t-s">red probe</text>
+        <text x="298" y="148" class="t-s">black probe</text>
+        <text x="222" y="78" class="t-s muted">free hole d or e</text>
+        <text x="222" y="92" class="t-s muted">of the same row</text>
+      </svg>
+    </div>
+  </div>
+  <p class="cap">Probe tip too thick for the hole? Push a spare M-M jumper into the hole and touch the probe to its free pin.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Check</th><th>Meter and probes</th><th>Needle should</th><th>If not</th></tr></thead>
+    <tbody>
+      <tr><td>Zero the meter</td><td>Lowest Ω range. Touch the probes together.</td><td>Swing right. Turn the Ω-adjust knob until it sits on 0.</td><td>Will not reach 0: the meter's own battery is probably low.</td></tr>
+      <tr><td>Power short<br><b>USB out</b></td><td>Red in row 10, black in row 12 (any free hole d or e).</td><td>Flick toward 0 for a moment as capacitors charge, then fall back.</td><td><b>Stays</b> at 0 Ω: a short. Look for a solder bridge or a wire in the wrong row.</td></tr>
+      <tr><td>Data short<br><b>USB out</b></td><td>Row 14 against row 12. Then row 16 against row 12.</td><td>Not read 0 Ω.</td><td>Stays at 0 Ω: a wire is one row off.</td></tr>
+      <tr><td>Supply<br><b>USB in</b></td><td>DC volts, 10 V range. Red in row 10, black in row 12.</td><td>About 3.3 on the 0–10 scale.</td><td>Kicks left: swap the probes. Near 0: a wire is not in row 10 or 12. Near 5: the red wire is on <span class="mono">VIN</span>; unplug and move it to <span class="mono">3V3</span>.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="progress sp"><div class="bar"><span></span></div><span class="tally"></span></div>
+  <ul class="checks">
+    <li><label class="ck"><input type="checkbox" id="c5-1"><span><b>USB unplugged.</b> Meter on the lowest Ω range, probes touched together, needle zeroed with the Ω-adjust knob.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c5-2"><span>Row 10 against row 12: the needle does not stay at 0 Ω.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c5-3"><span>Row 14 against row 12: not 0 Ω.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c5-4"><span>Row 16 against row 12: not 0 Ω.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c5-5"><span><b>USB plugged in.</b> DC volts, 10 V range: row 10 reads about 3.3 V.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c5-6"><span>USB unplugged again.</span></label></li>
+  </ul>
+  <div class="assume"><b>ASSUMPTION</b> <a class="q" href="#q8">Q8</a>: the SP-5A labels its ranges <span class="mono">Ω ×1</span> and <span class="mono">DCV 10</span>. Use the nearest ranges on your dial: the lowest resistance range, and the smallest DC volts range above 3.3 V.</div>
+  <div class="warn"><b>Never measure Ω with USB plugged in.</b> The Ω ranges are for an unpowered circuit only.</div>
+  <label class="done"><input type="checkbox" id="done-5"><span><b>Done when</b> no row reads a steady 0 Ω against ground, and row 10 reads about 3.3 V with USB in. Unplug USB again before step 6.</span></label>
+</section>
+
+<!-- 6 -->
+<section class="step view" id="s6" data-name="Step 6 · Pulse sensor">
+  <div class="step-head"><span class="num">6</span><div><h2>Add the MAX30102 and test it</h2><p class="sub">5 minutes. USB unplugged while wiring.</p></div></div>
+  <div class="warn"><b>USB out before you touch a wire.</b> The sensor's power pin goes to row 10 (3V3), never to <span class="mono">VIN</span> on the ESP32.</div>
+  <p>Four <b>M-F</b> jumpers: female ends on the sensor pins, male ends in hole <b>b</b> of each row. Wire by the labels printed on the board; the order of its pins differs from the ESP32's.</p>
+  <div class="split">
+    <div>
+      <div class="fig">
+        <svg class="wiring" viewBox="0 0 440 410" role="img" aria-labelledby="xt">
+          <title id="xt">MAX30102 pins VIN, GND, SDA and SCL wired to hole b of rows 10, 12, 14 and 16. INT, IRD and RD stay empty.</title>
+          <text x="14" y="84" class="t-m b">MAX30102</text>
+          <text x="14" y="100" class="t-xs muted">the printed labels win</text>
+          <rect x="14" y="110" width="150" height="200" rx="6" fill="var(--pcb-purple)"/>
+          <rect x="44" y="184" width="36" height="26" rx="3" fill="var(--chip)"/>
+          <text x="62" y="228" text-anchor="middle" class="t-xs on-dark">sensor,</text>
+          <text x="62" y="240" text-anchor="middle" class="t-xs on-dark">face up</text>
+          <path d="M156 126V290" stroke="var(--metal)" stroke-width="8" stroke-dasharray="8 18" fill="none"/>
+          <text class="t-s on-dark" text-anchor="end" x="146" y="134"><tspan class="pin-b">VIN</tspan><tspan x="146" dy="26" class="pin-b">SDA</tspan><tspan x="146" dy="26" class="pin-b">SCL</tspan><tspan x="146" dy="26" class="dimtxt">INT</tspan><tspan x="146" dy="26" class="dimtxt">IRD</tspan><tspan x="146" dy="26" class="dimtxt">RD</tspan><tspan x="146" dy="26" class="pin-b">GND</tspan></text>
+          <text x="14" y="330" class="t-s muted">INT, IRD, RD:</text>
+          <text x="14" y="344" class="t-s muted">leave unconnected</text>
+          <use href="#sym-bb" x="232" y="20"/>
+          <g class="old"><circle class="fred" cx="276" cy="130" r="5"/><circle class="fblk" cx="276" cy="190" r="5"/><circle class="fyel" cx="276" cy="250" r="5"/><circle class="fgrn" cx="276" cy="310" r="5"/></g>
+          <circle class="todo" cx="320" cy="130" r="6"/><circle class="todo" cx="320" cy="190" r="6"/><circle class="todo" cx="320" cy="250" r="6"/><circle class="todo" cx="320" cy="310" r="6"/>
+          <g class="wire" data-w="w6-vin" data-color="red" data-from="MAX30102 VIN" data-to="row 10, hole b" data-src="wiring.md l.22" tabindex="0" role="button" aria-label="Red wire: MAX30102 VIN to row 10, hole b">
+            <path class="edge" d="M170 130 C 220 130, 230 115, 262 115 L 286 115 Q 298 115 298 130"/><path class="w red" d="M170 130 C 220 130, 230 115, 262 115 L 286 115 Q 298 115 298 130"/><path class="hit" d="M170 130 C 220 130, 230 115, 262 115 L 286 115 Q 298 115 298 130"/>
+            <rect class="fred" x="154" y="124" width="16" height="12" rx="2"/><circle class="fred" cx="298" cy="130" r="6"/>
+          </g>
+          <g class="wire" data-w="w6-gnd" data-color="black" data-from="MAX30102 GND" data-to="row 12, hole b" data-src="wiring.md l.23" tabindex="0" role="button" aria-label="Black wire: MAX30102 GND to row 12, hole b">
+            <path class="edge" d="M170 286 C 230 286, 220 175, 262 175 L 286 175 Q 298 175 298 190"/><path class="w blk" d="M170 286 C 230 286, 220 175, 262 175 L 286 175 Q 298 175 298 190"/><path class="hit" d="M170 286 C 230 286, 220 175, 262 175 L 286 175 Q 298 175 298 190"/>
+            <rect class="fblk" x="154" y="280" width="16" height="12" rx="2"/><circle class="fblk" cx="298" cy="190" r="6"/>
+          </g>
+          <g class="wire" data-w="w6-sda" data-color="yellow" data-from="MAX30102 SDA" data-to="row 14, hole b" data-src="wiring.md l.24" tabindex="0" role="button" aria-label="Yellow wire: MAX30102 SDA to row 14, hole b">
+            <path class="edge" d="M170 156 C 225 156, 215 235, 262 235 L 286 235 Q 298 235 298 250"/><path class="w yel" d="M170 156 C 225 156, 215 235, 262 235 L 286 235 Q 298 235 298 250"/><path class="hit" d="M170 156 C 225 156, 215 235, 262 235 L 286 235 Q 298 235 298 250"/>
+            <rect class="fyel" x="154" y="150" width="16" height="12" rx="2"/><circle class="fyel" cx="298" cy="250" r="6"/>
+          </g>
+          <g class="wire" data-w="w6-scl" data-color="green" data-from="MAX30102 SCL" data-to="row 16, hole b" data-src="wiring.md l.25" tabindex="0" role="button" aria-label="Green wire: MAX30102 SCL to row 16, hole b">
+            <path class="edge" d="M170 182 C 215 182, 215 295, 262 295 L 286 295 Q 298 295 298 310"/><path class="w grn" d="M170 182 C 215 182, 215 295, 262 295 L 286 295 Q 298 295 298 310"/><path class="hit" d="M170 182 C 215 182, 215 295, 262 295 L 286 295 Q 298 295 298 310"/>
+            <rect class="fgrn" x="154" y="176" width="16" height="12" rx="2"/><circle class="fgrn" cx="298" cy="310" r="6"/>
+          </g>
+          <text x="14" y="382" class="t-xs muted">faded dots, hole a: ESP32, step 4</text>
+          <text x="14" y="396" class="t-xs muted">rings in hole c: GY-6500, step 7</text>
+        </svg>
+        <div class="readout" aria-live="polite" data-idle="Tap a wire, or a line in the list, to see both ends.">Tap a wire, or a line in the list, to see both ends.</div>
+      </div>
+      <div class="assume"><b>ASSUMPTION</b> <a class="q" href="#q6">Q6</a>: pin order VIN, SDA, SCL, INT, IRD, RD, GND as drawn. Your board's printed labels win.</div>
+    </div>
+    <div>
+      <div class="progress sp"><div class="bar"><span></span></div><span class="tally"></span></div>
+      <ul class="checks">
+        <li><label class="ck"><input type="checkbox" id="c6-0"><span>USB cable unplugged.</span></label></li>
+        <li><label class="ck" data-w="w6-vin"><input type="checkbox" id="c6-1"><span><span class="sw" style="background:var(--w-red)"></span><b>Red:</b> <span class="mono">VIN</span> → row 10, hole b</span></label></li>
+        <li><label class="ck" data-w="w6-gnd"><input type="checkbox" id="c6-2"><span><span class="sw" style="background:var(--w-blk)"></span><b>Black:</b> <span class="mono">GND</span> → row 12, hole b</span></label></li>
+        <li><label class="ck" data-w="w6-sda"><input type="checkbox" id="c6-3"><span><span class="sw" style="background:var(--w-yel)"></span><b>Yellow:</b> <span class="mono">SDA</span> → row 14, hole b</span></label></li>
+        <li><label class="ck" data-w="w6-scl"><input type="checkbox" id="c6-4"><span><span class="sw" style="background:var(--w-grn)"></span><b>Green:</b> <span class="mono">SCL</span> → row 16, hole b</span></label></li>
+        <li><label class="ck"><input type="checkbox" id="c6-5"><span><span class="mono">INT</span>, <span class="mono">IRD</span>, <span class="mono">RD</span>: nothing connected.</span></label></li>
+        <li><label class="ck"><input type="checkbox" id="c6-6"><span>USB in. The monitor shows <span class="mono">MAX30102 ready</span>.</span></label></li>
+        <li><label class="ck"><input type="checkbox" id="c6-7"><span>Finger on: <span class="mono">"finger":true</span>.</span></label></li>
+      </ul>
+    </div>
+  </div>
+  <details><summary>Meter check before you plug in (optional)</summary><div>
+    <p>USB out, lowest Ω range. This proves each jumper really connects the pin to its row.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>One probe on</th><th>Other probe in</th><th>Needle should</th><th>If not</th></tr></thead>
+      <tbody>
+        <tr><td>Solder joint of <span class="mono">VIN</span></td><td>Row 10, hole d</td><td rowspan="4">Swing fully right to 0 Ω</td><td rowspan="4">Stays left: the jumper is in the wrong row, not pushed in, or broken. Re-seat it or swap it.</td></tr>
+        <tr><td>Solder joint of <span class="mono">GND</span></td><td>Row 12, hole d</td></tr>
+        <tr><td>Solder joint of <span class="mono">SDA</span></td><td>Row 14, hole d</td></tr>
+        <tr><td>Solder joint of <span class="mono">SCL</span></td><td>Row 16, hole d</td></tr>
+        <tr><td>Row 10, hole d</td><td>Row 12, hole d</td><td>Not stay at 0 Ω</td><td>Steady 0 Ω: a short between 3V3 and GND. Do not plug in. Look for a solder bridge on the sensor header.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">UNVERIFIED on this meter and these boards. The pass rule is the one from step 5: no steady 0 Ω between 3V3 and GND.</p>
+  </div></details>
+  <p>Plug USB in and open the monitor again:</p>
+  <div class="cmd"><pre>.\.venv\Scripts\pio.exe device monitor -b 115200 -p COM3</pre><button type="button" id="cp-4">Copy</button></div>
+  <div class="see">
+    <h3>What you should see</h3>
+    <pre class="out">{"type":"info","v":1,"message":"MAX30102 ready; acquisition 100 Hz, USB about 25 Hz"}</pre>
+    <p>Rest a fingertip lightly on the sensor. Within a few seconds <span class="mono">"finger":true</span> should appear, then <span class="mono">"beat":true</span> on some lines and an <span class="mono">ibi_ms</span> value (time between beats, ms).</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Field</th><th>No finger</th><th>Finger resting lightly</th></tr></thead>
+      <tbody>
+        <tr><td><span class="mono">ir</span></td><td>Below 50,000</td><td>50,000 or more, and below 250,000</td></tr>
+        <tr><td><span class="mono">finger</span></td><td><span class="mono">false</span></td><td><span class="mono">true</span></td></tr>
+        <tr><td><span class="mono">beat</span>, <span class="mono">ibi_ms</span></td><td><span class="mono">false</span>, <span class="mono">null</span></td><td>After about 2 s of contact: <span class="mono">true</span> on some lines, with <span class="mono">ibi_ms</span> between 300 and 2000</td></tr>
+        <tr><td><span class="mono">spo2</span></td><td><span class="mono">null</span></td><td><span class="mono">null</span> at first, a number later</td></tr>
+        <tr><td><span class="mono">resp_raw</span></td><td colspan="2"><span class="mono">null</span> until step 7. The GY-6500 "not found" line still prints once; that is expected.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">50,000 and 250,000 are the firmware's starting thresholds, not values measured on this board <a class="q" href="#q13">Q13</a>. A red glow from the sensor is normal; the infrared LED is invisible.</p>
+  </div>
+  <div class="note">If you opened the monitor after the ESP32 had already started, press <span class="mono">EN</span> (reset) on the board to see the start-up message.</div>
+  <details class="fixit"><summary>If it doesn't work</summary><div>
+    <p><b>Unplug USB before you move a wire.</b></p>
+    <ul>
+      <li><b>Still "MAX30102 not found":</b> check each wire by the printed label, not by position. Jumper on 3V3 (step 1). Joints shiny (step 2). SDA and SCL not swapped. Then run the meter check above.</li>
+      <li><b>Both sensors "not found" is normal here:</b> only the MAX30102 line should change in this step.</li>
+      <li><b><span class="mono">"finger":false</span> with a finger on:</b> lighter touch, cover the finger from room light, sensor face up. Then read <span class="mono">ir</span> with and without the finger.</li>
+      <li><b><span class="mono">ir</span> stays below 50,000 with a finger on, or sits near 250,000:</b> the contact threshold may need tuning for this board. Write both numbers down. Do not change the firmware yet; it is a tuned value.</li>
+      <li><b><span class="mono">ir</span> is 0:</b> the sensor is not answering. Same checks as "not found".</li>
+      <li><b>ESP32 gets warm:</b> unplug at once. It is a short. Repeat the step 5 checks.</li>
+    </ul>
+  </div></details>
+  <label class="done"><input type="checkbox" id="done-6"><span><b>Done when</b> the monitor shows <span class="mono">MAX30102 ready</span> and <span class="mono">"finger":true</span> with your finger on the sensor.</span></label>
+</section>
+
+<!-- 7 -->
+<section class="step view" id="s7" data-name="Step 7 · Belt">
+  <div class="step-head"><span class="num">7</span><div><h2>Make the belt lead and add the GY-6500</h2><p class="sub">15 minutes. USB unplugged while wiring.</p></div></div>
+  <div class="warn"><b>USB out before you touch a wire.</b> <span class="mono">VCC</span> takes 3.3 V only: row 10, never <span class="mono">VIN</span>.</div>
+  <p>The GY-6500 sits on your belly, so it needs about 40 cm of cable. Join an <b>F-F</b> jumper and an <b>M-M</b> jumper end to end for each of the four wires. The F-F end goes on the sensor, the M-M end goes into the breadboard.</p>
+  <div class="fig">
+    <svg viewBox="0 0 440 120" role="img" aria-labelledby="lt">
+      <title id="lt">One belt-lead wire: a socket for the sensor pin, an F-F jumper, a taped joint, an M-M jumper, and a bare pin for the breadboard</title>
+      <path class="edge" d="M48 50H180M238 50H370"/><path class="w red" d="M48 50H180M238 50H370"/>
+      <path d="M398 50H424" stroke="var(--metal)" stroke-width="3"/>
+      <path d="M20 50H48M180 50H238M370 50H398" stroke="var(--esp)" stroke-width="16" fill="none"/>
+      <rect x="172" y="36" width="74" height="28" rx="4" fill="var(--warn)" opacity=".35" stroke="var(--warn)"/>
+      <text x="114" y="30" text-anchor="middle" class="t-s">F-F jumper</text>
+      <text x="209" y="26" text-anchor="middle" class="t-s warn">tape</text>
+      <text x="304" y="30" text-anchor="middle" class="t-s">M-M jumper</text>
+      <text x="20" y="80" class="t-s">socket: onto</text><text x="20" y="94" class="t-s">the sensor pin</text>
+      <text x="209" y="80" text-anchor="middle" class="t-s muted">push fully in,</text><text x="209" y="94" text-anchor="middle" class="t-s muted">then tape</text>
+      <text x="424" y="80" text-anchor="end" class="t-s">bare pin: into</text><text x="424" y="94" text-anchor="end" class="t-s">hole c</text>
+      <text x="220" y="114" text-anchor="middle" class="t-xs muted">make four, one per colour · about 40 cm each</text>
+    </svg>
+  </div>
+  <div class="assume"><b>OPEN QUESTION</b> <a class="q" href="#q1">Q1</a>: the project's wiring and parts files describe this lead as "one M-F and one F-F jumper joined". That gives a socket at both ends, which fits an ESP32 pin but not a breadboard hole. For this breadboard build you need a <b>socket at the sensor end and a bare pin at the breadboard end</b>, so the guide uses F-F + M-M.</div>
+  <div class="split">
+    <div>
+      <div class="fig">
+        <svg class="wiring" viewBox="0 0 440 470" role="img" aria-labelledby="gt">
+          <title id="gt">GY-6500 pins VCC, GND, SDA and SCL wired to hole c of rows 10, 12, 14 and 16. The other six pins stay empty.</title>
+          <text x="14" y="36" class="t-m b">GY-6500</text>
+          <text x="14" y="52" class="t-xs muted">the printed labels win</text>
+          <rect x="14" y="60" width="110" height="290" rx="6" fill="var(--pcb-blue)"/>
+          <rect x="32" y="190" width="26" height="26" fill="var(--chip)"/>
+          <text x="45" y="232" text-anchor="middle" class="t-xs on-dark">chip</text>
+          <path d="M118 76V336" stroke="var(--metal)" stroke-width="8" stroke-dasharray="8 19" fill="none"/>
+          <text class="t-s on-dark" text-anchor="end" x="108" y="84"><tspan class="pin-b">VCC</tspan><tspan x="108" dy="27" class="pin-b">GND</tspan><tspan x="108" dy="27" class="pin-b">SCL</tspan><tspan x="108" dy="27" class="pin-b">SDA</tspan><tspan x="108" dy="27" class="dimtxt">EDA</tspan><tspan x="108" dy="27" class="dimtxt">ECL</tspan><tspan x="108" dy="27" class="dimtxt">AD0</tspan><tspan x="108" dy="27" class="dimtxt">INT</tspan><tspan x="108" dy="27" class="dimtxt">NCS</tspan><tspan x="108" dy="27" class="dimtxt">FSYNC</tspan></text>
+          <text x="14" y="372" class="t-s muted">EDA, ECL, AD0, INT,</text>
+          <text x="14" y="386" class="t-s muted">NCS, FSYNC:</text>
+          <text x="14" y="400" class="t-s muted">leave unconnected</text>
+          <use href="#sym-bb" x="232" y="50"/>
+          <g class="old"><circle class="fred" cx="276" cy="160" r="5"/><circle class="fblk" cx="276" cy="220" r="5"/><circle class="fyel" cx="276" cy="280" r="5"/><circle class="fgrn" cx="276" cy="340" r="5"/><circle class="fred" cx="298" cy="160" r="5"/><circle class="fblk" cx="298" cy="220" r="5"/><circle class="fyel" cx="298" cy="280" r="5"/><circle class="fgrn" cx="298" cy="340" r="5"/></g>
+          <g class="wire" data-w="w7-vcc" data-color="red" data-from="GY-6500 VCC" data-to="row 10, hole c" data-src="wiring.md l.36" tabindex="0" role="button" aria-label="Red wire: GY-6500 VCC to row 10, hole c">
+            <path class="edge" d="M132 80 C 190 80, 200 145, 250 145 L 308 145 Q 320 145 320 160"/><path class="w red" d="M132 80 C 190 80, 200 145, 250 145 L 308 145 Q 320 145 320 160"/><path class="hit" d="M132 80 C 190 80, 200 145, 250 145 L 308 145 Q 320 145 320 160"/>
+            <rect class="fred" x="116" y="74" width="16" height="12" rx="2"/><circle class="fred" cx="320" cy="160" r="6"/>
+          </g>
+          <g class="wire" data-w="w7-gnd" data-color="black" data-from="GY-6500 GND" data-to="row 12, hole c" data-src="wiring.md l.37" tabindex="0" role="button" aria-label="Black wire: GY-6500 GND to row 12, hole c">
+            <path class="edge" d="M132 107 C 185 107, 195 205, 250 205 L 308 205 Q 320 205 320 220"/><path class="w blk" d="M132 107 C 185 107, 195 205, 250 205 L 308 205 Q 320 205 320 220"/><path class="hit" d="M132 107 C 185 107, 195 205, 250 205 L 308 205 Q 320 205 320 220"/>
+            <rect class="fblk" x="116" y="101" width="16" height="12" rx="2"/><circle class="fblk" cx="320" cy="220" r="6"/>
+          </g>
+          <g class="wire" data-w="w7-sda" data-color="yellow" data-from="GY-6500 SDA" data-to="row 14, hole c" data-src="wiring.md l.38" tabindex="0" role="button" aria-label="Yellow wire: GY-6500 SDA to row 14, hole c">
+            <path class="edge" d="M132 161 C 180 161, 195 265, 250 265 L 308 265 Q 320 265 320 280"/><path class="w yel" d="M132 161 C 180 161, 195 265, 250 265 L 308 265 Q 320 265 320 280"/><path class="hit" d="M132 161 C 180 161, 195 265, 250 265 L 308 265 Q 320 265 320 280"/>
+            <rect class="fyel" x="116" y="155" width="16" height="12" rx="2"/><circle class="fyel" cx="320" cy="280" r="6"/>
+          </g>
+          <g class="wire" data-w="w7-scl" data-color="green" data-from="GY-6500 SCL" data-to="row 16, hole c" data-src="wiring.md l.39" tabindex="0" role="button" aria-label="Green wire: GY-6500 SCL to row 16, hole c">
+            <path class="edge" d="M132 134 C 170 134, 190 325, 250 325 L 308 325 Q 320 325 320 340"/><path class="w grn" d="M132 134 C 170 134, 190 325, 250 325 L 308 325 Q 320 325 320 340"/><path class="hit" d="M132 134 C 170 134, 190 325, 250 325 L 308 325 Q 320 325 320 340"/>
+            <rect class="fgrn" x="116" y="128" width="16" height="12" rx="2"/><circle class="fgrn" cx="320" cy="340" r="6"/>
+          </g>
+          <text x="14" y="448" class="t-xs muted">faded dots in holes a and b: ESP32 and MAX30102 wires</text>
+          <text x="14" y="462" class="t-xs muted">each line here is one 40 cm taped lead</text>
+        </svg>
+        <div class="readout" aria-live="polite" data-idle="Tap a wire, or a line in the list, to see both ends.">Tap a wire, or a line in the list, to see both ends.</div>
+      </div>
+      <div class="assume"><b>ASSUMPTION</b> <a class="q" href="#q6">Q6</a>: pin order VCC, GND, SCL, SDA, EDA, ECL, AD0, INT, NCS, FSYNC as drawn. Your board's printed labels win.</div>
+    </div>
+    <div>
+      <div class="progress sp"><div class="bar"><span></span></div><span class="tally"></span></div>
+      <ul class="checks">
+        <li><label class="ck"><input type="checkbox" id="c7-0"><span>USB cable unplugged.</span></label></li>
+        <li><label class="ck"><input type="checkbox" id="c7-1"><span>For each colour, push the male end of an M-M jumper fully into one end of an F-F jumper.</span></label></li>
+        <li><label class="ck"><input type="checkbox" id="c7-2"><span>Wrap each joint with tape on its own, then tape the four joints together. Loose joints are the most likely belt fault.</span></label></li>
+        <li><label class="ck" data-w="w7-vcc"><input type="checkbox" id="c7-3"><span><span class="sw" style="background:var(--w-red)"></span><b>Red:</b> <span class="mono">VCC</span> → row 10, hole c</span></label></li>
+        <li><label class="ck" data-w="w7-gnd"><input type="checkbox" id="c7-4"><span><span class="sw" style="background:var(--w-blk)"></span><b>Black:</b> <span class="mono">GND</span> → row 12, hole c</span></label></li>
+        <li><label class="ck" data-w="w7-sda"><input type="checkbox" id="c7-5"><span><span class="sw" style="background:var(--w-yel)"></span><b>Yellow:</b> <span class="mono">SDA</span> → row 14, hole c</span></label></li>
+        <li><label class="ck" data-w="w7-scl"><input type="checkbox" id="c7-6"><span><span class="sw" style="background:var(--w-grn)"></span><b>Green:</b> <span class="mono">SCL</span> → row 16, hole c</span></label></li>
+        <li><label class="ck"><input type="checkbox" id="c7-7"><span><span class="mono">AD0</span>, <span class="mono">EDA</span>, <span class="mono">ECL</span>, <span class="mono">INT</span>, <span class="mono">NCS</span>, <span class="mono">FSYNC</span>: nothing connected (AD0 open gives address 0x68).</span></label></li>
+        <li><label class="ck"><input type="checkbox" id="c7-8"><span>USB in, <span class="mono">EN</span> pressed: both "ready" lines.</span></label></li>
+        <li><label class="ck"><input type="checkbox" id="c7-9"><span><span class="mono">resp_raw</span> moves when you tilt the board.</span></label></li>
+      </ul>
+      <p>Female ends onto VCC, GND, SDA and SCL of the GY-6500. Note that <b>SCL comes before SDA</b> on this board. Male ends into hole <b>c</b> of rows 10, 12, 14, 16.</p>
+      <p class="cap">Optional: twist the four wires loosely together so the lead doesn't snag.</p>
+    </div>
+  </div>
+  <details><summary>Meter check before you plug in (optional)</summary><div>
+    <p>USB out, lowest Ω range. Wiggle each taped joint while you watch the needle.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>One probe on</th><th>Other probe in</th><th>Needle should</th><th>If not</th></tr></thead>
+      <tbody>
+        <tr><td>Solder joint of <span class="mono">VCC</span></td><td>Row 10, hole d</td><td rowspan="4">Swing fully right to 0 Ω and stay there while you wiggle the joint</td><td rowspan="4">Stays left, or jumps: the taped joint is loose. Push the pin fully into the socket and re-tape.</td></tr>
+        <tr><td>Solder joint of <span class="mono">GND</span></td><td>Row 12, hole d</td></tr>
+        <tr><td>Solder joint of <span class="mono">SDA</span></td><td>Row 14, hole d</td></tr>
+        <tr><td>Solder joint of <span class="mono">SCL</span></td><td>Row 16, hole d</td></tr>
+        <tr><td>Row 10, hole d</td><td>Row 12, hole d</td><td>Not stay at 0 Ω</td><td>Steady 0 Ω: a short. Do not plug in. Look for a solder bridge on the GY-6500 header.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">UNVERIFIED on this meter and these boards.</p>
+  </div></details>
+  <p>Plug USB in, open the monitor and press <span class="mono">EN</span>:</p>
+  <div class="see">
+    <h3>What you should see</h3>
+    <pre class="out">{"type":"info","v":1,"message":"MAX30102 ready; acquisition 100 Hz, USB about 25 Hz"}
+{"type":"info","v":1,"message":"GY-6500 ready at 0x68; belly tilt 25 Hz"}</pre>
+    <p>With the board lying still, <span class="mono">resp_raw</span> sits near 2048. Tilt it slowly and the number should move.</p>
+    <ul>
+      <li><span class="mono">resp_raw</span> is a number from 0 to 4095, no longer <span class="mono">null</span>.</li>
+      <li>It is 2048 plus 200 counts per degree of tilt change. The 200 is an estimate, not a calibration <a class="q" href="#q13">Q13</a>.</li>
+      <li>Both "not found" lines are gone.</li>
+    </ul>
+  </div>
+  <details class="fixit"><summary>If it doesn't work</summary><div>
+    <p><b>Unplug USB before you move a wire.</b></p>
+    <ul>
+      <li><b>"GY-6500 not found":</b> wiring first. Re-seat and re-tape each joint. SCL and SDA are in reverse order on this board. Run the meter check above.</li>
+      <li><b>Still not found, wiring proven good:</b> run one more jumper from <span class="mono">NCS</span> to row 10 (3V3). <b>ASSUMPTION</b> <a class="q" href="#q7">Q7</a>: the board should already hold NCS high; this is the fallback the wiring notes give.</li>
+      <li><b>Still not found:</b> the chip may not be a real MPU-6500. The firmware accepts only the ID 0x70. A GY-521 (MPU-6050) board is not accepted.</li>
+      <li><b><span class="mono">resp_raw</span> drops to <span class="mono">null</span> now and then:</b> a joint is loose, or the lead is too long for the signal. Re-tape. Then shorten the lead, or twist SDA and SCL with GND.</li>
+      <li><b>Pull a lead to test:</b> the "not found" line appears and <span class="mono">resp_raw</span> goes <span class="mono">null</span>. It should come back within about 1 s of reconnecting.</li>
+      <li><b>The MAX30102 stopped answering too:</b> a short on a shared row. Unplug and repeat the step 5 checks.</li>
+    </ul>
+  </div></details>
+  <label class="done"><input type="checkbox" id="done-7"><span><b>Done when</b> both "ready" lines appear and <span class="mono">resp_raw</span> changes as you tilt the GY-6500.</span></label>
+</section>
+
+<!-- 8 -->
+<section class="step view" id="s8" data-name="Step 8 · Wear">
+  <div class="step-head"><span class="num">8</span><div><h2>Put it on</h2><p class="sub">5 minutes. Sit or lie back comfortably.</p></div></div>
+  <div class="figs">
+    <div class="fig">
+      <svg viewBox="20 0 250 365" role="img" aria-labelledby="wt1">
+        <title id="wt1">Front view: GY-6500 on the strap just above the navel, X arrow pointing to the head, lead running off to the breadboard</title>
+        <text x="125" y="20" text-anchor="middle" class="t-l">Front</text>
+        <path d="M40 48 Q 125 22 210 48 L 196 150 Q 180 230 192 320 L 58 320 Q 70 230 54 150 Z" fill="var(--skin)" opacity=".55" stroke="var(--muted)"/>
+        <rect x="62" y="205" width="126" height="20" fill="var(--strap)"/>
+        <circle cx="125" cy="250" r="4" fill="var(--muted)"/>
+        <text x="135" y="265" class="t-s muted">navel</text>
+        <rect x="110" y="196" width="30" height="38" rx="3" fill="var(--pcb-blue)"/>
+        <path d="M125 190 V 140" stroke="var(--accent)" stroke-width="3"/><path d="M117 150 L125 136 L133 150" fill="var(--accent)"/>
+        <text x="140" y="148" class="t-s accent">X → head</text>
+        <path d="M140 215 C 175 215, 200 230, 230 300" stroke="var(--w-red)" stroke-width="3" fill="none"/>
+        <text x="262" y="330" text-anchor="end" class="t-s muted">lead to breadboard</text>
+        <text x="30" y="346" class="t-s">board just above the navel:</text>
+        <text x="30" y="360" class="t-s warn">a starting point, not yet tested</text>
+      </svg>
+    </div>
+    <div class="fig">
+      <svg viewBox="290 0 230 340" role="img" aria-labelledby="wt2">
+        <title id="wt2">Side view: the back of the board lies flat on the strap and the chip faces away from the body</title>
+        <text x="370" y="20" text-anchor="middle" class="t-l">Side</text>
+        <path d="M310 40 C 340 50 355 120 365 190 C 378 240 368 290 350 320 L 300 320 L 300 40 Z" fill="var(--skin)" opacity=".55" stroke="var(--muted)"/>
+        <rect x="366" y="180" width="6" height="44" fill="var(--strap)"/>
+        <rect x="372" y="186" width="5" height="32" fill="var(--pcb-blue)"/>
+        <rect x="377" y="196" width="5" height="12" fill="var(--chip)"/>
+        <path d="M383 202 H 420" stroke="var(--accent)" stroke-width="2"/><path d="M414 196 L424 202 L414 208" fill="var(--accent)"/>
+        <text x="390" y="180" class="t-s">chip faces out</text>
+        <text x="390" y="240" class="t-s muted">back of board flat</text>
+        <text x="390" y="254" class="t-s muted">on the strap</text>
+      </svg>
+    </div>
+    <div class="fig">
+      <svg viewBox="510 0 250 340" role="img" aria-labelledby="wt3">
+        <title id="wt3">Finger rest: MAX30102 face up on a small box, fingertip resting lightly, a loose strap loop over the finger</title>
+        <text x="640" y="20" text-anchor="middle" class="t-l">Finger</text>
+        <rect x="560" y="200" width="160" height="90" rx="4" fill="var(--bb)" stroke="var(--muted)"/>
+        <text x="640" y="255" text-anchor="middle" class="t-s muted">small box</text>
+        <rect x="590" y="190" width="80" height="10" fill="var(--pcb-purple)"/>
+        <rect x="670" y="192" width="22" height="6" fill="var(--metal)"/>
+        <path d="M692 195 C 720 195, 735 230, 740 300" stroke="var(--w-yel)" stroke-width="3" fill="none"/>
+        <path d="M520 168 H 640 Q 660 168 660 180 Q 660 190 640 190 H 520 Z" fill="var(--skin)" stroke="var(--muted)"/>
+        <path d="M604 200 V 172 Q 604 158 620 158 Q 636 158 636 172 V 200" stroke="var(--strap)" stroke-width="6" fill="none" opacity=".8"/>
+        <text x="530" y="126" class="t-s">fingertip rests lightly</text>
+        <text x="530" y="142" class="t-s muted">strap loop: loose, never tight</text>
+        <text x="530" y="315" class="t-s muted">header edge hangs over the side</text>
+      </svg>
+    </div>
+  </div>
+  <div class="progress sp"><div class="bar"><span></span></div><span class="tally"></span></div>
+  <ul class="checks">
+    <li><label class="ck"><input type="checkbox" id="c8-1"><span>Tape the GY-6500 to the <b>outside</b> of the strap, back of the board against the strap, so the chip and pins face away from you.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c8-2"><span>Turn it so the <span class="mono">X</span> arrow printed on the board points toward your head.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c8-3"><span>Wrap the strap around your belly, over a thin shirt, with the board just above the navel. Snug, not tight: it should move with your breathing.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c8-4"><span>Tape the lead to the strap a few centimetres from the board, so a tug on the cable pulls on the strap, not on the pins.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c8-5"><span>Tape the MAX30102 face-up on the small box with the header edge hanging over the side. Rest a fingertip on it lightly; pressing hard squeezes the blood out and the pulse fades. A loose loop of spare strap over the finger can help.</span></label></li>
+  </ul>
+  <div class="warn"><b>Why chip-out matters:</b> the firmware works out belly tilt from the board's orientation. With the chip facing your body the angle sits near ±180° when you lean back, and the reading can jump.</div>
+  <div class="assume"><b>UNVERIFIED</b> <a class="q" href="#q3">Q3</a>: "just above the navel" is the starting position from the wiring notes. Nothing has been tested on a body yet. If the trace is weak, move the board a little and try again.</div>
+  <div class="see">
+    <h3>What you should see</h3>
+    <ul>
+      <li><span class="mono">resp_raw</span> rises and falls around 2048 with each breath.</li>
+      <li><span class="mono">"finger":true</span> stays on while the finger rests.</li>
+      <li>After you change position, wait: the app calibrates again for 20 s.</li>
+    </ul>
+  </div>
+  <details class="fixit"><summary>If it doesn't work</summary><div>
+    <ul>
+      <li><b><span class="mono">resp_raw</span> barely moves:</b> snug the strap, move the board just above the navel, breathe into the belly.</li>
+      <li><b><span class="mono">resp_raw</span> jumps when you lean back:</b> the chip faces your body. Turn the board chip-out.</li>
+      <li><b><span class="mono">"finger":false</span> with a finger on:</b> lighter touch, cover the finger from room light with a loose opaque cover, sensor face up.</li>
+      <li><b>Pulse fades:</b> you are pressing, or the strap loop is tight. Loosen it.</li>
+      <li><b>Pulse jumps around:</b> rest your forearm on the table and keep the hand still.</li>
+    </ul>
+  </div></details>
+  <label class="done"><input type="checkbox" id="done-8"><span><b>Done when</b> the board is above the navel, X points to your head, the cable is taped to the strap, and your finger rests on the sensor without pressing.</span></label>
+</section>
+
+<!-- 9 -->
+<section class="step view" id="s9" data-name="Step 9 · App">
+  <div class="step-head"><span class="num">9</span><div><h2>Run the trainer app</h2><p class="sub">5 minutes.</p></div></div>
+  <ol>
+    <li>Close the serial monitor (<span class="mono">Ctrl+C</span>). Only one program can hold the COM port.</li>
+    <li>Start the app from the repo folder:</li>
+  </ol>
+  <div class="cmd"><pre>.\.venv\Scripts\python.exe app\trainer.py</pre><button type="button" id="cp-5">Copy</button></div>
+  <ol start="3">
+    <li>Pick your COM port and click <b>Connect USB</b>.</li>
+    <li>Sit still and breathe with the pacer. Heart rate appears after about 3 beats. The breathing trace needs about 20 s to settle, then a few breaths.</li>
+  </ol>
+  <div class="progress sp"><div class="bar"><span></span></div><span class="tally"></span></div>
+  <ul class="checks">
+    <li><label class="ck"><input type="checkbox" id="c9-1"><span>Serial monitor closed.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c9-2"><span>App connected to the COM port.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c9-3"><span>Heart rate shows.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c9-4"><span>Breathing trace follows the belly.</span></label></li>
+  </ul>
+  <details class="fixit"><summary>If it doesn't work</summary><div>
+    <ul>
+      <li><b>App can't open the port:</b> the monitor or another serial program is still running. Close it.</li>
+      <li><b>No heart rate:</b> the app waits for three accepted beats. Keep the finger still and light.</li>
+      <li><b>Heart rate resets:</b> every MAX30102 error line clears the pulse history. Check its four wires (step 6).</li>
+      <li><b>Breathing blank, notice says "GY-6500 not found":</b> a belt-lead joint came loose. See step 7.</li>
+      <li><b>Breathing trace flat:</b> snug the strap, move the board just above the navel, wait the 20 s settling time.</li>
+    </ul>
+  </div></details>
+  <label class="done"><input type="checkbox" id="done-9"><span><b>Done when</b> the app shows your heart rate and a breathing trace that rises and falls with your belly.</span></label>
+  <div class="note">After this works, the next check is the calibration in <span class="mono">docs/testing_plan.md</span>: measure <span class="mono">IMU_COUNTS_PER_DEG</span> (now an estimate of 200) and compare breathing rate against a 60 s manual count.</div>
+</section>
+
+<!-- map -->
+<section class="step view" id="map" data-name="Wiring map">
+  <div class="step-head"><span class="num">M</span><div><h2>Wiring map</h2><p class="sub">All 12 connections on one page. Tap a wire or a table row.</p></div></div>
+  <div class="fig">
+    <svg class="wiring" viewBox="0 0 440 290" role="img" aria-labelledby="mapt">
+      <title id="mapt">Wiring map: ESP32, MAX30102 and GY-6500 each connect four pins to the shared rows 10 (3V3), 12 (GND), 14 (SDA) and 16 (SCL)</title>
+      <g>
+        <rect x="92" y="14" width="110" height="74" rx="6" fill="var(--esp)"/>
+        <rect x="210" y="14" width="110" height="74" rx="6" fill="var(--pcb-purple)"/>
+        <rect x="328" y="14" width="110" height="74" rx="6" fill="var(--pcb-blue)"/>
+        <text class="t-m on-dark b" text-anchor="middle" y="34"><tspan x="147">ESP32</tspan><tspan x="265">MAX30102</tspan><tspan x="383">GY-6500</tspan></text>
+        <text class="t-xs on-dark" text-anchor="middle" y="48"><tspan x="147">hole a</tspan><tspan x="265">hole b</tspan><tspan x="383">hole c</tspan></text>
+        <text class="t-xs on-dark" text-anchor="middle" y="78"><tspan x="108">3V3</tspan><tspan x="134">GND</tspan><tspan x="160">D21</tspan><tspan x="186">D22</tspan><tspan x="226">VIN</tspan><tspan x="252">GND</tspan><tspan x="278">SDA</tspan><tspan x="304">SCL</tspan><tspan x="344">VCC</tspan><tspan x="370">GND</tspan><tspan x="396">SDA</tspan><tspan x="422">SCL</tspan></text>
+      </g>
+      <text class="t-s b" x="6" y="136">row 10 · 3V3</text>
+      <text class="t-s b" x="6" y="176">row 12 · GND</text>
+      <text class="t-s b" x="6" y="216">row 14 · SDA</text>
+      <text class="t-s b" x="6" y="256">row 16 · SCL</text>
+      <path class="edge" d="M6 144H438M6 184H438M6 224H438M6 264H438"/>
+      <path class="w red" d="M6 144H438"/><path class="w blk" d="M6 184H438"/><path class="w yel" d="M6 224H438"/><path class="w grn" d="M6 264H438"/>
+      <g class="wire" data-w="m-esp-3v3" data-color="red" data-from="ESP32 3V3" data-to="row 10, hole a" data-src="wiring.md l.22, l.36" tabindex="0" role="button" aria-label="Red wire: ESP32 3V3 to row 10, hole a"><path class="edge" d="M108 88V144"/><path class="w red" d="M108 88V144"/><path class="hit" d="M108 88V144"/><circle class="fred" cx="108" cy="144" r="6"/></g>
+      <g class="wire" data-w="m-esp-gnd" data-color="black" data-from="ESP32 GND" data-to="row 12, hole a" data-src="wiring.md l.23, l.37" tabindex="0" role="button" aria-label="Black wire: ESP32 GND to row 12, hole a"><path class="edge" d="M134 88V184"/><path class="w blk" d="M134 88V184"/><path class="hit" d="M134 88V184"/><circle class="fblk" cx="134" cy="184" r="6"/></g>
+      <g class="wire" data-w="m-esp-sda" data-color="yellow" data-from="ESP32 D21" data-to="row 14, hole a" data-src="wiring.md l.24, l.38" tabindex="0" role="button" aria-label="Yellow wire: ESP32 D21 to row 14, hole a"><path class="edge" d="M160 88V224"/><path class="w yel" d="M160 88V224"/><path class="hit" d="M160 88V224"/><circle class="fyel" cx="160" cy="224" r="6"/></g>
+      <g class="wire" data-w="m-esp-scl" data-color="green" data-from="ESP32 D22" data-to="row 16, hole a" data-src="wiring.md l.25, l.39" tabindex="0" role="button" aria-label="Green wire: ESP32 D22 to row 16, hole a"><path class="edge" d="M186 88V264"/><path class="w grn" d="M186 88V264"/><path class="hit" d="M186 88V264"/><circle class="fgrn" cx="186" cy="264" r="6"/></g>
+      <g class="wire" data-w="m-max-vin" data-color="red" data-from="MAX30102 VIN" data-to="row 10, hole b" data-src="wiring.md l.22" tabindex="0" role="button" aria-label="Red wire: MAX30102 VIN to row 10, hole b"><path class="edge" d="M226 88V144"/><path class="w red" d="M226 88V144"/><path class="hit" d="M226 88V144"/><circle class="fred" cx="226" cy="144" r="6"/></g>
+      <g class="wire" data-w="m-max-gnd" data-color="black" data-from="MAX30102 GND" data-to="row 12, hole b" data-src="wiring.md l.23" tabindex="0" role="button" aria-label="Black wire: MAX30102 GND to row 12, hole b"><path class="edge" d="M252 88V184"/><path class="w blk" d="M252 88V184"/><path class="hit" d="M252 88V184"/><circle class="fblk" cx="252" cy="184" r="6"/></g>
+      <g class="wire" data-w="m-max-sda" data-color="yellow" data-from="MAX30102 SDA" data-to="row 14, hole b" data-src="wiring.md l.24" tabindex="0" role="button" aria-label="Yellow wire: MAX30102 SDA to row 14, hole b"><path class="edge" d="M278 88V224"/><path class="w yel" d="M278 88V224"/><path class="hit" d="M278 88V224"/><circle class="fyel" cx="278" cy="224" r="6"/></g>
+      <g class="wire" data-w="m-max-scl" data-color="green" data-from="MAX30102 SCL" data-to="row 16, hole b" data-src="wiring.md l.25" tabindex="0" role="button" aria-label="Green wire: MAX30102 SCL to row 16, hole b"><path class="edge" d="M304 88V264"/><path class="w grn" d="M304 88V264"/><path class="hit" d="M304 88V264"/><circle class="fgrn" cx="304" cy="264" r="6"/></g>
+      <g class="wire" data-w="m-gy-vcc" data-color="red" data-from="GY-6500 VCC" data-to="row 10, hole c" data-src="wiring.md l.36" tabindex="0" role="button" aria-label="Red wire: GY-6500 VCC to row 10, hole c"><path class="edge" d="M344 88V144"/><path class="w red" d="M344 88V144"/><path class="hit" d="M344 88V144"/><circle class="fred" cx="344" cy="144" r="6"/></g>
+      <g class="wire" data-w="m-gy-gnd" data-color="black" data-from="GY-6500 GND" data-to="row 12, hole c" data-src="wiring.md l.37" tabindex="0" role="button" aria-label="Black wire: GY-6500 GND to row 12, hole c"><path class="edge" d="M370 88V184"/><path class="w blk" d="M370 88V184"/><path class="hit" d="M370 88V184"/><circle class="fblk" cx="370" cy="184" r="6"/></g>
+      <g class="wire" data-w="m-gy-sda" data-color="yellow" data-from="GY-6500 SDA" data-to="row 14, hole c" data-src="wiring.md l.38" tabindex="0" role="button" aria-label="Yellow wire: GY-6500 SDA to row 14, hole c"><path class="edge" d="M396 88V224"/><path class="w yel" d="M396 88V224"/><path class="hit" d="M396 88V224"/><circle class="fyel" cx="396" cy="224" r="6"/></g>
+      <g class="wire" data-w="m-gy-scl" data-color="green" data-from="GY-6500 SCL" data-to="row 16, hole c" data-src="wiring.md l.39" tabindex="0" role="button" aria-label="Green wire: GY-6500 SCL to row 16, hole c"><path class="edge" d="M422 88V264"/><path class="w grn" d="M422 88V264"/><path class="hit" d="M422 88V264"/><circle class="fgrn" cx="422" cy="264" r="6"/></g>
+      <text class="t-xs muted" x="6" y="284">A dot means connected. A crossing with no dot is not connected.</text>
+    </svg>
+    <div class="readout" aria-live="polite" data-idle="Tap a wire or a table row to see both ends.">Tap a wire or a table row to see both ends.</div>
+  </div>
+  <p class="cap">This is a signal map, not a picture of the boards. The pins are drawn in signal order, not in the order they sit on each board. Use the drawings in steps 4, 6 and 7 for the physical layout.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Wire</th><th>From</th><th>To</th><th>Step</th><th>Source: wiring.md</th></tr></thead>
+    <tbody>
+      <tr data-w="m-esp-3v3"><td><span class="sw" style="background:var(--w-red)"></span>Red</td><td>ESP32 <span class="mono">3V3</span></td><td>Row 10, hole a</td><td><a href="#s4">4</a></td><td>l.22, l.36</td></tr>
+      <tr data-w="m-esp-gnd"><td><span class="sw" style="background:var(--w-blk)"></span>Black</td><td>ESP32 <span class="mono">GND</span></td><td>Row 12, hole a</td><td><a href="#s4">4</a></td><td>l.23, l.37</td></tr>
+      <tr data-w="m-esp-sda"><td><span class="sw" style="background:var(--w-yel)"></span>Yellow</td><td>ESP32 <span class="mono">D21</span> (GPIO21)</td><td>Row 14, hole a</td><td><a href="#s4">4</a></td><td>l.24, l.38</td></tr>
+      <tr data-w="m-esp-scl"><td><span class="sw" style="background:var(--w-grn)"></span>Green</td><td>ESP32 <span class="mono">D22</span> (GPIO22)</td><td>Row 16, hole a</td><td><a href="#s4">4</a></td><td>l.25, l.39</td></tr>
+      <tr data-w="m-max-vin"><td><span class="sw" style="background:var(--w-red)"></span>Red</td><td>MAX30102 <span class="mono">VIN</span></td><td>Row 10, hole b</td><td><a href="#s6">6</a></td><td>l.22</td></tr>
+      <tr data-w="m-max-gnd"><td><span class="sw" style="background:var(--w-blk)"></span>Black</td><td>MAX30102 <span class="mono">GND</span></td><td>Row 12, hole b</td><td><a href="#s6">6</a></td><td>l.23</td></tr>
+      <tr data-w="m-max-sda"><td><span class="sw" style="background:var(--w-yel)"></span>Yellow</td><td>MAX30102 <span class="mono">SDA</span></td><td>Row 14, hole b</td><td><a href="#s6">6</a></td><td>l.24</td></tr>
+      <tr data-w="m-max-scl"><td><span class="sw" style="background:var(--w-grn)"></span>Green</td><td>MAX30102 <span class="mono">SCL</span></td><td>Row 16, hole b</td><td><a href="#s6">6</a></td><td>l.25</td></tr>
+      <tr data-w="m-gy-vcc"><td><span class="sw" style="background:var(--w-red)"></span>Red</td><td>GY-6500 <span class="mono">VCC</span></td><td>Row 10, hole c</td><td><a href="#s7">7</a></td><td>l.36</td></tr>
+      <tr data-w="m-gy-gnd"><td><span class="sw" style="background:var(--w-blk)"></span>Black</td><td>GY-6500 <span class="mono">GND</span></td><td>Row 12, hole c</td><td><a href="#s7">7</a></td><td>l.37</td></tr>
+      <tr data-w="m-gy-sda"><td><span class="sw" style="background:var(--w-yel)"></span>Yellow</td><td>GY-6500 <span class="mono">SDA</span></td><td>Row 14, hole c</td><td><a href="#s7">7</a></td><td>l.38</td></tr>
+      <tr data-w="m-gy-scl"><td><span class="sw" style="background:var(--w-grn)"></span>Green</td><td>GY-6500 <span class="mono">SCL</span></td><td>Row 16, hole c</td><td><a href="#s7">7</a></td><td>l.39</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">
+    <b>Not connected, on purpose:</b> ESP32 <span class="mono">VIN</span>; MAX30102 <span class="mono">INT</span>, <span class="mono">IRD</span>, <span class="mono">RD</span>; GY-6500 <span class="mono">AD0</span>, <span class="mono">NCS</span>, <span class="mono">INT</span>, <span class="mono">FSYNC</span>, <span class="mono">EDA</span>, <span class="mono">ECL</span> (wiring.md l.26, l.40, l.65).
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Bus fact</th><th>Value</th><th>Where it comes from</th></tr></thead>
+    <tbody>
+      <tr><td>Data line (SDA)</td><td>GPIO21</td><td>Firmware <span class="mono">SDA_PIN = 21</span></td></tr>
+      <tr><td>Clock line (SCL)</td><td>GPIO22</td><td>Firmware <span class="mono">SCL_PIN = 22</span></td></tr>
+      <tr><td>MAX30102 address</td><td>0x57</td><td>wiring.md l.28</td></tr>
+      <tr><td>GY-6500 address</td><td>0x68; the firmware also tries 0x69</td><td>wiring.md l.32, l.40</td></tr>
+      <tr><td>Serial speed</td><td>115200 baud</td><td>Firmware <span class="mono">SERIAL_BAUD</span>, protocol.md</td></tr>
+      <tr><td>Rows 10, 12, 14, 16 and holes a, b, c</td><td>This guide's layout</td><td>Not in any project file <a class="q" href="#q2">Q2</a></td></tr>
+      <tr><td>Wire colours</td><td>This guide's checking aid</td><td>Not in any project file <a class="q" href="#q4">Q4</a></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- fix -->
+<section class="step view" id="fix" data-name="Troubleshooting">
+  <div class="step-head"><span class="num">?</span><div><h2>Troubleshooting</h2><p class="sub">Unplug USB before you move any wire.</p></div></div>
+  <div class="warn"><b>USB out first.</b> Then check wires against the <a href="#map">wiring map</a>.</div>
+  <div class="tbl"><table>
+    <thead><tr><th>What you see</th><th>Most likely cause</th><th>Check</th></tr></thead>
+    <tbody>
+      <tr><td>No COM port in <span class="mono">device list</span></td><td>Charge-only cable, or no driver</td><td>Try another USB-C cable; then install the CP210x driver and replug.</td></tr>
+      <tr><td>Upload stuck at <span class="mono">Connecting…</span></td><td>Board not in download mode</td><td>Hold <span class="mono">BOOT</span> until the percentage starts.</td></tr>
+      <tr><td>Monitor shows garbled characters</td><td>Wrong speed</td><td>Use <span class="mono">-b 115200</span>.</td></tr>
+      <tr><td>Both sensors "not found"</td><td>A shared row is wrong</td><td>The four ESP32 wires: 3V3 not VIN, D21 and D22 not swapped, each in hole a of the right row. <a href="#s4">Step 4</a></td></tr>
+      <tr><td>Only MAX30102 "not found"</td><td>Its wiring or solder</td><td>Pins by printed label, jumper on 3V3, joints shiny, SDA and SCL not swapped. <a href="#s6">Step 6</a></td></tr>
+      <tr><td>Only GY-6500 "not found"</td><td>Belt-lead joint or pin order</td><td>Re-seat and re-tape each joint; SCL and SDA are in reverse order on this board. <a href="#s7">Step 7</a></td></tr>
+      <tr><td>GY-6500 still "not found" with the wiring proven</td><td><span class="mono">NCS</span> floating, or the chip is not an MPU-6500</td><td>Tie <span class="mono">NCS</span> to row 10 (ASSUMPTION, <a class="q" href="#q7">Q7</a>). The firmware accepts only the chip ID 0x70; a GY-521 will not work.</td></tr>
+      <tr><td>Meter stays at 0 Ω between rows, or the ESP32 gets warm</td><td>Short</td><td>Unplug. Look for a solder bridge or a wire one row off. <a href="#s5">Step 5</a></td></tr>
+      <tr><td><span class="mono">"finger":false</span> with a finger on</td><td>Pressure or light</td><td>Lighter touch, cover the finger from room light, sensor face up.</td></tr>
+      <tr><td>Pulse jumps around</td><td>Movement</td><td>Rest your forearm on the table and keep the hand still.</td></tr>
+      <tr><td><span class="mono">resp_raw</span> drops to <span class="mono">null</span> now and then</td><td>Loose taped joint, or the lead is too long</td><td>Re-tape the joints. Then shorten the lead, or twist SDA and SCL with GND.</td></tr>
+      <tr><td>Breathing trace flat</td><td>Board not moving with the belly</td><td>Snug the strap, move the board just above the navel, wait the 20 s settling time.</td></tr>
+      <tr><td>App can't open the port</td><td>Monitor still running</td><td>Close the monitor or any other serial program.</td></tr>
+    </tbody>
+  </table></div>
+  <details><summary>The three messages the firmware prints</summary><div>
+    <pre class="out">{"type":"info","v":1,"message":"MAX30102 ready; acquisition 100 Hz, USB about 25 Hz"}
+{"type":"error","v":1,"message":"MAX30102 not found at 0x57; check 3V3, GND, SDA and SCL"}
+{"type":"info","v":1,"message":"GY-6500 not found at 0x68/0x69; check 3V3, GND, SDA and SCL"}</pre>
+    <p>The MAX30102 error repeats about once a second until the sensor answers. The GY-6500 line prints once.</p>
+  </div></details>
+</section>
+
+<!-- open -->
+<section class="step view" id="open" data-name="Open questions">
+  <div class="step-head"><span class="num">Q</span><div><h2>Open questions</h2><p class="sub">Where the project files disagree, are silent, or are not yet tested. Nothing here is guessed.</p></div></div>
+  <ol class="qs">
+    <li id="q1"><b>Q1 · Belt-lead recipe.</b> wiring.md l.49 and bom.md l.11 say "one M-F and one F-F jumper joined". That leaves a socket at both ends: right for wiring straight to ESP32 pins, wrong for a breadboard hole. This guide uses F-F + M-M. <i>To close:</i> pick one build and make the files agree.</li>
+    <li id="q2"><b>Q2 · ESP32 on or off the breadboard.</b> bom.md l.10 and l.31 say the ESP32 is too wide for one breadboard: two side by side hold it "so both pin rows have free holes", and the first stage "needs no breadboard". Neither layout is drawn anywhere, and the board's row spacing is in no project file. This guide keeps the ESP32 off the board and uses one breadboard as a hub. Rows 10, 12, 14, 16 and holes a, b, c are this guide's own layout. <i>To close:</i> seat the real board, note which holes stay free, then redraw step 4.</li>
+    <li id="q3"><b>Q3 · Belly or chest.</b> wiring.md l.46 and the firmware's own message ("belly tilt") put the GY-6500 on the belly, just above the navel. The optional stretch-cord belt in the same file goes around the lower chest (l.75). This guide draws the belly position. It is a starting point, not tested on a body.</li>
+    <li id="q4"><b>Q4 · Wire colours.</b> No project file sets a colour convention. Red, black, yellow and green are only a checking aid. Any colours work if you write them down.</li>
+    <li id="q5"><b>Q5 · MAX30102 jumper.</b> Where the <span class="mono">1V8</span>/<span class="mono">3V3</span> pads sit on the board, and how the factory left them, is unknown (bom.md l.30). The printed labels on your board decide.</li>
+    <li id="q6"><b>Q6 · Pin orders and hole counts.</b> The pin order drawn for the ESP32, the MAX30102 and the GY-6500, and the number of header holes, are assumptions. The printed labels win. <i>To close:</i> photograph each board and compare.</li>
+    <li id="q7"><b>Q7 · GY-6500 <span class="mono">NCS</span>.</b> wiring.md l.42 assumes the board pulls <span class="mono">NCS</span> high. Not checked on this board. Fallback if "not found": tie <span class="mono">NCS</span> to 3V3.</li>
+    <li id="q8"><b>Q8 · Meter range labels.</b> <span class="mono">Ω ×1</span> and <span class="mono">DCV 10</span> are assumed names for the SP-5A's ranges. Use the lowest Ω range and the smallest DC volts range above 3.3 V.</li>
+    <li id="q9"><b>Q9 · Lead length.</b> About 40 cm is the chosen length. "Up to 1 m works" is an assumption (wiring.md l.49). If readings drop out, shorten the lead.</li>
+    <li id="q10"><b>Q10 · GY-6500 header.</b> bom.md l.32 assumes the header arrives loose and needs soldering. If yours is already soldered, skip it in step 2.</li>
+    <li id="q11"><b>Q11 · Iron tip.</b> bom.md l.20 plans the 4 mm chisel tip, 2–3 s per joint. An earlier version of this guide said conical. The guide now says chisel if you have it.</li>
+    <li id="q12"><b>Q12 · COM port.</b> The firmware README uses <span class="mono">COM3</span>, and the board was on COM3 on 1 Dec 2026. An earlier version of this guide used COM5. Windows may give another number; <span class="mono">device list</span> shows yours.</li>
+    <li id="q13"><b>Q13 · Firmware starting values.</b> The 50,000 contact threshold, the 250,000 saturation limit and 200 counts per degree are starting values and an estimate, not measurements. Do not change them during assembly. The calibration is in <span class="mono">docs/testing_plan.md</span>.</li>
+  </ol>
+</section>
+
+<p class="cap">Firmware messages, pins and commands are copied from the repository's firmware, <span class="mono">hardware/wiring.md</span>, <span class="mono">docs/protocol.md</span> and the README. Pin orders on the sensor boards and the meter range labels are marked ASSUMPTION; nothing in this guide has been tested on the physical parts yet. Not a medical device.</p>
+</div>
+
+<nav class="stepbar" hidden aria-label="Step navigation">
+  <button type="button" id="nav-back">Back</button>
+  <span class="where"></span>
+  <button type="button" id="nav-next">Next</button>
+  <button type="button" id="nav-all">All steps</button>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'breathing-assembly-done';
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+  var views = $$('section.view');
+  var steps = views.filter(function (v) { return /^s\d+$/.test(v.id); });
+  var boxes = $$('input[type=checkbox]');
+  var toc = $$('nav.toc a');
+
+  /* ---- Ticks: saved in this browser only. The page works the same if storage is blocked. ---- */
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  function store() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }
+  boxes.forEach(function (b) { if (saved[b.id]) b.checked = true; });
+
+  function stepDone(sec) { var d = $('.done input', sec); return !!(d && d.checked); }
+
+  function refresh() {
+    var n = steps.filter(stepDone).length;
+    $('#bar').style.width = (100 * n / steps.length) + '%';
+    $('#count').textContent = n + ' of ' + steps.length + ' steps done';
+    $('#clear').hidden = !boxes.some(function (b) { return b.checked; });
+    views.forEach(function (sec) {
+      var link = $('nav.toc a[href="#' + sec.id + '"]');
+      if (link) link.classList.toggle('ok', stepDone(sec));
+      var tally = $('.tally', sec);
+      if (!tally) return;
+      var cks = $$('.ck input', sec);
+      var c = cks.filter(function (b) { return b.checked; }).length;
+      tally.textContent = c + '/' + cks.length;
+      $('.sp .bar > span', sec).style.width = (cks.length ? 100 * c / cks.length : 0) + '%';
+    });
+  }
+
+  document.addEventListener('change', function (e) {
+    var b = e.target;
+    if (b.type !== 'checkbox' || !b.id) return;
+    saved[b.id] = b.checked;
+    store();
+    refresh();
+  });
+
+  /* Clear needs two taps: confirm() does nothing inside a sandboxed frame. */
+  var clearBtn = $('#clear'), armed = 0;
+  function disarm() { clearTimeout(armed); armed = 0; clearBtn.textContent = 'Clear ticks'; }
+  clearBtn.addEventListener('click', function () {
+    if (!armed) { clearBtn.textContent = 'Tap again to clear'; armed = setTimeout(disarm, 4000); return; }
+    disarm();
+    boxes.forEach(function (b) { b.checked = false; });
+    saved = {};
+    store();
+    refresh();
+  });
+
+  /* ---- Copy buttons ---- */
+  $$('.cmd button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = $('pre', btn.parentNode);
+      function done() { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1500); }
+      function fallback() {
+        var r = document.createRange();
+        r.selectNodeContents(pre);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+        btn.textContent = 'Ctrl+C';
+      }
+      try { navigator.clipboard.writeText(pre.textContent).then(done, fallback); } catch (e) { fallback(); }
+    });
+  });
+
+  /* ---- One step at a time. Without JS every section stays visible and the bar stays hidden. ---- */
+  var bar = $('.stepbar'), back = $('#nav-back'), next = $('#nav-next'), all = $('#nav-all');
+  var cur = 0, showAll = false;
+
+  function show(i, target) {
+    cur = Math.max(0, Math.min(views.length - 1, i));
+    views.forEach(function (v, k) { v.hidden = !showAll && k !== cur; });
+    $('.where', bar).textContent = showAll ? 'All steps' : views[cur].getAttribute('data-name');
+    back.disabled = showAll || cur === 0;
+    next.disabled = showAll || cur === views.length - 1;
+    all.textContent = showAll ? 'One step' : 'All steps';
+    toc.forEach(function (a) {
+      if (!showAll && a.getAttribute('href') === '#' + views[cur].id) a.setAttribute('aria-current', 'step');
+      else a.removeAttribute('aria-current');
+    });
+    if (target) target.scrollIntoView();
+  }
+
+  function go(i) {
+    if (i < 0 || i >= views.length) return;
+    show(i, views[i]);
+    try { location.hash = views[i].id; } catch (e) {}
+  }
+
+  /* A link such as #q5 or #s6 opens the section that holds it, then scrolls to it. */
+  function route(first) {
+    var el = null;
+    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+    var sec = el && el.closest('section.view');
+    if (sec) { show(views.indexOf(sec), el); return; }
+    if (!first) return;
+    var todo = steps.filter(function (s) { return !stepDone(s); })[0] || steps[steps.length - 1];
+    show(views.indexOf(todo));
+  }
+
+  back.addEventListener('click', function () { go(cur - 1); });
+  next.addEventListener('click', function () { go(cur + 1); });
+  all.addEventListener('click', function () { showAll = !showAll; show(cur, views[cur]); });
+  window.addEventListener('hashchange', function () { route(false); });
+  /* In-page links also open their section directly, for viewers where the address hash does not change. */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    var el = a && document.getElementById(a.getAttribute('href').slice(1));
+    var sec = el && el.closest('section.view');
+    if (sec) show(views.indexOf(sec), el);
+  });
+
+  /* ---- Wires: hover or focus previews, tap pins. Each wire, list line and table row shares a data-w id. ---- */
+  var pinned = {};
+
+  function paint(sec, id) {
+    $$('[data-w]', sec).forEach(function (el) { el.classList.toggle('hot', el.getAttribute('data-w') === id); });
+    $$('svg.wiring', sec).forEach(function (s) { s.classList.toggle('dim', !!id); });
+    var out = $('.readout', sec);
+    if (!out) return;
+    var g = id && $('g.wire[data-w="' + id + '"]', sec);
+    if (!g) { out.textContent = out.getAttribute('data-idle'); return; }
+    var colour = g.getAttribute('data-color');
+    out.textContent = colour.charAt(0).toUpperCase() + colour.slice(1) + ' wire: from ' + g.getAttribute('data-from') +
+      ' to ' + g.getAttribute('data-to') + ' (' + g.getAttribute('data-src') + ')';
+  }
+
+  function wireAt(e) {
+    var t = e.target;
+    if (!t || !t.closest) return null;
+    var sec = t.closest('section.view');
+    return sec ? { sec: sec, el: t.closest('[data-w]') } : null;
+  }
+
+  function toggle(sec, el) {
+    var id = el.getAttribute('data-w');
+    /* A checklist line always selects its wire; a wire or table row toggles. */
+    pinned[sec.id] = (el.tagName === 'LABEL' || pinned[sec.id] !== id) ? id : null;
+    paint(sec, pinned[sec.id]);
+  }
+
+  document.addEventListener('click', function (e) {
+    var hit = wireAt(e);
+    if (!hit) return;
+    if (hit.el) { if (!e.target.closest('a')) toggle(hit.sec, hit.el); return; }
+    if (e.target.closest('.fig') && pinned[hit.sec.id]) { pinned[hit.sec.id] = null; paint(hit.sec, null); }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var hit = wireAt(e);
+    if (!hit || !hit.el || e.target !== hit.el || hit.el.tagName === 'LABEL') return;
+    e.preventDefault();
+    toggle(hit.sec, hit.el);
+  });
+
+  function preview(e) {
+    var hit = wireAt(e);
+    if (hit && hit.el) paint(hit.sec, hit.el.getAttribute('data-w'));
+  }
+  function restore(e) {
+    var hit = wireAt(e);
+    if (hit && hit.el) paint(hit.sec, pinned[hit.sec.id] || null);
+  }
+  document.addEventListener('pointerover', function (e) { if (e.pointerType === 'mouse') preview(e); });
+  document.addEventListener('pointerout', function (e) { if (e.pointerType === 'mouse') restore(e); });
+  document.addEventListener('focusin', preview);
+  document.addEventListener('focusout', restore);
+
+  refresh();
+  bar.hidden = false;
+  route(true);
+})();
+</script>
