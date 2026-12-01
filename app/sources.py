@@ -7,7 +7,7 @@ import random
 import threading
 import time
 
-from core import Sample, parse_error, parse_sample
+from core import Sample, parse_message, parse_sample
 
 
 @dataclass(frozen=True)
@@ -61,7 +61,9 @@ def list_ports() -> list[str]:
         from serial.tools import list_ports as serial_ports
     except ImportError:
         return []
-    return [port.device for port in serial_ports.comports()]
+    # USB adapters first (the ESP32's CP2102 reports a USB vendor ID). Bluetooth and
+    # built-in ports have none, and on a Mac they are often listed before the board.
+    return [port.device for port in sorted(serial_ports.comports(), key=lambda port: port.vid is None)]
 
 
 class SerialSource:
@@ -72,11 +74,14 @@ class SerialSource:
             raise RuntimeError("Install pyserial: python -m pip install -r app/requirements.txt") from exc
         try:
             # serial_for_url opens "COM3" or "/dev/ttyUSB0" like Serial(), and also "loop://" for tests.
-            self.connection = serial.serial_for_url(port, 115200, timeout=0.1)
+            # exclusive: macOS/Linux otherwise let a second program (an old serial monitor)
+            # read the same port and steal lines. Windows is always exclusive.
+            self.connection = serial.serial_for_url(port, 115200, timeout=0.1, exclusive=True)
         except (serial.SerialException, OSError) as exc:
             raise RuntimeError(f"Cannot open {port}: {exc}") from exc
         self.name = f"LIVE • {port}"
         self.events: Queue[Event] = Queue(maxsize=512)
+        self.dropped = False
         self.stop = threading.Event()
         self.thread = threading.Thread(target=self._read, name="pulse-serial", daemon=True)
         self.thread.start()
@@ -85,13 +90,15 @@ class SerialSource:
         try:
             self.events.put_nowait(event)
         except Full:
-            # Keep memory bounded. A stalled UI must not replay old biofeedback.
+            # Keep memory bounded: drop the oldest event, never the new one (it may be the
+            # USB-disconnect event). poll() reports the drop once.
             try:
                 self.events.get_nowait()
             except Empty:
                 pass
+            self.dropped = True
             try:
-                self.events.put_nowait(Event(time.monotonic(), message="Reader backlog: some samples were dropped."))
+                self.events.put_nowait(event)
             except Full:
                 pass
 
@@ -109,9 +116,11 @@ class SerialSource:
                                 sample = parse_sample(line)
                                 if sample:
                                     self._put(Event(time.monotonic(), sample))
-                                elif (error := parse_error(line)):
+                                elif (parsed := parse_message(line)):
                                     # Firmware errors mean the optical stream broke: reset pulse history.
-                                    self._put(Event(time.monotonic(), message=error, reset=True))
+                                    # Info packets are only shown.
+                                    text, is_error = parsed
+                                    self._put(Event(time.monotonic(), message=text, reset=is_error))
                             except ValueError as exc:
                                 self._put(Event(time.monotonic(), message=f"Skipped invalid sample: {exc}"))
                         pending.clear()
@@ -128,6 +137,10 @@ class SerialSource:
 
     def poll(self, now: float) -> list[Event]:
         result = []
+        if self.dropped:
+            self.dropped = False
+            # First, so a later message in the same batch (e.g. USB disconnected) stays on screen.
+            result.append(Event(now, message="Reader backlog: some samples were dropped."))
         for _ in range(512):
             try:
                 result.append(self.events.get_nowait())

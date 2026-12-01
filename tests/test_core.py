@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 from core import (BreathTracker, DeviceClock, PulseTracker, Sample, Session, Settings,
-                  hr_swing, parse_error, parse_sample)
+                  hr_swing, parse_message, parse_sample)
 from sources import DemoSource
 
 
@@ -69,11 +69,14 @@ class DeviceClockTests(unittest.TestCase):
         clock.to_host(90_000, 10.0)
         self.assertAlmostEqual(clock.to_host(40, 10.1), 10.1)  # t_ms restarted near zero
 
-    def test_firmware_error_message_is_readable(self):
-        self.assertEqual(parse_error('{"type":"error","v":1,"message":"MAX30102 not found"}'),
-                         "MAX30102 not found")
-        for line in (packet(), '{"type":"info"}', "boot", "[]"):
-            self.assertIsNone(parse_error(line))
+    def test_firmware_error_and_info_messages_are_readable(self):
+        self.assertEqual(parse_message('{"type":"error","v":1,"message":"MAX30102 not found"}'),
+                         ("MAX30102 not found", True))
+        # Info packets carry setup hints (e.g. GY-6500 not found) and are shown, not treated as errors.
+        self.assertEqual(parse_message('{"type":"info","v":1,"message":"GY-6500 not found at 0x68/0x69"}'),
+                         ("GY-6500 not found at 0x68/0x69", False))
+        for line in (packet(), "boot", "[]"):
+            self.assertIsNone(parse_message(line))
 
 
 class TimingTests(unittest.TestCase):
@@ -142,6 +145,18 @@ class HeartRateSwingTests(unittest.TestCase):
                      if 300 <= b - a <= 2000]
             readings.append(hr_swing(beats, 10))
         self.assertAlmostEqual(statistics.quantiles(readings, n=10)[-1], 10, delta=1)
+
+    def test_extra_beat_does_not_inflate_swing(self):
+        # Steady 70 bpm (true swing 0) with one extra beat splitting 857 ms into 400 + 457 ms.
+        # Before the fix the 457 ms half (131 bpm) was kept and the swing read 30.6 bpm.
+        beats, t = [], 0.0
+        for i in range(30):
+            if i == 15:
+                beats += [(t + 0.400, 60 / 0.400), (t + 0.857, 60 / 0.457)]
+            else:
+                beats.append((t + 0.857, 70.0))
+            t += 0.857
+        self.assertAlmostEqual(hr_swing(beats, 10), 0, delta=0.5)
 
 
 class BreathingTests(unittest.TestCase):

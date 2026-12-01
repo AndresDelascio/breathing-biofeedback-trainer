@@ -63,6 +63,27 @@ class GuiTests(unittest.TestCase):
             self.assertEqual(self.app.breath_label.cget("text"), "—")
             self.assertEqual(self.app.swing_label.cget("text"), "—")
 
+    def test_late_samples_recorded_and_errors_do_not_stop_updates(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "late.csv"
+            with patch("trainer.filedialog.asksaveasfilename", return_value=str(path)):
+                self.app.toggle_recording()
+            late = [e for i in range(25) for e in self.app.source.poll(self.base + i / 25)]
+            self.assertTrue(late)
+            # All 25 samples arrive 5 s late, as after a stalled window: still saved to the CSV.
+            with patch.object(self.app.source, "poll", return_value=late):
+                self.tick_at(self.base + 5)
+            self.app.stop_recording()
+            with path.open(newline="", encoding="utf-8") as handle:
+                self.assertEqual(len(list(csv.DictReader(handle))), len(late))
+        # One bad update must not freeze the window: the next tick is still scheduled.
+        self.app.after_id = None
+        with patch.object(self.app.source, "poll", side_effect=RuntimeError("bad event")), \
+                self.assertRaises(RuntimeError):
+            self.app.tick()
+        self.assertIsNotNone(self.app.after_id)
+        self.root.after_cancel(self.app.after_id)
+
     def test_pause_resume_completion_and_source_switch(self):
         self.app.setting_vars[2].set("0.5")
         with patch("trainer.time.monotonic", return_value=self.base):

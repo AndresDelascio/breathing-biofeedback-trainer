@@ -4,7 +4,7 @@
 
 A low-cost desktop trainer that paces your breathing and shows, breath by breath, how your heart rate responds. An ESP32 reads a fingertip pulse sensor and a motion sensor strapped to the belly and streams both to a Python app over USB. A built-in demo mode lets you try it before buying any parts.
 
-**Status:** software done and covered by 23 automated tests; ESP32 firmware compiled on 2026-11-23 (the later tilt wrap edit is not rebuilt yet); not yet tested on hardware or a person.
+**Status:** software done and covered by 33 automated tests; ESP32 firmware compiled on 2026-11-23 (the later tilt wrap edit is not rebuilt yet); not yet tested on hardware or a person.
 
 ![Application preview with simulated readings](docs/demo_preview.png)
 
@@ -54,7 +54,7 @@ The project is human-led engineering with AI-assisted implementation. I reviewed
 
 ## Evidence
 
-**Software tests:** 23 automated tests, all passing on Windows 11 with Python 3.13 (see [verification](docs/verification.md)). They cover the protocol parser, the guide timing, the device clock, the serial reader (through pyserial's `loop://` port), the breath detector (including a shallow GY-6500 tilt case), the heart-rate swing (including 3% missed beats) and the full GUI in demo mode.
+**Software tests:** 33 automated tests, all passing on Windows 11 with Python 3.13 (see [verification](docs/verification.md)). They cover the protocol parser, the guide timing, the device clock, the serial reader (through pyserial's `loop://` port), the breath detector (including a shallow GY-6500 tilt case), the heart-rate swing (including 3% missed beats and a split extra beat) and the full GUI in demo mode.
 
 **Requirements and error budget:** [one page](docs/requirements.md) with the numbered requirements, the simulated error budget for the heart-rate swing, and which test covers each requirement.
 
@@ -92,7 +92,7 @@ The first version of the detector showed a rate only 26–82% of the time on the
 
    **Launch_Demo.bat** uses `.venv` automatically when it exists.
 
-5. Close the Arduino Serial Monitor. In **Sensor setup**, pick the ESP32's COM port and click **Connect USB**. Rest a finger lightly on the MAX30102 and strap the GY-6500 flat on the belly, X arrow toward your head. Keep still.
+5. Close the Arduino Serial Monitor. In **Sensor setup**, pick the ESP32's port (USB adapters are listed first; COM3 on Windows, `/dev/cu.usbserial-…` on a Mac) and click **Connect USB**. Rest a finger lightly on the MAX30102 and strap the GY-6500 flat on the belly, X arrow toward your head. Keep still.
 6. Pulse appears after about 3 beats. Breathing rate takes 20 s of settling plus a few breaths (up to about a minute at slow rates). **Record CSV…** saves raw readings locally.
 
 See [app usage and troubleshooting](app/README.md) for the controls, CSV columns and common problems.

@@ -376,7 +376,7 @@ class Trainer:
     def connect(self):
         port = self.port.get().strip()
         if not port:
-            messagebox.showinfo("Select a port", "Choose or enter a serial port, such as COM3.",
+            messagebox.showinfo("Select a port", "Choose or enter a serial port, such as COM3 or /dev/cu.usbserial-0001.",
                                 parent=self.sensor_window or self.root)
             return
         # Release an existing connection before reconnecting the same port.
@@ -632,6 +632,14 @@ class Trainer:
     def tick(self):
         if self.closed:
             return
+        try:
+            self._update()
+        finally:
+            # Reschedule even after an error, or one bad event freezes the window for good.
+            # The error itself still reaches Tk's error report.
+            self.after_id = self.root.after(40, self.tick)
+
+    def _update(self):
         now = time.monotonic()
         for event in self.source.poll(now):
             if event.message:
@@ -648,6 +656,9 @@ class Trainer:
             if event.sample and not self.source_failed:
                 # Do not show a burst of old samples as current pulse feedback.
                 if now - event.received_at > 1:
+                    # Still record it: the CSV must not have silent gaps when the window stalls.
+                    self._record(event.sample, self.clock.to_host(event.sample.t_ms, event.received_at),
+                                 event.received_at)
                     self.tracker.clear()
                     self.breath_tracker.clear()
                     continue
@@ -729,7 +740,6 @@ class Trainer:
         self._draw_pacer(now)
         if self.trends_visible:
             self._draw_chart(now)
-        self.after_id = self.root.after(40, self.tick)
 
     def close(self):
         self.closed = True

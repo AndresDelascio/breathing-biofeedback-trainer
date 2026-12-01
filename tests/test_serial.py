@@ -5,10 +5,12 @@ import json
 from pathlib import Path
 import sys
 import time
+from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
-from sources import SerialSource
+from sources import Event, SerialSource, list_ports
 
 
 @unittest.skipUnless(importlib.util.find_spec("serial"), "Requires pyserial")
@@ -60,6 +62,29 @@ class SerialTests(unittest.TestCase):
         self.port.close()  # the port disappears under the reader thread, like an unplug
         events = self.wait_events(lambda es: any(e.fatal for e in es))
         self.assertTrue(any("disconnected" in (e.message or "") for e in events))
+
+    def test_info_packet_is_shown_without_reset(self):
+        self.port.write(b'{"type":"info","v":1,"message":"GY-6500 not found at 0x68/0x69"}\n')
+        events = self.wait_events(lambda es: any(e.message for e in es))
+        self.assertEqual(events[0].message, "GY-6500 not found at 0x68/0x69")
+        self.assertFalse(events[0].reset)  # a setup hint must not blank the pulse
+
+    def test_full_queue_keeps_the_disconnect_event(self):
+        for i in range(600):  # more than the 512-event queue, as if the window stalled
+            self.source._put(Event(i, message="filler"))
+        self.source._put(Event(600, message="USB disconnected: gone", fatal=True))
+        events = self.source.poll(601)
+        self.assertIn("backlog", events[0].message)  # the drop is reported once
+        self.assertTrue(events[-1].fatal)
+        self.assertEqual(self.source.poll(602), [])
+
+    def test_usb_adapter_listed_before_bluetooth(self):
+        # Port order seen on a MacBook Air: Bluetooth ports first, the ESP32's CP2102 last.
+        ports = [SimpleNamespace(device=name, vid=vid) for name, vid in (
+            ("/dev/cu.BLTH", None), ("/dev/cu.Bluetooth-Incoming-Port", None),
+            ("/dev/cu.usbserial-0001", 0x10C4))]
+        with mock.patch("serial.tools.list_ports.comports", return_value=ports):
+            self.assertEqual(list_ports()[0], "/dev/cu.usbserial-0001")
 
 
 if __name__ == "__main__":

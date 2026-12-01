@@ -26,7 +26,7 @@ SpOâ‚‚ must be `null` when `finger` is false. Values outside the implemented 70â
 {"type":"info","v":1,"message":"GY-6500 not found at 0x68/0x69; check 3V3, GND, SDA and SCL"}
 ```
 
-A missing GY-6500 is reported as `info`, not `error`, because the desktop resets pulse history on every `error` packet. The `null` `resp_raw` already blanks the breathing rate.
+A missing GY-6500 is reported as `info`, not `error`, because the desktop resets pulse history on every `error` packet. The `null` `resp_raw` already blanks the breathing rate. The desktop shows `info` text as a notice and keeps pulse history.
 
 Packets contain measurements and status only; the firmware accepts no serial commands. The breathing target stays in the desktop app. Breathing rate is calculated from `resp_raw`, never from guide timing, LED timing, or a presumed coupling between pulse and breathing.
 

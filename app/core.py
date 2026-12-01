@@ -50,14 +50,18 @@ def parse_sample(line: str) -> Sample | None:
     return Sample(data["t_ms"], data["ir"], data["red"], data["finger"], data["beat"], ibi, spo2, resp)
 
 
-def parse_error(line: str) -> str | None:
-    """Return the readable message of a firmware error packet, else None."""
+def parse_message(line: str) -> tuple[str, bool] | None:
+    """Return (readable text, is_error) for a firmware error or info packet, else None.
+
+    Info packets carry setup hints such as "GY-6500 not found ... check 3V3, GND, SDA and SCL".
+    """
     try:
         data = json.loads(line)
     except (ValueError, TypeError):
         return None
-    if isinstance(data, dict) and data.get("type") == "error":
-        return str(data.get("message") or "Sensor error")[:200]
+    if isinstance(data, dict) and data.get("type") in ("error", "info"):
+        is_error = data["type"] == "error"
+        return str(data.get("message") or ("Sensor error" if is_error else "Sensor info"))[:200], is_error
     return None
 
 
@@ -190,13 +194,16 @@ def hr_swing(beats: list[tuple[float, float]], period_s: float) -> float | None:
     """
     cycles: dict[int, list[float]] = {}
     previous = None
+    previous_failed = False
     for elapsed, bpm in beats:
         # Compare with the previous raw beat, not the last kept one, so one bad
-        # first beat cannot lock out every good beat after it.
-        artifact = previous is not None and abs(60 / bpm - 60 / previous) > MAX_BEAT_CHANGE * 60 / previous
-        previous = bpm
-        if not artifact:
+        # first beat cannot lock out every good beat after it. Also drop the beat
+        # after a failed one: an extra beat splits one interval in two (857 ms ->
+        # 400 + 457 ms), and the second half passes when compared with the first.
+        failed = previous is not None and abs(60 / bpm - 60 / previous) > MAX_BEAT_CHANGE * 60 / previous
+        if not failed and not previous_failed:
             cycles.setdefault(int(elapsed // period_s), []).append(bpm)
+        previous, previous_failed = bpm, failed
     if not cycles:
         return None
     current = max(cycles)  # still in progress, so not a full breath yet
