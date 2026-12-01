@@ -174,6 +174,20 @@ class GuiTests(unittest.TestCase):
             self.app.use_demo()
             self.assertIsNone(self.app.sensor_window)
 
+    def test_sensor_setup_opens_centred_on_main_window(self):
+        # Negative x, like an app on a monitor left of the primary. Old code snapped the dialog to x = 0.
+        self.root.update()
+        x = min(self.root.winfo_rootx(), -self.root.winfo_reqwidth() // 2)
+        self.root.geometry(f"+{x}+60")
+        self.root.update()
+        with patch("trainer.list_ports", return_value=[]):
+            self.app.setup_button.invoke()
+        self.root.update()
+        window = self.app.sensor_window
+        centre = window.winfo_rootx() + window.winfo_width() // 2
+        self.assertAlmostEqual(centre, self.root.winfo_rootx() + self.root.winfo_width() // 2, delta=10)
+        self.app.close_sensor_setup()
+
     def test_stretched_images_have_a_wide_centre(self):
         # ttk tiles the centre of each image; a centre of a few pixels made the first paint take 11.8 s.
         self.assertGreaterEqual(min(image.width() for image in self.app.appearance.images), 64)

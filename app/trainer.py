@@ -322,7 +322,9 @@ class Trainer:
         window.update_idletasks()
         x = self.root.winfo_rootx() + (self.root.winfo_width() - window.winfo_reqwidth()) // 2
         y = self.root.winfo_rooty() + (self.root.winfo_height() - window.winfo_reqheight()) // 2
-        window.geometry(f"+{max(0, x)}+{max(0, y)}")
+        # Clamp to the main window, not to 0: a monitor left of or above the primary has negative x/y.
+        x, y = max(self.root.winfo_rootx(), x), max(self.root.winfo_rooty(), y)
+        window.geometry(f"+{x}+{y}")
         window.deiconify()
         self.port_box.focus_set()
 
