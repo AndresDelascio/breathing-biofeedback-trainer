@@ -763,24 +763,27 @@ tr.hot td { background: var(--accent-soft); }
 <section class="step view" id="s7" data-name="Step 7 · Belt">
   <div class="step-head"><span class="num">7</span><div><h2>Make the belt lead and add the GY-6500</h2><p class="sub">15 minutes. USB unplugged while wiring.</p></div></div>
   <div class="warn"><b>USB out before you touch a wire.</b> <span class="mono">VCC</span> takes 3.3 V only: row 10, never <span class="mono">VIN</span>.</div>
-  <p>The GY-6500 sits on your belly, so it needs about 40 cm of cable. Join an <b>F-F</b> jumper and an <b>M-M</b> jumper end to end for each of the four wires. The F-F end goes on the sensor, the M-M end goes into the breadboard.</p>
+  <p>The GY-6500 sits on your belly, so it needs about 60 cm of cable. Chain three <b>M-F</b> jumpers end to end for each of the four wires: the male pin of one goes into the female socket of the next. The first jumper's socket goes on the sensor pin, the last jumper's pin goes into the breadboard. Twelve M-F jumpers in all.</p>
   <div class="fig">
-    <svg viewBox="0 0 440 120" role="img" aria-labelledby="lt">
-      <title id="lt">One belt-lead wire: a socket for the sensor pin, an F-F jumper, a taped joint, an M-M jumper, and a bare pin for the breadboard</title>
-      <path class="edge" d="M48 50H180M238 50H370"/><path class="w red" d="M48 50H180M238 50H370"/>
-      <path d="M398 50H424" stroke="var(--metal)" stroke-width="3"/>
-      <path d="M20 50H48M180 50H238M370 50H398" stroke="var(--esp)" stroke-width="16" fill="none"/>
-      <rect x="172" y="36" width="74" height="28" rx="4" fill="var(--warn)" opacity=".35" stroke="var(--warn)"/>
-      <text x="114" y="30" text-anchor="middle" class="t-s">F-F jumper</text>
-      <text x="209" y="26" text-anchor="middle" class="t-s warn">tape</text>
-      <text x="304" y="30" text-anchor="middle" class="t-s">M-M jumper</text>
+    <svg viewBox="0 0 520 120" role="img" aria-labelledby="lt">
+      <title id="lt">One belt-lead wire: a socket for the sensor pin, three M-F jumpers chained with two taped joints, and a bare pin for the breadboard</title>
+      <path class="edge" d="M48 50H140M196 50H300M356 50H462"/><path class="w red" d="M48 50H140M196 50H300M356 50H462"/>
+      <path d="M480 50H506" stroke="var(--metal)" stroke-width="3"/>
+      <path d="M20 50H48M140 50H196M300 50H356M462 50H480" stroke="var(--esp)" stroke-width="16" fill="none"/>
+      <rect x="132" y="36" width="72" height="28" rx="4" fill="var(--warn)" opacity=".35" stroke="var(--warn)"/>
+      <rect x="292" y="36" width="72" height="28" rx="4" fill="var(--warn)" opacity=".35" stroke="var(--warn)"/>
+      <text x="94" y="30" text-anchor="middle" class="t-s">M-F jumper</text>
+      <text x="168" y="26" text-anchor="middle" class="t-s warn">tape</text>
+      <text x="248" y="30" text-anchor="middle" class="t-s">M-F jumper</text>
+      <text x="328" y="26" text-anchor="middle" class="t-s warn">tape</text>
+      <text x="409" y="30" text-anchor="middle" class="t-s">M-F jumper</text>
       <text x="20" y="80" class="t-s">socket: onto</text><text x="20" y="94" class="t-s">the sensor pin</text>
-      <text x="209" y="80" text-anchor="middle" class="t-s muted">push fully in,</text><text x="209" y="94" text-anchor="middle" class="t-s muted">then tape</text>
-      <text x="424" y="80" text-anchor="end" class="t-s">bare pin: into</text><text x="424" y="94" text-anchor="end" class="t-s">hole c</text>
-      <text x="220" y="114" text-anchor="middle" class="t-xs muted">make four, one per colour · about 40 cm each</text>
+      <text x="248" y="80" text-anchor="middle" class="t-s muted">male into female,</text><text x="248" y="94" text-anchor="middle" class="t-s muted">push fully in, then tape</text>
+      <text x="506" y="80" text-anchor="end" class="t-s">bare pin: into</text><text x="506" y="94" text-anchor="end" class="t-s">hole c</text>
+      <text x="260" y="114" text-anchor="middle" class="t-xs muted">make four, one per colour · about 60 cm each (a 4th jumper gives about 80 cm)</text>
     </svg>
   </div>
-  <div class="assume"><b>OPEN QUESTION</b> <a class="q" href="#q1">Q1</a>: the project's wiring and parts files describe this lead as "one M-F and one F-F jumper joined". That gives a socket at both ends, which fits an ESP32 pin but not a breadboard hole. For this breadboard build you need a <b>socket at the sensor end and a bare pin at the breadboard end</b>, so the guide uses F-F + M-M.</div>
+  <div class="assume"><b>RESOLVED</b> <a class="q" href="#q1">Q1</a>: a breadboard build needs a <b>socket at the sensor end and a bare pin at the breadboard end</b>. Three chained M-F jumpers give exactly that, and the parts and wiring files now say the same.</div>
   <div class="split">
     <div>
       <div class="fig">
@@ -815,7 +818,7 @@ tr.hot td { background: var(--accent-soft); }
             <rect class="fgrn" x="116" y="128" width="16" height="12" rx="2"/><circle class="fgrn" cx="320" cy="340" r="6"/>
           </g>
           <text x="14" y="448" class="t-xs muted">faded dots in holes a and b: ESP32 and MAX30102 wires</text>
-          <text x="14" y="462" class="t-xs muted">each line here is one 40 cm taped lead</text>
+          <text x="14" y="462" class="t-xs muted">each line here is one 60 cm taped lead</text>
         </svg>
         <div class="readout" aria-live="polite" data-idle="Tap a wire, or a line in the list, to see both ends.">Tap a wire, or a line in the list, to see both ends.</div>
       </div>
@@ -825,8 +828,8 @@ tr.hot td { background: var(--accent-soft); }
       <div class="progress sp"><div class="bar"><span></span></div><span class="tally"></span></div>
       <ul class="checks">
         <li><label class="ck"><input type="checkbox" id="c7-0"><span>USB cable unplugged.</span></label></li>
-        <li><label class="ck"><input type="checkbox" id="c7-1"><span>For each colour, push the male end of an M-M jumper fully into one end of an F-F jumper.</span></label></li>
-        <li><label class="ck"><input type="checkbox" id="c7-2"><span>Wrap each joint with tape on its own, then tape the four joints together. Loose joints are the most likely belt fault.</span></label></li>
+        <li><label class="ck"><input type="checkbox" id="c7-1"><span>For each colour, chain three M-F jumpers: push each male pin fully into the next jumper's socket.</span></label></li>
+        <li><label class="ck"><input type="checkbox" id="c7-2"><span>Wrap each joint with tape on its own, then twist the four wires together and tape them every 10 cm. Loose joints are the most likely belt fault.</span></label></li>
         <li><label class="ck" data-w="w7-vcc"><input type="checkbox" id="c7-3"><span><span class="sw" style="background:var(--w-red)"></span><b>Red:</b> <span class="mono">VCC</span> → row 10, hole c</span></label></li>
         <li><label class="ck" data-w="w7-gnd"><input type="checkbox" id="c7-4"><span><span class="sw" style="background:var(--w-blk)"></span><b>Black:</b> <span class="mono">GND</span> → row 12, hole c</span></label></li>
         <li><label class="ck" data-w="w7-sda"><input type="checkbox" id="c7-5"><span><span class="sw" style="background:var(--w-yel)"></span><b>Yellow:</b> <span class="mono">SDA</span> → row 14, hole c</span></label></li>
@@ -935,7 +938,7 @@ tr.hot td { background: var(--accent-soft); }
   <ul class="checks">
     <li><label class="ck"><input type="checkbox" id="c8-1"><span>Tape the GY-6500 to the <b>outside</b> of the strap, back of the board against the strap, so the chip and pins face away from you.</span></label></li>
     <li><label class="ck"><input type="checkbox" id="c8-2"><span>Turn it so the <span class="mono">X</span> arrow printed on the board points toward your head.</span></label></li>
-    <li><label class="ck"><input type="checkbox" id="c8-3"><span>Wrap the strap around your belly, over a thin shirt, with the board just above the navel. Snug, not tight: it should move with your breathing.</span></label></li>
+    <li><label class="ck"><input type="checkbox" id="c8-3"><span>Wrap the strap around your belly, over a thin shirt, with the board just above the navel. Snug, not tight: it should move with your breathing. One 61 cm strap is too short for most waists: overlap two, hook side on loop side.</span></label></li>
     <li><label class="ck"><input type="checkbox" id="c8-4"><span>Tape the lead to the strap a few centimetres from the board, so a tug on the cable pulls on the strap, not on the pins.</span></label></li>
     <li><label class="ck"><input type="checkbox" id="c8-5"><span>Tape the MAX30102 face-up on the small box with the header edge hanging over the side. Rest a fingertip on it lightly; pressing hard squeezes the blood out and the pulse fades. A loose loop of spare strap over the finger can help.</span></label></li>
   </ul>
@@ -1098,7 +1101,7 @@ tr.hot td { background: var(--accent-soft); }
 <section class="step view" id="open" data-name="Open questions">
   <div class="step-head"><span class="num">Q</span><div><h2>Open questions</h2><p class="sub">Where the project files disagree, are silent, or are not yet tested. Nothing here is guessed.</p></div></div>
   <ol class="qs">
-    <li id="q1"><b>Q1 · Belt-lead recipe.</b> wiring.md l.49 and bom.md l.11 say "one M-F and one F-F jumper joined". That leaves a socket at both ends: right for wiring straight to ESP32 pins, wrong for a breadboard hole. This guide uses F-F + M-M. <i>To close:</i> pick one build and make the files agree.</li>
+    <li id="q1"><b>Q1 · Belt-lead recipe.</b> <i>Resolved 2026-12-03.</i> Each belt-lead wire is three M-F jumpers chained (about 60 cm): socket on the sensor, bare pin in the breadboard. bom.md, wiring.md and this guide agree.</li>
     <li id="q2"><b>Q2 · ESP32 on or off the breadboard.</b> bom.md l.10 and l.31 say the ESP32 is too wide for one breadboard: two side by side hold it "so both pin rows have free holes", and the first stage "needs no breadboard". Neither layout is drawn anywhere, and the board's row spacing is in no project file. This guide keeps the ESP32 off the board and uses one breadboard as a hub. Rows 10, 12, 14, 16 and holes a, b, c are this guide's own layout. <i>To close:</i> seat the real board, note which holes stay free, then redraw step 4.</li>
     <li id="q3"><b>Q3 · Belly or chest.</b> wiring.md l.46 and the firmware's own message ("belly tilt") put the GY-6500 on the belly, just above the navel. The optional stretch-cord belt in the same file goes around the lower chest (l.75). This guide draws the belly position. It is a starting point, not tested on a body.</li>
     <li id="q4"><b>Q4 · Wire colours.</b> No project file sets a colour convention. Red, black, yellow and green are only a checking aid. Any colours work if you write them down.</li>
@@ -1106,7 +1109,7 @@ tr.hot td { background: var(--accent-soft); }
     <li id="q6"><b>Q6 · Pin orders and hole counts.</b> The pin order drawn for the ESP32, the MAX30102 and the GY-6500, and the number of header holes, are assumptions. The printed labels win. <i>To close:</i> photograph each board and compare.</li>
     <li id="q7"><b>Q7 · GY-6500 <span class="mono">NCS</span>.</b> wiring.md l.42 assumes the board pulls <span class="mono">NCS</span> high. Not checked on this board. Fallback if "not found": tie <span class="mono">NCS</span> to 3V3.</li>
     <li id="q8"><b>Q8 · Meter range labels.</b> <span class="mono">Ω ×1</span> and <span class="mono">DCV 10</span> are assumed names for the SP-5A's ranges. Use the lowest Ω range and the smallest DC volts range above 3.3 V.</li>
-    <li id="q9"><b>Q9 · Lead length.</b> About 40 cm is the chosen length. "Up to 1 m works" is an assumption (wiring.md l.49). If readings drop out, shorten the lead.</li>
+    <li id="q9"><b>Q9 · Lead length.</b> About 60 cm (three jumpers) is the chosen length; a fourth jumper gives about 80 cm. "Up to 1 m works" is an assumption (wiring.md l.49). If readings drop out, shorten the lead.</li>
     <li id="q10"><b>Q10 · GY-6500 header.</b> bom.md l.32 assumes the header arrives loose and needs soldering. If yours is already soldered, skip it in step 2.</li>
     <li id="q11"><b>Q11 · Iron tip.</b> bom.md l.20 plans the 4 mm chisel tip, 2–3 s per joint. An earlier version of this guide said conical. The guide now says chisel if you have it.</li>
     <li id="q12"><b>Q12 · COM port.</b> The firmware README uses <span class="mono">COM3</span>, and the board was on COM3 on 1 Dec 2026. An earlier version of this guide used COM5. Windows may give another number; <span class="mono">device list</span> shows yours.</li>

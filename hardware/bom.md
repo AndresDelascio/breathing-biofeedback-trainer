@@ -8,8 +8,8 @@ These are the parts chosen for stages 1–3, all from Amazon.ca. Prices are the 
 | 2 | [MAX30102 sensor board (MH-ET LIVE)](https://www.amazon.ca/dp/B0DZP6X86Y) | 5-pack | 25.00 | Fingertip pulse sensor, I²C 0x57. Gives every beat interval for the heart-rate swing per breath. One is used; the rest are spares for bad solder joints. |
 | 3 | [Robojax GY-6500 (MPU-6500)](https://www.amazon.ca/dp/B0GX7VWZ34) | 1 | 14.20 | Breathing sensor, I²C 0x68. Strapped flat on the belly; the firmware turns its tilt into breathing rate. Onboard regulator, 3–5 V supply. |
 | 4 | [MMOBIEL 830-point breadboards](https://www.amazon.ca/dp/B09CH1DN7V) | 3-pack | 13.59 | Stage 3 wiring base. Two side by side hold the ESP32 and the shared I²C bus; one spare. |
-| 5 | [RGBZONE 120 dupont jumpers, 20 cm (M-M, M-F, F-F)](https://www.amazon.ca/dp/B08TWSV2DY) | 1 kit | 8.75 | F-F connects the sensors straight to the ESP32 in stage 1. M-M and M-F connect the breadboard in stage 3. One M-F joined to one F-F and taped makes each belt-lead wire (about 40 cm). |
-| 6 | [Trilancer elastic hook-and-loop straps, 61 × 5 cm](https://www.amazon.ca/dp/B099RNRT7Z) | 4-pack | 12.31 | One is the belly belt holding the GY-6500. One holds the fingertip lightly on the MAX30102 (too tight blocks the pulse). Two spares. |
+| 5 | [RGBZONE 120 dupont jumpers, 20 cm (M-M, M-F, F-F)](https://www.amazon.ca/dp/B08TWSV2DY) | 1 kit | 8.75 | F-F connects the sensors straight to the ESP32 in stage 1. M-M and M-F connect the breadboard in stage 3. Three M-F jumpers chained and taped make each belt-lead wire (about 60 cm, 12 jumpers for the four wires). |
+| 6 | [Trilancer elastic hook-and-loop straps, 61 × 5 cm](https://www.amazon.ca/dp/B099RNRT7Z) | 4-pack | 12.31 | Two overlapped make the belly belt holding the GY-6500 (one 61 cm strap is too short for most waists). One holds the fingertip lightly on the MAX30102 (too tight blocks the pulse). Two spares. |
 | 7 | [MG Chemicals 63/37 rosin-core solder, 0.8 mm, 18 g](https://www.amazon.ca/dp/B00425DZGK) | 1 | 7.61 | Solder the loose header pins on the MAX30102 and GY-6500, and move the MAX30102 pull-up jumper if needed. |
 | | **Subtotal** | | **104.45** | Before tax. |
 
@@ -31,4 +31,4 @@ The same order also held two 8×8 WS2812B LED panels for a separate project ([Re
 2. **Board width.** ELEGOO recommends two breadboards for this board. Join two side by side so both pin rows have free holes. Stage 1 needs no breadboard.
 3. **Loose headers.** The MAX30102 header ships unsoldered. ASSUMPTION: the GY-6500 header is also loose.
 4. **GY-6500 identity.** The firmware only accepts `WHO_AM_I = 0x70` (MPU-6500). If the Serial Monitor shows `GY-6500 not found` with good wiring, a clone chip with a different ID is the likely cause.
-5. **Belt lead length.** About 40 cm from two joined jumpers. Short I²C wires are more reliable. Keep the ESP32 on the desk close to you, and tape the joints for strain relief.
+5. **Belt lead length.** About 60 cm from three chained M-F jumpers (a fourth gives about 80 cm). Short I²C wires are more reliable. Keep the ESP32 on the desk close to you, and tape the joints for strain relief.

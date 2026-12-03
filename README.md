@@ -4,7 +4,7 @@
 
 A low-cost desktop trainer that paces your breathing and shows, breath by breath, how your heart rate responds. An ESP32 reads a fingertip pulse sensor and a motion sensor strapped to the belly and streams both to a Python app over USB. A built-in demo mode lets you try it before buying any parts.
 
-**Status:** software done and covered by 33 automated tests; ESP32 firmware compiled on 2026-11-23 (the later tilt wrap edit is not rebuilt yet); not yet tested on hardware or a person.
+**Status:** software done and covered by 34 automated tests; ESP32 firmware built and flashed to the board on 2026-12-01; sensors not yet soldered, so not yet tested on a sensor or a person.
 
 ![Application preview with simulated readings](docs/demo_preview.png)
 
@@ -54,7 +54,7 @@ The project is human-led engineering with AI-assisted implementation. I reviewed
 
 ## Evidence
 
-**Software tests:** 33 automated tests, all passing on Windows 11 with Python 3.13 (see [verification](docs/verification.md)). They cover the protocol parser, the guide timing, the device clock, the serial reader (through pyserial's `loop://` port), the breath detector (including a shallow GY-6500 tilt case), the heart-rate swing (including 3% missed beats and a split extra beat) and the full GUI in demo mode.
+**Software tests:** 34 automated tests, all passing on Windows 11 with Python 3.13 (see [verification](docs/verification.md)). They cover the protocol parser, the guide timing, the device clock, the serial reader (through pyserial's `loop://` port), the breath detector (including a shallow GY-6500 tilt case), the heart-rate swing (including 3% missed beats and a split extra beat) and the full GUI in demo mode.
 
 **Requirements and error budget:** [one page](docs/requirements.md) with the numbered requirements, the simulated error budget for the heart-rate swing, and which test covers each requirement.
 
@@ -75,7 +75,7 @@ The first version of the detector showed a rate only 26–82% of the time on the
 .\.venv\Scripts\python.exe tests\test_breathing_stress.py
 ```
 
-**Not yet measured:** nothing in this repo has been tested on a person or a physical sensor. The firmware, including the GY-6500 belt code, compiled with PlatformIO on 2026-11-23 (7% RAM, 23% flash; the later tilt wrap edit is not rebuilt yet), but its tilt scale (`IMU_COUNTS_PER_DEG = 200`) is an estimate. Belt accuracy against manual counts and pulse against a reference oximeter are still open. The [testing plan](docs/testing_plan.md) lists the procedure.
+**Not yet measured:** nothing in this repo has been tested on a person or a physical sensor. The firmware, including the GY-6500 belt code, was built and flashed to the ESP32 with PlatformIO on 2026-12-01, but its tilt scale (`IMU_COUNTS_PER_DEG = 200`) is an estimate. Belt accuracy against manual counts and pulse against a reference oximeter are still open. The [testing plan](docs/testing_plan.md) lists the procedure.
 
 ## Connect real sensors
 

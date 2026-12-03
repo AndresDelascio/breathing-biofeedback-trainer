@@ -6,7 +6,7 @@ Visual version with the wiring diagram, desk setup and a tick-off shopping list:
 
 - **Original ESP32 DevKit / ESP32-WROOM-32 development board** with USB, regulator and soldered headers. This pin map is not for ESP32-C3/S3 boards.
 - **MAX30102 breakout**, not the bare chip, with documented **3.3 V input supply and ESP32-compatible 3.3 V I²C logic**. Buy a preassembled board with a schematic or clear vendor documentation. Generic modules differ.
-- **GY-6500 board (MPU-6500 accelerometer/gyro)** for the breathing belt, plus an elastic strap and four leads of about 40 cm (two 20 cm jumpers joined, as in [`bom.md`](bom.md)). A GY-521 (MPU-6050) is **not** a drop-in: it reports a different `WHO_AM_I` and the firmware will not find it.
+- **GY-6500 board (MPU-6500 accelerometer/gyro)** for the breathing belt, plus an elastic strap and four leads of about 60 cm (three 20 cm M-F jumpers chained, as in [`bom.md`](bom.md)). A GY-521 (MPU-6050) is **not** a drop-in: it reports a different `WHO_AM_I` and the firmware will not find it.
 - Optional trade study instead of the GY-6500: a **resistive stretch sensor** (conductive rubber cord), a fixed resistor close to its relaxed resistance (initially **10 kΩ**) and one **100 nF capacitor**.
 
 The bare MAX30102 has a 1.8 V core supply and a separate LED supply. A breakout's `VIN` label alone does **not** establish its logic levels. Some boards pull SDA/SCL to 1.8 V; others can pull them to 5 V. For this design, choose a breakout that explicitly supports 3.3 V I²C. If you already own a different breakout, follow its schematic and add the required level shifter instead of connecting it blindly. ESP32 GPIO pins are not 5 V tolerant.
@@ -46,7 +46,7 @@ ASSUMPTION, not yet checked on this board: `NCS` is pulled high on the board so 
 1. Lay the board flat on the belly, just above the navel, over a thin shirt. Chip side facing out, the board's **X axis (printed arrow) pointing toward the head**. Hold it there with the elastic strap, snug but not tight.
 2. Breathing tilts the board forward and back about its left-right (Y) axis. The firmware sends that tilt angle, so sitting upright and lying back both work.
 3. After changing position, the firmware re-centres within one sample. The app then calibrates again for 20 s.
-4. Run the cable with strain relief to the desk. Long I²C wires at the library's 400 kHz clock can fail. The chosen build uses about 40 cm (one M-F and one F-F jumper joined per wire, taped). ASSUMPTION: up to 1 m works with the boards' own pull-ups; if readings drop out, shorten the cable.
+4. Run the cable with strain relief to the desk. Long I²C wires at the library's 400 kHz clock can fail. The chosen build uses about 60 cm (three M-F jumpers chained per wire, joints taped, wires twisted and taped every 10 cm). ASSUMPTION: up to 1 m works with the boards' own pull-ups; if readings drop out, shorten the cable.
 
 Set `BELT_SOURCE` near the top of the sketch: `BELT_IMU` (default), `BELT_ADC` for the stretch cord below, or `BELT_NONE` for pulse only.
 
