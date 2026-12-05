@@ -24,7 +24,7 @@ Passing these tests verifies software behavior on synthetic inputs. It does **no
 | Belt at rest | Strap the board flat on the belly, keep still | `resp_raw` sits near 2048 and moves with each breath; record its peak-to-peak range |
 | Belt unplugged | Unplug the GY-6500 leads while running, then plug them back in | `GY-6500 not found` info message, `resp_raw` is null and breathing rate clears; readings return within about 1 s of reconnecting |
 | Posture change | Sit up, lean back, stand | `resp_raw` re-centres near 2048 without a reset; record how long it takes |
-| 60 cm belt leads | Breathe and move normally for 5 minutes | No I²C dropouts or "not found" messages; if there are, shorten the leads or twist SDA and SCL with GND |
+| 20 cm belt leads (60 cm failed on 2026-12-04) | Breathe and move normally for 5 minutes | No I²C dropouts or "not found" messages; if there are, shorten the leads or twist SDA and SCL with GND |
 | Optical alone | Unplug the MAX30102 while power is off, then restart | Optical error reported; `resp_raw` continues; no pulse/SpO₂ shown |
 | Finger removal | Remove finger after readings settle | Contact false; pulse/SpO₂ clear; belt continues |
 | Optical disturbances | Move finger, change pressure, introduce ordinary ambient light | Record artifacts and invalid windows; note any plausible but wrong readings |
