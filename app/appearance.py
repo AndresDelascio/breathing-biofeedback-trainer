@@ -4,7 +4,7 @@ from math import hypot
 from operator import itemgetter
 from pathlib import Path
 import tkinter as tk
-from tkinter import ttk
+from tkinter import font as tkfont, ttk
 
 ASSETS = Path(__file__).with_name("assets")
 BG = "#090c0b"
@@ -97,11 +97,16 @@ class Appearance:
             self.style.layout(name + ".TFrame", [(element, {"sticky": "nsew"})])
             self.style.configure(name + ".TFrame", background=fill)
 
-        self.button("Primary", GUIDE, MINT, MINT, "#b3f3d8", "#2c5943", "#0b221a", (18, 9))
+        # A disabled Primary button looks like a switched-off Guide button, not a bright one with grey text.
+        self.button("Primary", GUIDE, MINT, MINT, "#b3f3d8", "#2c5943", "#0b221a", (18, 9),
+                    disabled=("#1b241f", "#38463d"))
+        # Same button on a card or dialog: its corners are painted on CARD, and it is as tall as Utility.
+        self.button("CardPrimary", CARD, MINT, MINT, "#b3f3d8", "#2c5943", "#0b221a", (14, 7),
+                    disabled=("#1b241f", "#38463d"))
         self.button("Guide", GUIDE, "#1b241f", "#38463d", CONTROL, MINT, INK, (14, 9))
         self.button("Header", BG, "#1a201c", "#3a443d", CONTROL, MINT, INK, (13, 8))
         self.button("Utility", CARD, CONTROL, "#424b45", "#323c35", MINT, INK, (12, 7))
-        self.button("Tab", FIELD, FIELD, FIELD, "#222a25", MINT, MUTED, (9, 4), selected="#333d35")
+        self.button("Tab", FIELD, FIELD, FIELD, "#222a25", MINT, MUTED, (6, 4), selected="#333d35")
 
         for name in ("TSpinbox", "TCombobox"):
             self.style.configure(name, padding=(8, 5), fieldbackground=FIELD, foreground=INK,
@@ -110,6 +115,13 @@ class Appearance:
             self.style.map(name, fieldbackground=[("disabled", CARD)], foreground=[("disabled", MUTED)],
                            arrowcolor=[("disabled", MUTED)], bordercolor=[("focus", MINT)],
                            background=[("active", "#374139")])
+        # A read-only picker shows its choice as plain text, not as a selection bar.
+        self.style.map("TCombobox", selectbackground=[("readonly", FIELD)], selectforeground=[("readonly", INK)],
+                       fieldbackground=[("disabled", CARD), ("readonly", FIELD)],
+                       foreground=[("disabled", MUTED), ("readonly", INK)])
+        self.style.configure("Vertical.TScrollbar", background=CONTROL, troughcolor=FIELD, bordercolor=CARD,
+                             lightcolor=CONTROL, darkcolor=CONTROL, arrowcolor=MUTED, arrowsize=12)
+        self.style.map("Vertical.TScrollbar", background=[("active", "#374139")])
         for option, color in (("background", FIELD), ("foreground", INK), ("selectBackground", EDGE),
                               ("selectForeground", INK)):
             root.option_add(f"*TCombobox*Listbox.{option}", color)
@@ -131,8 +143,12 @@ class Appearance:
                                   width=side, height=side, sticky="nsew")
         return name
 
-    def button(self, name, outer, fill, edge, hover, focus, ink, padding, selected=None):
+    def button(self, name, outer, fill, edge, hover, focus, ink, padding, selected=None, disabled=None):
         states = []
+        if disabled:  # (fill, edge). Listed first: ttk uses the first state that matches.
+            patch = rounded_patch(self.root, 8, outer, *disabled)
+            self.images.append(patch)
+            states.append(("disabled", patch))
         for flags, body, border in ((("selected", "focus"), selected, focus), (("focus",), fill, focus),
                                     (("pressed",), hover, focus), (("selected",), selected, selected),
                                     (("active",), hover, edge)):
@@ -165,12 +181,35 @@ class BreathRing:
         self.rows = [rgb[start:start + stride] for start in range(0, len(rgb), stride)]
         self.frames = {}
         self.extent = 0
+        self.ruler = tkfont.Font(root=canvas, family=FONT, size=-100)  # measures text at a 100 px font
+        self.widths = {}  # text -> px wide at 100 px
         self.art = canvas.create_image(0, 0)
+        self.you = canvas.create_oval(0, 0, 0, 0, outline=INK, width=2, state="hidden")  # live breath
+        self.note = canvas.create_text(0, 0, anchor="s")
         self.cue = canvas.create_text(0, 0, fill=INK)
         self.detail = canvas.create_text(0, 0)
 
-    def draw(self, expansion, cue, detail, detail_color):
-        width, height = self.canvas.winfo_width(), self.canvas.winfo_height()
+    # Outer edge of the artwork's filament band, measured as a fraction of the image half-width.
+    FILAMENT = .94
+    # Free width inside the band as a fraction of the image width, measured on breath_ring.png at the
+    # row of each text. The hole is lopsided, so this is twice its narrower side.
+    CUE_HOLE, DETAIL_HOLE = .46, .48
+    NOTE_PX = 22  # px kept free under the ring, so the outline never crosses the note line
+
+    def fitted(self, text, size_px, hole_px):
+        """Font size in px: size_px, or smaller if `text` would be wider than hole_px."""
+        if text not in self.widths:
+            self.widths[text] = max(1, self.ruler.measure(text))
+        return max(9, min(size_px, int(hole_px * 100 / self.widths[text])))  # width grows in step with size
+
+    def draw(self, expansion, cue, detail, detail_color, you=None, note="", note_color=MUTED,
+             cue_color=INK, fit=0.0):
+        """expansion is the guide (0..1); you is the measured breath on the same scale, or None.
+
+        fit is the smallest ring size (0..1) the texts must fit inside. The caller passes the
+        smallest size of the current phase, so the font does not change while the ring moves.
+        """
+        width, height = self.canvas.winfo_width(), self.canvas.winfo_height() - self.NOTE_PX
         extent = int(min(width * .92, height, 430))
         if extent < 32:
             return
@@ -188,10 +227,22 @@ class BreathRing:
         x, y = width / 2, height / 2
         self.canvas.coords(self.art, x, y)
         self.canvas.itemconfigure(self.art, image=self.frames[size])
-        # The typography stays still throughout each breath.
+        if you is None:
+            self.canvas.itemconfigure(self.you, state="hidden")
+        else:
+            r = extent * (.72 + .28 * min(1, max(0, you))) / 2 * self.FILAMENT
+            self.canvas.coords(self.you, x - r, y - r, x + r, y + r)
+            self.canvas.itemconfigure(self.you, state="normal")
+        self.canvas.coords(self.note, x, height + self.NOTE_PX - 2)
+        self.canvas.itemconfigure(self.note, text=note, fill=note_color, font=(FONT, -12))
+        # The typography stays still throughout each breath. A long cue gets a smaller font so it
+        # stays inside the band; the positions keep to the normal size.
         cue_size = min(42, max(23, round(extent * .113)))
+        hole = extent * (.72 + .28 * fit)  # px, image size at the smallest ring of this phase
         self.canvas.coords(self.cue, x, y - cue_size * .23)
-        self.canvas.itemconfigure(self.cue, text=cue, font=(FONT, -cue_size))
+        self.canvas.itemconfigure(self.cue, text=cue, fill=cue_color,
+                                  font=(FONT, -self.fitted(cue, cue_size, hole * self.CUE_HOLE)))
         self.canvas.coords(self.detail, x, y + cue_size * .58)
+        detail_size = max(12, min(16, round(cue_size * .39)))
         self.canvas.itemconfigure(self.detail, text=detail, fill=detail_color,
-                                  font=(FONT, -max(12, min(16, round(cue_size * .39)))))
+                                  font=(FONT, -self.fitted(detail, detail_size, hole * self.DETAIL_HOLE)))

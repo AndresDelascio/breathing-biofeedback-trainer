@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 import tkinter as tk
+from methods import METHODS
 from sources import DemoSource
 from trainer import Trainer
 
@@ -20,6 +21,13 @@ class GuiTests(unittest.TestCase):
     def setUp(self):
         self.root = tk.Tk()
         self.app = Trainer(self.root)
+        # The app opens on Resonance; these checks use Custom (editable timings, 12 breaths/min demo).
+        self.app.method_box.current([method.slug for method in METHODS].index("custom"))
+        self.app.select_method()
+        # Start records every session; keep those files out of the repo's sessions/ folder.
+        sessions = tempfile.TemporaryDirectory()
+        self.addCleanup(sessions.cleanup)
+        self.app.sessions_dir = Path(sessions.name)
         self.root.after_cancel(self.app.after_id)
         self.root.update_idletasks()
         self.base = float(int(time.monotonic()))  # whole seconds: base + 5 - base is exactly 5, so the 30 s boundary checks cannot fail on float rounding
@@ -98,6 +106,8 @@ class GuiTests(unittest.TestCase):
         self.assertFalse(self.app.session.running)
         self.assertEqual(self.app.start_button.cget("text"), "Start again")
         self.assertEqual(float(self.app.progress["value"]), 100)
+        self.assertEqual(self.app.view, "Summary")   # shown without a click when the session completes
+        self.assertEqual(self.app.summary_title.cget("text"), "Session complete")
         self.app.use_demo()
         self.assertIsNone(self.app.last_sample)
         self.app.reset_session()
@@ -191,6 +201,40 @@ class GuiTests(unittest.TestCase):
     def test_stretched_images_have_a_wide_centre(self):
         # ttk tiles the centre of each image; a centre of a few pixels made the first paint take 11.8 s.
         self.assertGreaterEqual(min(image.width() for image in self.app.appearance.images), 64)
+
+    def test_session_summary_has_whole_session_swing_and_belt_rate(self):
+        self.app.setting_vars[2].set("1")   # 1 min session: 6 guided breaths of 10 s
+        self.root.update()
+        with patch("trainer.time.monotonic", return_value=self.base):
+            self.app.toggle_session()
+        self.assertEqual(self.app.view, "Overview")
+        for i in range(1, 1530):
+            self.tick_at(self.base + i / 25)
+        self.root.update()
+        self.assertFalse(self.app.session.running)
+        self.assertTrue(self.app.summary.winfo_viewable())
+        self.assertTrue(self.app.summary_button.instate(["selected"]))
+        # Demo belt breathes at 12 breaths/min; the mean covers every reading while guided.
+        self.assertAlmostEqual(self.app.belt_rate_mean.mean, 12, delta=0.5)
+        self.assertTrue(5 <= float(self.app.summary_value.cget("text")) <= 15)
+        self.assertRegex(self.app.summary_caption.cget("text"), r"^median of [3-6] guided breaths$")
+        self.assertRegex(self.app.summary_saved.cget("text"), r"^Saved custom_\d{8}_\d{6}\.csv$")
+        self.assertTrue(self.app.folder_button.winfo_manager())
+        with patch("trainer.os.startfile", create=True) as opened, patch("trainer.sys.platform", "win32"):
+            self.app.folder_button.invoke()
+        opened.assert_called_once_with(str(self.app.sessions_dir))
+        self.app.overview_button.invoke()
+        self.root.update()
+        self.assertTrue(self.app.pulse_label.winfo_viewable())
+
+    def test_ring_cue_shrinks_to_fit_the_hole(self):
+        from tkinter import font as tkfont
+        ring = self.app.ring
+        self.assertEqual(ring.fitted("Hold", 40, 150), 40)
+        size_px = ring.fitted("Breathe normally", 40, 150)
+        self.assertLess(size_px, 40)
+        width_px = tkfont.Font(root=self.root, family=ring.ruler.cget("family"), size=-size_px).measure("Breathe normally")
+        self.assertLessEqual(width_px, 152)   # 150 px hole, 2 px for font hinting
 
     def test_inhale_shading_skips_paused_time(self):
         for offset in (0, 2, 12):
