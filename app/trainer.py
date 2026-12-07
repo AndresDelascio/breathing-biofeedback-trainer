@@ -13,7 +13,7 @@ import time
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from appearance import (AMBER, BG, CARD, EDGE, FAINT, FONT, GUIDE, INK, MINT, MONO, MUTED, PHASE_BAND,
+from appearance import (AMBER, BG, CARD, EDGE, FAINT, FONT, GUIDE, INK, MINT, MUTED, PHASE_BAND,
                         ROSE, Appearance, BreathRing, enable_dark_caption)
 from core import (BreathTracker, DeviceClock, PulseTracker, RunningMean, Session, Settings, breath_level,
                   cue_text, hr_swing, inhale_sign, mmss, moving_average, session_filename, session_swing,
@@ -24,6 +24,7 @@ from sources import DemoSource, SerialSource, list_ports
 ROOT = Path(__file__).resolve().parents[1]
 # breaths/min. "You" counts as on target within this distance. Display colour only; assumed, not tuned.
 PACE_MATCH_BPM = 1.0
+EMPTY = "– –"  # placeholder for a big reading with no value; a lone dash looks like a minus
 
 
 class Trainer:
@@ -108,7 +109,7 @@ class Trainer:
         self.setup_button = ttk.Button(header, text="Sensor setup", image=self.icons["sensor"],
                                        compound="left", style="Header.TButton", command=self.open_sensor_setup)
         self.setup_button.pack(side="right")
-        badge = ttk.Frame(header, style="Source.TFrame", padding=(11, 4))
+        badge = ttk.Frame(header, style="Source.TFrame", padding=(12, 7))
         badge.pack(side="right", padx=(0, 10))
         self.mode = tk.Label(badge, text="●  Demo · simulated", fg=AMBER, bg="#20241e",
                              font=(FONT, 10), borderwidth=0, padx=0, pady=0)
@@ -116,15 +117,15 @@ class Trainer:
 
         content = tk.Frame(shell, bg=BG)
         content.grid(row=1, column=0, sticky="nsew")
-        content.columnconfigure(0, weight=56, uniform="main")
-        content.columnconfigure(1, weight=44, uniform="main")
+        content.columnconfigure(0, weight=54, uniform="main")
+        content.columnconfigure(1, weight=46, uniform="main")
         content.rowconfigure(0, weight=1)
         guide = self.panel(content, "Guide.TFrame", GUIDE, (22, 17),
                            row=0, column=0, padx=(0, 12))
         self._build_guide(guide)
-        feedback = self.panel(content, "Card.TFrame", CARD, (19, 17), row=0, column=1)
+        feedback = self.panel(content, "Card.TFrame", CARD, (22, 17), row=0, column=1)
         self._build_feedback(feedback)
-        controls = self.panel(shell, "Card.TFrame", CARD, (18, 12), row=2, column=0, pady=(12, 0))
+        controls = self.panel(shell, "Card.TFrame", CARD, (22, 12), row=2, column=0, pady=(12, 0))
         self._build_controls(controls)
 
         footer = tk.Frame(shell, bg=BG)
@@ -146,7 +147,6 @@ class Trainer:
         self.rate_label.pack(side="right")
         chooser = tk.Frame(guide, bg=GUIDE)
         chooser.pack(fill="x", pady=(9, 0))
-        self.label(chooser, "Method", 10, MUTED).pack(side="left", padx=(0, 8))
         self.method_box = ttk.Combobox(chooser, values=[method.label for method in METHODS],
                                        state="readonly", font=(FONT, 11))
         self.method_box.current(METHODS.index(self.method))
@@ -178,7 +178,7 @@ class Trainer:
         self.reset_button.pack(side="left", padx=(7, 0))
         clock = tk.Frame(actions, bg=GUIDE)
         clock.pack(side="right")
-        self.elapsed_label = self.label(clock, "", 16, INK, family=MONO)
+        self.elapsed_label = self.label(clock, "", 16, INK)
         self.elapsed_label.pack(anchor="e")
         self.clock_caption = self.label(clock, "remaining", 9, MUTED)
         self.clock_caption.pack(anchor="e")
@@ -233,16 +233,22 @@ class Trainer:
     def _hero(self, parent, title, unit, color, size=68):
         """Large centred reading. Returns (frame, value label, caption label); the caller places the frame."""
         frame = tk.Frame(parent, bg=CARD)
-        self.label(frame, title, 14, INK, weight="bold").pack()
+        self.label(frame, title, 12, MUTED, weight="bold").pack(pady=(0, 2))
         line = tk.Frame(frame, bg=CARD)
         line.pack()
-        value = self.label(line, "—", size, FAINT)
+        value = self.label(line, EMPTY, size, FAINT)
         value.pack(side="left")
         # The bottom padding lifts the small unit to the baseline of the large digits.
-        self.label(line, unit, 14, color).pack(side="left", anchor="s", pady=(0, round(size * .31)), padx=(5, 0))
+        value.unit, value.unit_color = self.label(line, unit, 14, FAINT), color  # read by _set_hero
+        value.unit.pack(side="left", anchor="s", pady=(0, round(size * .31)), padx=(5, 0))
         caption = self.label(frame, "", 10, MUTED, wraplength=280, justify="center")
         caption.pack(pady=(1, 0))
         return frame, value, caption
+
+    def _set_hero(self, value, text, color=None):
+        """Show text in a _hero value label; empty text shows the placeholder and dims the unit too."""
+        value.config(text=text or EMPTY, fg=(color or value.unit_color) if text else FAINT)
+        value.unit.config(fg=value.unit_color if text else FAINT)
 
     def _metric_row(self, parent, title, unit, color):
         tk.Frame(parent, bg=EDGE, height=1).pack(fill="x")
@@ -607,7 +613,10 @@ class Trainer:
         self.label(body, "Before you start", 17, weight="bold").pack(anchor="w")
         self.label(body, self.method.label, 11, MUTED).pack(anchor="w", pady=(3, 10))
         for line in self.method.safety:
-            self.label(body, "•  " + line, 10, wraplength=440, justify="left").pack(anchor="w", pady=(0, 6))
+            bullet = tk.Frame(body, bg=CARD)
+            bullet.pack(anchor="w", pady=(0, 6))
+            self.label(bullet, "•", 10).pack(side="left", anchor="n", padx=(0, 8))
+            self.label(bullet, line, 10, wraplength=425, justify="left").pack(side="left")
         agreed = tk.BooleanVar(master=window)
         confirmed = []
         actions = tk.Frame(body, bg=CARD)
@@ -674,26 +683,23 @@ class Trainer:
         for child in view.winfo_children():
             child.destroy()
         header = tk.Frame(view, bg=CARD)
-        header.pack(fill="x", pady=(2, 0))
+        header.pack(fill="x", pady=(10, 0))
         self.summary_title = self.label(header, "Session complete" if complete else "Session ended", 13,
                                         weight="bold")
         self.summary_title.pack(side="left")
         demo = isinstance(self.source, DemoSource)
         if demo or not self.session_samples:  # one chip says how far to trust the numbers below
-            tk.Label(header, text="Simulated" if demo else "No sensor data · pacer only", fg=AMBER, bg="#20241e",
-                     font=(FONT, 9), borderwidth=0, padx=7, pady=1).pack(side="right")
+            chip = ttk.Frame(header, style="Source.TFrame", padding=(9, 2))
+            chip.pack(side="right")
+            tk.Label(chip, text="Simulated" if demo else "No sensor data · pacer only", fg=AMBER, bg="#20241e",
+                     font=(FONT, 9), borderwidth=0, padx=0, pady=0).pack()
         self.label(view, self.method.label, 10, MUTED).pack(anchor="w")
 
         footer = tk.Frame(view, bg=CARD)
         footer.pack(side="bottom", fill="x", pady=(2, 0))
         saved = self.saved_path
         self.summary_saved = self.label(footer, f"Saved {Path(saved).name}" if saved else "Not recorded", 9, MUTED)
-        self.summary_saved.pack(anchor="w", pady=(0, 5))
-        ttk.Button(footer, text="Start again", style="CardPrimary.TButton",
-                   command=self.toggle_session).pack(side="right")
-        if saved:
-            ttk.Button(footer, text="Open folder", width=0, style="Utility.TButton",
-                       command=self.open_folder).pack(side="right", padx=(0, 7))
+        self.summary_saved.pack(anchor="w", pady=(0, 0))
 
         rows = tk.Frame(view, bg=CARD)
         rows.pack(side="bottom", fill="x")
@@ -742,8 +748,7 @@ class Trainer:
         area.pack(fill="both", expand=True)
         title, unit, color, text, caption = hero
         frame, self.summary_value, self.summary_caption = self._hero(area, title, unit, color, 44)
-        if text:
-            self.summary_value.config(text=text, fg=color)
+        self._set_hero(self.summary_value, text)
         self.summary_caption.config(text=caption)
         frame.place(relx=.5, rely=.5, anchor="center")
         self.summary_button.pack(side="left")
@@ -943,7 +948,7 @@ class Trainer:
         name = Path(self.record_path).name
         prefix = "DEMO" if isinstance(self.source, DemoSource) else "LIVE"
         self.record_label.config(text=f"Recording paused · {name}" if self._record_paused() else
-                                 f"Recording {prefix} → {name}", fg=AMBER)
+                                 f"Recording {prefix} → {name}", fg=AMBER if self._record_paused() else MUTED)
 
     def _record_paused(self):
         """True while the guide is paused and the CSV belongs to the session (Start opened it)."""
@@ -1054,7 +1059,7 @@ class Trainer:
             note, note_color = "Outline = your breathing", MUTED
         paused = elapsed > 0 and not session.running and not session.complete(now)
         self.ring.draw(phase.expansion(into), cue, detail, MINT if session.running else MUTED,
-                       level, note, note_color, cue_color=MUTED if paused else INK,
+                       level if session.running else None, note, note_color, cue_color=MUTED if paused else INK,
                        fit=min(phase.start, phase.end))
         total_s = session.total_s
         if plan.open_ended:  # the user's holds decide the length, so the clock counts up
@@ -1070,8 +1075,7 @@ class Trainer:
             # Overview main number for the hold methods: the hold in progress, else the last one.
             holds = self._holds(elapsed)
             in_hold = elapsed > 0 and not session.complete(now) and self._is_hold(phase)
-            self.hold_label.config(text=mmss(into) if in_hold else mmss(holds[-1]) if holds else "—",
-                                   fg=MINT if in_hold or holds else FAINT)
+            self._set_hero(self.hold_label, mmss(into) if in_hold else mmss(holds[-1]) if holds else "")
             timed = "timed by you" if plan.open_ended else "timed by the guide"
             self.hold_status.config(
                 text=f"Holding now · round {phase.round} of {plan.rounds}" if in_hold else
@@ -1301,7 +1305,7 @@ class Trainer:
         # It is the range over one guide cycle, so the round-based hold methods have none
         # (their Overview shows the hold time instead, see _draw_pacer).
         swing = hr_swing(self.session_beats, plan.cycle_s) if bpm is not None and plan.repeats else None
-        self.swing_label.config(text=f"{swing:.1f}" if swing is not None else "—", fg=ROSE if swing is not None else FAINT)
+        self._set_hero(self.swing_label, f"{swing:.1f}" if swing is not None else "")
         # A live source that sends nothing: say so, and offer the port picker next to the empty readings.
         no_data = not isinstance(self.source, DemoSource) and (
             self.source_failed or stale and now - self.source_started > 5)

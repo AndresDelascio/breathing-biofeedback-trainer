@@ -109,8 +109,8 @@ class Appearance:
         self.button("Tab", FIELD, FIELD, FIELD, "#222a25", MINT, MUTED, (6, 4), selected="#333d35")
 
         for name in ("TSpinbox", "TCombobox"):
-            self.style.configure(name, padding=(8, 5), fieldbackground=FIELD, foreground=INK,
-                                 background=CONTROL, arrowcolor=INK, bordercolor="#748076",
+            self.style.configure(name, padding=(8, 6), fieldbackground=FIELD, foreground=INK,
+                                 background=FIELD, arrowcolor=MUTED, bordercolor="#38463d",
                                  lightcolor=FIELD, darkcolor=FIELD, arrowsize=12)
             self.style.map(name, fieldbackground=[("disabled", CARD)], foreground=[("disabled", MUTED)],
                            arrowcolor=[("disabled", MUTED)], bordercolor=[("focus", MINT)],

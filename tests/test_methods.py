@@ -271,7 +271,7 @@ class MethodGuiTests(unittest.TestCase):
         self.at(self.base + 163, self.app.tick)
         self.assertEqual(self.app.holds_label.cget("text"), "Round holds: 1:12")
         self.assertTrue(self.app.breathe_button.instate(["disabled"]))
-        self.assertEqual(self.app.swing_label.cget("text"), "—")
+        self.assertEqual(self.app.swing_label.cget("text"), "– –")
         # Hold methods show the hold time as the main number instead of a swing they cannot measure.
         self.assertTrue(self.app.hold_hero.winfo_manager())
         self.assertFalse(self.app.swing_hero.winfo_manager())

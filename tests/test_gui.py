@@ -69,7 +69,7 @@ class GuiTests(unittest.TestCase):
             self.assertEqual(self.app.pulse_label.cget("text"), "—")
             self.assertEqual(self.app.oxygen_label.cget("text"), "— %")
             self.assertEqual(self.app.breath_label.cget("text"), "—")
-            self.assertEqual(self.app.swing_label.cget("text"), "—")
+            self.assertEqual(self.app.swing_label.cget("text"), "– –")
 
     def test_late_samples_recorded_and_errors_do_not_stop_updates(self):
         with tempfile.TemporaryDirectory() as directory:
