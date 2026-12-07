@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/AndresDelascio/breathing-biofeedback-trainer/actions/workflows/ci.yml/badge.svg)](https://github.com/AndresDelascio/breathing-biofeedback-trainer/actions/workflows/ci.yml)
 
-A guided breathing trainer I designed and built. It coaches you through six breathing methods, measures how you actually breathed with an accelerometer on your belly, and shows breath by breath how your heart rate responds. An ESP32 reads both sensors over I²C and streams timestamped JSON over USB to a Python desktop app. A demo mode runs the whole app without any hardware.
+A guided breathing trainer I designed and built. A microcontroller (ESP32) reads a motion sensor strapped to the belly and an optical pulse sensor under a fingertip. A Python desktop app shows whether you are keeping to the guided pace and how your heart rate rises and falls with each breath. A demo mode runs the whole app without any hardware. It is an educational prototype, **not a medical device**.
 
 **Status:**
 - **Software:** done and covered by 63 automated tests.
@@ -10,130 +10,32 @@ A guided breathing trainer I designed and built. It coaches you through six brea
 - **Hardware:** sensor headers soldered; the ESP32 and both sensors are wired on a breadboard.
 - **Real use:** tested in one 5-minute session on myself on 2026-12-04; results are [below](#results-from-a-real-session).
 
-<img src="docs/demo_preview.png" width="820" alt="The trainer during a demo session: the breathing ring on the left, heart-rate swing and belt breathing rate on the right">
+## Result
 
-*The Overview in demo mode. The simulated breathing runs at 12/min on purpose, so the measured rate visibly differs from the 5.5 target.*
+**Measured, one 5-minute session on myself (2026-12-04), guide at 6 breaths/min:** after a 65 s warm-up, the breathing rate measured by the belly sensor stayed within 0.2 breaths/min of the guide (mean error 0.07/min). The heart-rate swing per breath had a median of 24 bpm across 25 breaths. The pulse signal is noisy: the filter rejected 45% of detected beats, and the swing has not been checked against a chest strap or ECG.
+
+![Heart rate rising in most shaded guided inhales and falling in the exhales, above the belly movement following the guide, over 60 seconds of the real session](docs/figures/session_window.svg)
+
+*Measured: 60 s of the 2026-12-04 session. Shaded bands are guided inhales. Not checked against a reference device.*
+
+| At a glance | |
+| --- | --- |
+| **Measured** | One 5-minute session on one person: belt breathing rate, pulse, heart-rate swing ([details](#results-from-a-real-session)) |
+| **Simulated** | Breath-detector stress test and the heart-rate swing error budget |
+| **Assumed** | The tilt scale `IMU_COUNTS_PER_DEG = 200` and the 20% beat filter |
+| **Not yet checked** | Belt rate against manual breath counts; pulse against a chest strap or reference oximeter |
+
+**Where to look next:** [requirements and error budget](docs/requirements.md) · [test evidence](docs/verification.md) · [raw session data](data/README.md) · [firmware](firmware/esp32_biofeedback/esp32_biofeedback.ino) · [all docs](docs/README.md)
 
 ## What it does
 
 The trainer closes a loop that a plain breathing app leaves open:
 
-1. **It guides.** A ring grows as you breathe in and shrinks as you breathe out, paced by the method you pick.
+1. **It guides.** A ring grows as you breathe in and shrinks as you breathe out, paced by the method you pick ([six methods](#six-guided-methods)).
 2. **It measures.** A GY-6500 (MPU-6500) accelerometer strapped to your belly measures your real breathing rate. A thin outline on the ring shows your own breathing against the guide.
 3. **It feeds back.** A MAX30102 optical sensor under your fingertip times every heartbeat. The app shows how much your heart rate rises and falls within each breath, the **heart-rate swing**, and a summary when the session ends.
 
 Why the heart-rate swing: slow breathing at about 6 breaths/min measurably changes it (respiratory sinus arrhythmia, RSA). Your heart rate rises a little on each inhale and falls on each exhale, and at slow, steady breathing that swing gets bigger. Most low-cost trainers show only an animation or a fingertip SpO₂ number. A healthy person reads 95–99% SpO₂ at rest whatever they do, so that number gives no feedback about your breathing.
-
-## Try it on Windows (demo, no hardware)
-
-1. Install [Python](https://www.python.org/downloads/windows/) **3.10 or newer**. The standard python.org installer includes Tk, which the window needs.
-2. Download or clone this folder and keep its subfolders together.
-3. Double-click **Launch_Demo.bat**, or open PowerShell in the project folder and run:
-
-   ```powershell
-   py -3 app\trainer.py
-   ```
-
-4. Pick a method, click **Start breathing** and follow the ring.
-
-The **Demo · simulated** badge stays visible the whole time, and every session is saved as a CSV in **sessions/**.
-
-## Six guided methods
-
-Each method is a timed sequence of phases (inhale, top-up, hold, exhale, rest) that drives the ring. Methods are defined as data in [app/methods.py](app/methods.py), with their steps, evidence and safety notes; sources are in [docs/breathing_methods.md](docs/breathing_methods.md).
-
-| Method | What it is for | Pattern | Main number | Evidence grade (from the studies) |
-| --- | --- | --- | --- | --- |
-| **Relax** · Resonance breathing | Relaxing; the heart-rate swing is largest near 6 breaths/min | 5.5 s in, 5.5 s out, 10 min | Heart-rate swing | Strong for short-term HRV; moderate for stress and anxiety |
-| **Sleep** · Long exhale | A calm wind-down before bed | 4 s in, 6 s out (or 8 s), 10 min | Heart-rate swing | Moderate for calming down; weak for sleep itself |
-| **Reset** · Cyclic sighing | Mood reset and calm focus | 2 s in, 1 s top-up sniff, 6 s out, 5 min | Heart-rate swing | Moderate for mood (one small trial) |
-| **Focus** · Box breathing | A steady pattern under pressure | 4 s in, hold 4 s, 4 s out, hold 4 s (or 3 s sides), 5 min | Heart-rate swing | Weak–moderate |
-| **Power** · Wim Hof-style | Energy and breath-hold practice | 30 breaths, then a hold you end with **Breathe** (capped at 3:00), then a 15 s recovery hold; 3 rounds | Hold time per round | Weak for health claims |
-| **Train** · Breath-hold (CO₂ table) | Breath-hold time and CO₂ tolerance | Normal breathing, then a 20–60 s hold; rests shrink from 2:00 to 0:45 over 6 rounds | Hold time per round | Low |
-| **Custom** | Your own timing | 2–10 s in, 2–10 s out, 0.5–30 min, set with **Edit timing** | Heart-rate swing | Not graded |
-
-<table>
-  <tr>
-    <td><img src="docs/screenshots/methods/resonance.png" width="270" alt="Relax: the ring during an inhale"></td>
-    <td><img src="docs/screenshots/methods/long-exhale.png" width="270" alt="Sleep: the ring during the long exhale"></td>
-    <td><img src="docs/screenshots/methods/cyclic-sighing.png" width="270" alt="Reset: the ring during the 1 s top-up sniff"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Relax</b> · inhale</td>
-    <td align="center"><b>Sleep</b> · long exhale</td>
-    <td align="center"><b>Reset</b> · top-up sniff</td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/methods/box-breathing.png" width="270" alt="Focus: the ring paused on a 4 s hold"></td>
-    <td><img src="docs/screenshots/methods/power-breathing.png" width="270" alt="Power: breath 7 of 30 in round 1, with the Breathe button and safety line"></td>
-    <td><img src="docs/screenshots/methods/breath-hold.png" width="270" alt="Train: a timed hold in round 1 of 6"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Focus</b> · hold</td>
-    <td align="center"><b>Power</b> · breath 7 of 30</td>
-    <td align="center"><b>Train</b> · timed hold</td>
-  </tr>
-</table>
-
-*Demo mode. The white outline is the (simulated) belt reading, so you can see whether you are keeping up with the guide.*
-
-## Inside the app
-
-**1. Learn the method.** **Method guide** opens three pages for the selected method: **How to** (purpose, pattern, steps and cues), **Example** (a looping preview of the ring) and **Science** (the evidence grade, what the studies found, what they do not support, safety and sources).
-
-| How to | Science |
-| --- | --- |
-| ![Method guide, How to page for Relax: purpose, pattern, steps and cues](docs/screenshots/method_guide_how_to.png) | ![Method guide, Science page for Relax: evidence grade and study results](docs/screenshots/method_guide_science.png) |
-
-**2. Breathe with the guide.** The **Overview** (top of this page) shows the heart-rate swing per breath and your belt breathing rate against the target. The rate stays blank for the first 20 s while the belt settles; the swing appears after two full guided breaths. Missing or stale data shows a dash, never a made-up number.
-
-**3. Watch the signals.** **Trends** draws heart rate and belly movement on a shared 60-second timeline, with each guided inhale shaded. Beats that fail the 20% filter are hidden and the line breaks there.
-
-**4. Breath holds are gated.** Power and Train can cause fainting, so the first start of each asks you to confirm a safety check. During the hold, the hold timer becomes the main number.
-
-| Safety check | Power, during a hold |
-| --- | --- |
-| ![Before you start dialog: safety notes and a confirmation box that unlocks Start](docs/screenshots/safety_check.png) | ![Power method during a breath hold, with the hold timer as the main number](docs/screenshots/power_breath_hold.png) |
-
-**5. Review the session.** **Summary** opens when a session ends, with the result of the whole session.
-
-| Trends | Summary |
-| --- | --- |
-| ![Trends view: heart rate and belt movement over the last 60 seconds, with guided inhales shaded](docs/screenshots/trends.png) | ![Session summary after a 10-minute demo session](docs/screenshots/session_summary.png) |
-
-## Results from a real session
-
-On 2026-12-04 I did one 5-minute session on myself: guide at 4 s in and 6 s out (6 breaths/min), finger resting on the pulse sensor, and the belt sensor on my belly on 20 cm leads. The recording is [data/sample_live_session.csv](data/sample_live_session.csv) (the app's CSV with the columns the figures need). The figures and numbers below come from it, through the same functions the app uses.
-
-![Heart rate rising in each shaded guided inhale and falling in each exhale, above the belly movement following the guide, over 60 seconds of the real session](docs/figures/session_window.svg)
-
-*60 seconds of the real session. Shaded bands are guided inhales.*
-
-![Measured breathing rate settling to the 6 breaths/min target after about a minute and staying there, above the heart-rate swing for each of 25 guided breaths](docs/figures/session_overview.svg)
-
-*The whole session. The first 65 s are warm-up and not scored.*
-
-| Measure (all measured) | Value |
-| --- | --- |
-| Recording | 295 s at 25.2 samples/s, guide 6 breaths/min |
-| Finger on sensor | 99.4% of samples |
-| Belt breathing rate after 65 s | median 6.0/min, range 5.8–6.2, mean error 0.07/min against the 6.0 target |
-| Beats detected / kept by the filter | 355 / 195 (45% rejected) |
-| Median pulse | 71.7 bpm |
-| Heart-rate swing per breath | median 24 bpm (middle half 18–31), 25 breaths |
-
-What it shows:
-
-- **The belt tracks breathing.** Once settled, the measured rate stayed within 0.2 breaths/min of the guide for the rest of the session. In the first minute the rate is blank, then settles from high readings; that warm-up is shaded in the figure.
-- **The heart-rate swing is visible.** Heart rate rises in most guided inhales and falls in the exhales, which is the effect the trainer is built to show.
-- **The pulse signal is noisy.** The filter rejected 45% of detected beats as missed or extra beats, and the gaps show in the close-up. The 24 bpm swing has not been checked against a chest strap or ECG, so treat it as a rough number. Steadier finger contact and a better beat detector are the next things to improve.
-- **Belt-lead length matters.** With 60 cm leads (three jumpers chained) the belt sensor dropped out 37 times in 150 s. With one 20 cm jumper per wire there were no dropouts in this session.
-
-Make the figures again from any session CSV:
-
-```powershell
-.\.venv\Scripts\python.exe tools\plot_session.py data\sample_live_session.csv
-```
 
 ## Engineering
 
@@ -150,6 +52,10 @@ I wrote the requirements and acceptance checks first ([one page](docs/requiremen
 | ESP32 DevKit (ESP32-WROOM-32) | Reads both sensors, timestamps every sample, streams to the laptop | USB serial at 115200 baud; I²C master on GPIO21 (SDA) and GPIO22 (SCL) | 3.3 V logic |
 | MAX30102 optical sensor | Fingertip pulse: red and infrared light reflected through the skin | I²C at 0x57, 400 kHz | 100 samples/s, 18-bit ADC, 411 µs LED pulse |
 | GY-6500 (MPU-6500 6-axis IMU) | Breathing: the accelerometer measures how the belly tilts as it rises and falls | I²C at 0x68 (or 0x69) | ±2 g range, on-chip ~5 Hz low-pass filter, read at 25 Hz |
+
+![Wiring: the ESP32's 3V3, GND, GPIO21 (SDA) and GPIO22 (SCL) run to both the MAX30102 at 0x57 and the GY-6500 at 0x68; the GY-6500 is on 20 cm leads](docs/figures/wiring.svg)
+
+*Both sensors share one I²C bus, so the build is four wires plus the USB cable. Drawn from [hardware/wiring.md](hardware/wiring.md); a dot means connected.*
 
 Parts cost **$104.45 CAD** before tax with spares ([bill of materials](hardware/bom.md)). Wiring, the 3.3 V pull-up check and the belt build are in [hardware/wiring.md](hardware/wiring.md).
 
@@ -177,6 +83,18 @@ Each sample is one versioned JSON line, timestamped on the device:
 - **Heart-rate swing.** Beats whose interval jumps more than 20% from the previous beat are dropped as missed or extra beats. The swing is the maximum minus the minimum heart rate within each guided breath, as the median of the last 5 breaths.
 - **Session engine.** `Plan` and `Session` turn a method into timed phases, including holds you end yourself (with a hard cap) and rounds with shrinking rests.
 - **Recording.** Every session is saved as a CSV with a `demo`/`live` column on every row.
+
+```mermaid
+flowchart LR
+  MAX["MAX30102<br/>pulse, 100 Hz"] --> FW["ESP32 firmware<br/>beat detect · tilt at 25 Hz"]
+  IMU["GY-6500<br/>belly tilt"] --> FW
+  FW -- "JSON lines over USB<br/>~25/s + one per beat" --> RD["Reader thread<br/>bounded queue"]
+  RD --> CLK["DeviceClock<br/>t_ms to host time"]
+  CLK --> BT["BreathTracker<br/>breathing rate"]
+  CLK --> HR["clean_beats + hr_swing<br/>20% filter, max − min per breath"]
+  BT --> UI["Window and session CSV"]
+  HR --> UI
+```
 
 ### Design decisions
 
@@ -231,6 +149,144 @@ The first version of the detector showed a rate only 26–82% of the time on the
 | Signal processing on noisy data | Adaptive breath detection, beat rejection, per-breath heart-rate swing |
 | Verification | Requirements traced to tests, a simulated stress table, a real session, CI on two operating systems plus the firmware build |
 
+## Results from a real session
+
+On 2026-12-04 I did one 5-minute session on myself: guide at 4 s in and 6 s out (6 breaths/min), finger resting on the pulse sensor, and the belt sensor on my belly on 20 cm leads. The recording is [data/sample_live_session.csv](data/sample_live_session.csv) (the app's CSV with the columns the figures need). The figures and numbers below come from it, through the same functions the app uses.
+
+![Measured breathing rate settling to the 6 breaths/min target after about a minute and staying there, above the heart-rate swing for each of 25 guided breaths](docs/figures/session_overview.svg)
+
+*Measured: the whole 2026-12-04 session. The first 65 s are warm-up and not scored. The 60 s close-up is [at the top](#result).*
+
+| Measure (all measured) | Value |
+| --- | --- |
+| Recording | 295 s at 25.2 samples/s, guide 6 breaths/min |
+| Finger on sensor | 99.4% of samples |
+| Belt breathing rate after 65 s | median 6.0/min, range 5.8–6.2, mean error 0.07/min against the 6.0 target |
+| Beats detected / kept by the filter | 355 / 195 (45% rejected) |
+| Median pulse | 71.7 bpm |
+| Heart-rate swing per breath | median 24 bpm (middle half 18–31), 25 breaths |
+
+What it shows:
+
+- **The belt tracks breathing.** Once settled, the measured rate stayed within 0.2 breaths/min of the guide for the rest of the session. In the first minute the rate is blank, then settles from high readings; that warm-up is shaded in the figure.
+- **The heart-rate swing is visible.** Heart rate rises in most guided inhales and falls in the exhales, which is the effect the trainer is built to show.
+- **The pulse signal is noisy.** The filter rejected 45% of detected beats as missed or extra beats, and the gaps show in the close-up. The 24 bpm swing has not been checked against a chest strap or ECG, so treat it as a rough number. The simulated [error budget](docs/requirements.md#heart-rate-swing-error-budget) shows why: beat-timing jitter of 5 to 20 ms rms alone gives a 90th-percentile swing error of 0.7 to 5.4 bpm, and this detector's jitter is not known. Steadier finger contact and a better beat detector are the next things to improve.
+- **Belt-lead length matters.** With 60 cm leads (three jumpers chained) the belt sensor dropped out 37 times in 150 s. With one 20 cm jumper per wire there were no dropouts in this session.
+
+Make the figures again from any session CSV:
+
+```powershell
+.\.venv\Scripts\python.exe tools\plot_session.py data\sample_live_session.csv
+```
+
+## Measurement limits
+
+This is an educational prototype, **not a medical device**. It is not a pulse oximeter, an apnea monitor or an ECG.
+
+- The belt measures belly movement, not airflow. Body movement can look like breathing.
+- Pulse comes from an optical sensor and SparkFun's simple beat detector. Motion, cold fingers and light leaks cause missed or extra beats, which show up directly in the heart-rate swing.
+- SpO₂ is an uncalibrated estimate from the Maxim reference algorithm. Don't use it for any health decision.
+- The heart-rate swing is a simple max minus min per breath, not a validated HRV measure.
+
+**Measured:** one 5-minute session on one person (above). The belt followed the guide within 0.2 breaths/min after warm-up.
+
+**Not yet checked:**
+- belt rate against manual breath counts, and pulse against a reference oximeter or chest strap (procedure in the [testing plan](docs/testing_plan.md));
+- the tilt scale `IMU_COUNTS_PER_DEG = 200`, which is an estimate;
+- the 20% beat-filter limit, a common rule not yet checked against a reference on this sensor.
+
+Breathe comfortably and stop if you feel dizzy. The Power and Train methods include breath holds and can cause fainting: sit or lie down, never practise in or near water, and read the safety notes in [docs/breathing_methods.md](docs/breathing_methods.md) first.
+
+## Try it on Windows (demo, no hardware)
+
+1. Install [Python](https://www.python.org/downloads/windows/) **3.10 or newer** (tested on 3.13). The standard python.org installer includes Tk, which the window needs.
+2. Download or clone this folder and keep its subfolders together.
+3. Double-click **Launch_Demo.bat**, or open PowerShell in the project folder and run:
+
+   ```powershell
+   py -3 app\trainer.py
+   ```
+
+4. Pick a method, click **Start breathing** and follow the ring.
+
+The **Demo · simulated** badge stays visible the whole time, and every session is saved as a CSV in **sessions/**.
+
+<img src="docs/demo_preview.png" width="820" alt="The trainer during a demo session: the breathing ring on the left, heart-rate swing and belt breathing rate on the right">
+
+*The Overview in demo mode. The simulated breathing runs at 12/min on purpose, so the measured rate visibly differs from the 5.5 target.*
+
+## Six guided methods
+
+Each method is a timed sequence of phases (inhale, top-up, hold, exhale, rest) that drives the ring. Methods are defined as data in [app/methods.py](app/methods.py), with their steps, evidence and safety notes; sources are in [docs/breathing_methods.md](docs/breathing_methods.md).
+
+| Method | What it is for | Pattern | Main number | Evidence grade (my reading of the studies) |
+| --- | --- | --- | --- | --- |
+| **Relax** · Resonance breathing | Relaxing; the heart-rate swing is largest near 6 breaths/min | 5.5 s in, 5.5 s out, 10 min | Heart-rate swing | Strong for short-term HRV; moderate for stress and anxiety |
+| **Sleep** · Long exhale | A calm wind-down before bed | 4 s in, 6 s out (or 8 s), 10 min | Heart-rate swing | Moderate for calming down; weak for sleep itself |
+| **Reset** · Cyclic sighing | Mood reset and calm focus | 2 s in, 1 s top-up sniff, 6 s out, 5 min | Heart-rate swing | Moderate for mood (one small trial) |
+| **Focus** · Box breathing | A steady pattern under pressure | 4 s in, hold 4 s, 4 s out, hold 4 s (or 3 s sides), 5 min | Heart-rate swing | Weak–moderate |
+| **Power** · Wim Hof-style | Energy and breath-hold practice | 30 breaths, then a hold you end with **Breathe** (capped at 3:00), then a 15 s recovery hold; 3 rounds | Hold time per round | Weak for health claims |
+| **Train** · Breath-hold (CO₂ table) | Breath-hold time and CO₂ tolerance | Normal breathing, then a 20–60 s hold; rests shrink from 2:00 to 0:45 over 6 rounds | Hold time per round | Low |
+| **Custom** | Your own timing | 2–10 s in, 2–10 s out, 0.5–30 min, set with **Edit timing** | Heart-rate swing | Not graded |
+
+The grades are this project's own reading of the studies listed in [docs/breathing_methods.md](docs/breathing_methods.md), not an official rating and not medical advice.
+
+<details>
+<summary>One screenshot per method (demo mode)</summary>
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/methods/resonance.png" width="270" alt="Relax: the ring during an inhale"></td>
+    <td><img src="docs/screenshots/methods/long-exhale.png" width="270" alt="Sleep: the ring during the long exhale"></td>
+    <td><img src="docs/screenshots/methods/cyclic-sighing.png" width="270" alt="Reset: the ring during the 1 s top-up sniff"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Relax</b> · inhale</td>
+    <td align="center"><b>Sleep</b> · long exhale</td>
+    <td align="center"><b>Reset</b> · top-up sniff</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/methods/box-breathing.png" width="270" alt="Focus: the ring paused on a 4 s hold"></td>
+    <td><img src="docs/screenshots/methods/power-breathing.png" width="270" alt="Power: breath 7 of 30 in round 1, with the Breathe button and safety line"></td>
+    <td><img src="docs/screenshots/methods/breath-hold.png" width="270" alt="Train: a timed hold in round 1 of 6"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Focus</b> · hold</td>
+    <td align="center"><b>Power</b> · breath 7 of 30</td>
+    <td align="center"><b>Train</b> · timed hold</td>
+  </tr>
+</table>
+
+*Demo mode. The white outline is the (simulated) belt reading, so you can see whether you are keeping up with the guide.*
+
+</details>
+
+## Inside the app
+
+Every screenshot in this section is from demo mode, with simulated signals.
+
+**1. Learn the method.** **Method guide** opens three pages for the selected method: **How to** (purpose, pattern, steps and cues), **Example** (a looping preview of the ring) and **Science** (the evidence grade, what the studies found, what they do not support, safety and sources).
+
+| How to | Science |
+| --- | --- |
+| ![Method guide, How to page for Relax: purpose, pattern, steps and cues](docs/screenshots/method_guide_how_to.png) | ![Method guide, Science page for Relax: evidence grade and study results](docs/screenshots/method_guide_science.png) |
+
+**2. Breathe with the guide.** The **Overview** ([screenshot under Try it](#try-it-on-windows-demo-no-hardware)) shows the heart-rate swing per breath and your belt breathing rate against the target. The rate stays blank for the first 20 s while the belt settles; the swing appears after two full guided breaths. Missing or stale data shows a dash, never a made-up number.
+
+**3. Watch the signals.** **Trends** draws heart rate and belly movement on a shared 60-second timeline, with each guided inhale shaded. Beats that fail the 20% filter are hidden and the line breaks there.
+
+**4. Breath holds are gated.** Power and Train can cause fainting, so the first start of each asks you to confirm a safety check. During the hold, the hold timer becomes the main number.
+
+| Safety check | Power, during a hold |
+| --- | --- |
+| ![Before you start dialog: safety notes and a confirmation box that unlocks Start](docs/screenshots/safety_check.png) | ![Power method during a breath hold, with the hold timer as the main number](docs/screenshots/power_breath_hold.png) |
+
+**5. Review the session.** **Summary** opens when a session ends, with the result of the whole session.
+
+| Trends | Summary |
+| --- | --- |
+| ![Trends view: heart rate and belt movement over the last 60 seconds, with guided inhales shaded](docs/screenshots/trends.png) | ![Session summary after a 10-minute demo session](docs/screenshots/session_summary.png) |
+
 ## Connect real sensors
 
 1. Buy the parts in [the bill of materials](hardware/bom.md): seven Amazon.ca items, **$104.45 CAD** before tax for stages 1–3, including spares and solder. These are cart prices from November 29, 2026. Planning ranges by build stage are in [the budget](docs/budget.md).
@@ -255,28 +311,10 @@ The first version of the detector showed a rate only 26–82% of the time on the
 
 See [app usage and troubleshooting](app/README.md) for the controls, CSV columns and common problems.
 
-## Measurement limits
-
-This is an educational prototype, **not a medical device**. It is not a pulse oximeter, an apnea monitor or an ECG.
-
-- The belt measures belly movement, not airflow. Body movement can look like breathing.
-- Pulse comes from an optical sensor and SparkFun's simple beat detector. Motion, cold fingers and light leaks cause missed or extra beats, which show up directly in the heart-rate swing.
-- SpO₂ is an uncalibrated estimate from the Maxim reference algorithm. Don't use it for any health decision.
-- The heart-rate swing is a simple max minus min per breath, not a validated HRV measure.
-
-**Measured:** one 5-minute session on one person (above). The belt followed the guide within 0.2 breaths/min after warm-up.
-
-**Not yet checked:**
-- belt rate against manual breath counts, and pulse against a reference oximeter or chest strap (procedure in the [testing plan](docs/testing_plan.md));
-- the tilt scale `IMU_COUNTS_PER_DEG = 200`, which is an estimate;
-- the 20% beat-filter limit, a common rule not yet checked against a reference on this sensor.
-
-Breathe comfortably and stop if you feel dizzy. The Power and Train methods include breath holds and can cause fainting: sit or lie down, never practise in or near water, and read the safety notes in [docs/breathing_methods.md](docs/breathing_methods.md) first.
-
 ## Project layout
 
 ```text
-Breathing_Biofeedback_Trainer/
+breathing-biofeedback-trainer/
 ├── Launch_Demo.bat            Double-click to run (uses .venv if present)
 ├── app/
 │   ├── trainer.py             Tk window, chart and CSV recording
@@ -284,14 +322,16 @@ Breathing_Biofeedback_Trainer/
 │   ├── methods.py             The six breathing methods: steps, evidence, sources, safety
 │   ├── sources.py             Demo generator and USB serial reader thread
 │   └── requirements.txt       pyserial only; not needed for demo
-├── data/                      One real session recording (sample_live_session.csv)
-├── tools/plot_session.py      Figures and numbers from a session CSV (standard library only)
+├── data/                      One real session recording and its column units (README.md)
+├── tools/
+│   ├── plot_session.py        Figures and numbers from a session CSV (standard library only)
+│   └── hr_swing_budget.py     Simulated heart-rate swing error budget in docs/requirements.md
 ├── firmware/                  ESP32 sketch and pinned PlatformIO build
 ├── hardware/
 │   ├── bom.md                 Parts chosen, prices and purpose of each
 │   └── wiring.md              ESP32, MAX30102 and GY-6500 belt assembly
-├── docs/                      Requirements, methods, testing plan, verification, guides
-│   ├── figures/               Real-session figures used above
+├── docs/                      Requirements, methods, testing plan, verification, guides (index in docs/README.md)
+│   ├── figures/               Real-session figures and the wiring diagram used above
 │   └── screenshots/           App screenshots (demo mode), one per method in methods/
 ├── tests/                     Unit, serial, GUI, stress and figure tests
 ├── sessions/                  Your own session CSVs (not committed)
@@ -304,7 +344,9 @@ Breathing_Biofeedback_Trainer/
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-- The GUI tests need a desktop display.
+On macOS or Linux: `python3 -m venv .venv && .venv/bin/python -m pip install -r app/requirements.txt && .venv/bin/python -m unittest discover -s tests` (CI runs the suite on Ubuntu).
+
+- The GUI tests need a desktop display, and the 4 serial tests need pyserial; without them those tests are skipped, not failed. The 63-test count is with both.
 - The stress test takes about 25 s.
 - The firmware builds with `.\.venv\Scripts\pio.exe run -d firmware` after `.\.venv\Scripts\python.exe -m pip install platformio`. The first build downloads the ESP32 toolchain (about 5 min).
 - GitHub Actions runs the tests on Ubuntu and Windows with Python 3.13, and the same firmware build, on every push (`.github/workflows/ci.yml`).
