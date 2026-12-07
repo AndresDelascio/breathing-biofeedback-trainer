@@ -5,3 +5,6 @@ __pycache__/
 sessions/*.csv
 .ui-qa-*/
 .DS_Store
+
+# Post drafts, kept local
+docs/portfolio_post.md

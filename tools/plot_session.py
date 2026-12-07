@@ -18,14 +18,20 @@ from core import breath_swings, clean_beats, inhale_sign, moving_average  # noqa
 
 # Colours match the app window (app/appearance.py) so figures and screenshots read as one.
 CARD, INK, MUTED, FAINT, GRID, BAND = "#151917", "#f3f6f1", "#b1bbb3", "#56615a", "#252c28", "#20322a"
-HEART, BELT = "#f5a5b0", "#9fe8c9"
+HEART, BELT, AMBER, EDGE = "#f5a5b0", "#9fe8c9", "#efd199", "#313a35"
 FONT = "font-family='Segoe UI, Helvetica, Arial, sans-serif'"
 WIDTH, LEFT, RIGHT = 900, 64, 24  # px
 WARMUP_S = 65  # the belt rate is blank, then settling, for about the first minute (see README)
+HR_GAP_S = 2.0  # break the heart-rate line where kept beats are further apart (a rejected beat)
+TAG = "Measured · one session · 2026-12-04"
 
 
 def load(path):
-    rows = list(csv.DictReader(open(path, newline="")))
+    """Rows, guide period (s) and (time_s, bpm) beats from one session CSV written by the app."""
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    if not rows or not rows[0]["inhale_s"]:
+        sys.exit(f"{path}: needs a paced session with inhale_s and exhale_s set")
     period_s = float(rows[0]["inhale_s"]) + float(rows[0]["exhale_s"])
     beats = [(float(r["session_s"]), 60000 / float(r["ibi_ms"])) for r in rows if r["beat"] == "1" and r["ibi_ms"]]
     return rows, period_s, beats
@@ -52,9 +58,11 @@ def belt_trace(rows, period_s):
     for r in rows:
         pos = float(r["session_s"]) % period_s  # the guide starts each cycle with the inhale
         guide = pos / inhale_s if pos < inhale_s else 1 - (pos - inhale_s) / exhale_s
-        pairs.append((float(r["resp_raw"]), guide))
+        if r["resp_raw"]:  # blank when the belt sample was missing
+            pairs.append((float(r["resp_raw"]), guide))
     sign = inhale_sign(pairs) or 1
-    return moving_average([(float(r["session_s"]), sign * float(r["resp_raw"])) for r in rows], 0.4)
+    return moving_average([(float(r["session_s"]), sign * float(r["resp_raw"]) if r["resp_raw"] else None)
+                           for r in rows], 0.4)
 
 
 def ticks(lo, hi, n=4):
@@ -93,7 +101,7 @@ class Panel:
             if v is None or not self.x_range[0] <= t <= self.x_range[1]:
                 runs, run = runs + [run] if run else runs, []
             else:
-                run.append(f"{self.x(t):.1f},{self.y(max(min(v, self.y_range[1]), self.y_range[0])):.1f}")
+                run.append(f"{self.x(t):.1f},{self.y(v):.1f}")
         for r in runs + [run]:
             if len(r) > 1:
                 self.parts.append(f"<polyline points='{' '.join(r)}' fill='none' stroke='{colour}' "
@@ -134,7 +142,8 @@ class Panel:
 
 
 def figure(panels, height, title):
-    body = "\n".join(panels)
+    tag = f"<text x='{WIDTH - RIGHT}' y='34' fill='{AMBER}' font-size='12' text-anchor='end' {FONT}>{TAG}</text>"
+    body = "\n".join(panels + [tag])
     return (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {WIDTH} {height}' width='{WIDTH}' "
             f"height='{height}' role='img'><title>{title}</title>"
             f"<rect width='{WIDTH}' height='{height}' rx='12' fill='{CARD}'/>\n{body}\n</svg>\n")
@@ -145,17 +154,24 @@ def window_figure(rows, period_s, beats, start_s, length_s=60):
     span = (start_s, start_s + length_s)
     kept = [(t, b) for t, b in clean_beats(beats) if span[0] <= t <= span[1]]
     hr_lo, hr_hi = math.floor(min(b for _, b in kept) / 5) * 5 - 5, math.ceil(max(b for _, b in kept) / 5) * 5 + 5
-    hr = Panel(50, 170, span, (hr_lo, hr_hi), "Heart rate, beat by beat", "bpm · beats kept by the filter")
+    hr = Panel(50, 170, span, (hr_lo, hr_hi), "Heart rate, beat by beat",
+               "bpm · dots = beats kept by the filter, gaps = rejected beats")
     hr.bands(inhale_bands(rows))
-    hr.line(kept, HEART)
+    joined = []
+    for a, b in zip(kept, kept[1:] + [None]):
+        joined.append(a)
+        if b and b[0] - a[0] > HR_GAP_S:
+            joined.append((a[0], None))
+    hr.line(joined, HEART)
     hr.dots(kept, HEART)
     belt = [(t, v) for t, v in belt_trace(rows, period_s) if span[0] <= t <= span[1]]
-    lo, hi = min(v for _, v in belt), max(v for _, v in belt)
+    lo, hi = min(v for _, v in belt if v is not None), max(v for _, v in belt if v is not None)
     belly = Panel(290, 130, span, (0, 1), "Belly movement", "relative, up = breathing in")
     belly.bands(inhale_bands(rows))
-    belly.line([(t, (v - lo) / (hi - lo)) for t, v in belt], BELT)
-    legend = (f"<rect x='{WIDTH - RIGHT - 150}' y='24' width='12' height='12' fill='{BAND}' stroke='{FAINT}'/>"
-              f"<text x='{WIDTH - RIGHT - 132}' y='34' fill='{MUTED}' font-size='12' {FONT}>guided inhale</text>")
+    belly.line([(t, None if v is None else (v - lo) / (hi - lo)) for t, v in belt], BELT)
+    # Legend sits on the belly title row; the heart-rate title row is full.
+    legend = (f"<rect x='{WIDTH - RIGHT - 104}' y='268' width='12' height='12' fill='{BAND}' stroke='{FAINT}'/>"
+              f"<text x='{WIDTH - RIGHT - 86}' y='278' fill='{MUTED}' font-size='12' {FONT}>guided inhale</text>")
     parts = hr.svg(ticks(hr_lo, hr_hi), False, "") + belly.svg([], True, "Session time (s)") + [legend]
     return figure(parts, 480, "Heart rate and belly movement over 60 s of a real session")
 
@@ -164,13 +180,13 @@ def overview_figure(rows, period_s, beats):
     """Measured breathing rate against the target, and heart-rate swing per guided breath."""
     end_s = float(rows[-1]["session_s"])
     target = 60 / period_s
-    rates = [(float(r["session_s"]), float(r["breathing_rate_bpm"]) if r["breathing_rate_bpm"] else None)
-             for r in rows]
+    # Readings above the 12/min axis are dropped (gaps), not clamped to the top edge.
+    rates = [(float(r["session_s"]), float(r["breathing_rate_bpm"])
+              if r["breathing_rate_bpm"] and float(r["breathing_rate_bpm"]) <= 12 else None) for r in rows]
     rate = Panel(50, 150, (0, end_s), (0, 12), "Breathing rate measured by the belt", "breaths/min")
     rate.parts.append(f"<rect x='{rate.x(0):.1f}' y='50' width='{rate.x(WARMUP_S) - rate.x(0):.1f}' height='150' "
-                      f"fill='{GRID}' opacity='0.5'/>")
-    rate.label(4, 3.6, "warm-up: rate settling,", MUTED)
-    rate.label(4, 2.4, "readings above 12 cut off", MUTED)
+                      f"fill='{EDGE}'/>")
+    rate.label(4, 10.6, "warm-up (not scored)", MUTED)
     rate.line([(0, target), (end_s, target)], MUTED, 1.5, "stroke-dasharray='6 5'")
     rate.line(rates, BELT)
     rate.label(end_s, target + 0.9, f"target {target:g}", MUTED, "end")
@@ -178,8 +194,8 @@ def overview_figure(rows, period_s, beats):
     cycles = sorted({int(t // period_s) for t, _ in clean_beats(beats)})
     full = [k for k in cycles[:-1] if sum(int(t // period_s) == k for t, _ in clean_beats(beats)) >= 3]
     top = math.ceil(max(swings) / 10) * 10
-    swing = Panel(270, 150, (0, end_s), (0, top), "Heart-rate swing per guided breath", "bpm, max − min")
-    swing.bars([((k + 0.5) * period_s, s) for k, s in zip(full, swings)], HEART, 6)
+    swing = Panel(270, 150, (0, end_s), (0, top), "Heart-rate swing per guided breath", "bpm, max − min · gaps = breaths with under 3 kept beats")
+    swing.bars([((k + 0.5) * period_s, s) for k, s in zip(full, swings)], HEART, 14)
     med = statistics.median(swings)
     swing.line([(0, med), (end_s, med)], MUTED, 1.5, "stroke-dasharray='6 5'")
     swing.label(end_s, med + top * 0.04, f"median {med:.0f}", MUTED, "end")

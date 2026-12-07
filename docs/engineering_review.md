@@ -84,7 +84,7 @@ I tried a quick 8-s baseline removal. It recovered roughly 20 points at moderate
 - While idle, `tick()` rebuilds `Session` from the spinboxes 25 times per second.
 
 **F10 — Portfolio hygiene.**
-- `README.md:39` says "This cloud workspace cannot write directly to your Windows Desktop", and `docs/verification.md` mentions a "Linux cloud workspace". Both are leftovers from AI generation, and a reader will spot them immediately.
+- `README.md:39` says "This cloud workspace cannot write directly to your Windows Desktop", and `docs/verification.md` mentions a "Linux cloud workspace". Both are leftovers from an earlier draft, and a reader will spot them immediately.
 - The project is not a git repo, and it has no LICENSE and no CI.
 - The medical disclaimer appears in about six places. Keep one strong "Measurement limits" section and link to it everywhere else.
 - The README opens with a feature list. Lead with the problem, then the design decisions, then the results.
