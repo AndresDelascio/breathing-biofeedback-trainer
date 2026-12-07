@@ -18,4 +18,6 @@ Test suite last run December 5, 2026 on Windows 11, Python 3.13 with Tk. The oth
 | Continuous integration | `.github/workflows/ci.yml` runs the suite on Ubuntu and Windows and the firmware build on every push. Passing on `main` as of 2026-12-06; the CI badge in the README shows the current status |
 | Real session (2026-12-04) | One 5-minute session on myself, ESP32 on USB, 20 cm belt leads: belt rate 6.0/min median after warm-up against a 6.0 target (mean error 0.07/min); finger on 99.4% of samples; 45% of detected beats rejected by the 20% rule. `tests/test_plot_session.py` checks these numbers against `data/sample_live_session.csv` |
 
-**Not tested:** belt rate against manual breath counts, pulse or SpO₂ against a reference device, the tilt scale (`IMU_COUNTS_PER_DEG`), motion artifacts, other people. Complete the comparisons in `testing_plan.md` before relying on any measured trend.
+**Tilt scale:** `IMU_COUNTS_PER_DEG = 200` was checked on the same recording. Guided breaths swung 590–1004 counts (about 3–5° of tilt) with no clipping after warm-up; see `firmware/README.md`.
+
+**Not tested:** belt rate against manual breath counts, pulse or SpO₂ against a reference device, the breathing methods other than paced 4 s/6 s breathing, motion artifacts, other people. Complete the comparisons in `testing_plan.md` before relying on any measured trend.

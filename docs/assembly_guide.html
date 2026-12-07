@@ -986,7 +986,7 @@ tr.hot td { background: var(--accent-soft); }
     </ul>
   </div></details>
   <label class="done"><input type="checkbox" id="done-9"><span><b>Done when</b> the app shows your heart rate and a breathing trace that rises and falls with your belly.</span></label>
-  <div class="note">After this works, the next check is the calibration in <span class="mono">docs/testing_plan.md</span>: measure <span class="mono">IMU_COUNTS_PER_DEG</span> (now an estimate of 200) and compare breathing rate against a 60 s manual count.</div>
+  <div class="note">After this works, the next check is the calibration in <span class="mono">docs/testing_plan.md</span>: compare breathing rate against a 60 s manual count. (The tilt scale <span class="mono">IMU_COUNTS_PER_DEG</span> = 200 was checked on the 2026-12-04 recording: breaths swung 590–1004 counts, no clipping.)</div>
 </section>
 
 <!-- map -->

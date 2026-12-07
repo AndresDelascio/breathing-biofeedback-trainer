@@ -25,7 +25,7 @@ enum BeltSource { BELT_NONE, BELT_ADC, BELT_IMU };
 constexpr BeltSource BELT_SOURCE = BELT_IMU;
 constexpr uint32_t BELT_PERIOD_MS = 40;       // Fixed 25 Hz belt sampling, independent of beats.
 constexpr int RESP_PIN = 34;                  // ADC mode: original ESP32 ADC1; see hardware/wiring.md.
-constexpr float IMU_COUNTS_PER_DEG = 200.0f;  // resp_raw counts per degree of tilt. ESTIMATE: tune on the first recording.
+constexpr float IMU_COUNTS_PER_DEG = 200.0f;  // resp_raw counts per degree of tilt. Checked 2026-12-04: breaths 590–1004 counts, no clipping.
 constexpr float IMU_BASELINE_TAU_S = 30.0f;   // Slow posture baseline removed from tilt; >99% gain at 4–40 breaths/min.
 constexpr int RESP_CENTRE = 2048;             // resp_raw when tilt equals its baseline.
 

@@ -20,10 +20,10 @@ A guided breathing trainer I designed and built. A microcontroller (ESP32) reads
 
 | At a glance | |
 | --- | --- |
-| **Measured** | One 5-minute session on one person: belt breathing rate, pulse, heart-rate swing ([details](#results-from-a-real-session)) |
+| **Measured** | One 5-minute session on one person: belt breathing rate, pulse, heart-rate swing, and breath size against the tilt scale ([details](#results-from-a-real-session)) |
 | **Simulated** | Breath-detector stress test and the heart-rate swing error budget |
-| **Assumed** | The tilt scale `IMU_COUNTS_PER_DEG = 200` and the 20% beat filter |
-| **Not yet checked** | Belt rate against manual breath counts; pulse against a chest strap or reference oximeter |
+| **Assumed** | The 20% beat filter |
+| **Not yet checked** | Belt rate against manual breath counts; pulse against a chest strap or reference oximeter; the six methods on real sensors |
 
 **Where to look next:** [requirements and error budget](docs/requirements.md) · [test evidence](docs/verification.md) · [raw session data](data/README.md) · [firmware](firmware/esp32_biofeedback/esp32_biofeedback.ino) · [all docs](docs/README.md)
 
@@ -188,12 +188,12 @@ This is an educational prototype, **not a medical device**. It is not a pulse ox
 - SpO₂ is an uncalibrated estimate from the Maxim reference algorithm. Don't use it for any health decision.
 - The heart-rate swing is a simple max minus min per breath, not a validated HRV measure.
 
-**Measured:** one 5-minute session on one person (above). The belt followed the guide within 0.2 breaths/min after warm-up.
+**Measured:** one 5-minute session on one person (above). The belt followed the guide within 0.2 breaths/min after warm-up. In the same recording each breath moved the belt 590–1004 counts (about 3–5° of tilt), so the tilt scale of 200 counts/degree keeps breaths well inside the 0–4095 range.
 
 **Not yet checked:**
 - belt rate against manual breath counts, and pulse against a reference oximeter or chest strap (procedure in the [testing plan](docs/testing_plan.md));
-- the tilt scale `IMU_COUNTS_PER_DEG = 200`, which is an estimate;
-- the 20% beat-filter limit, a common rule not yet checked against a reference on this sensor.
+- the 20% beat-filter limit, a common rule not yet checked against a reference on this sensor;
+- the six methods on real sensors: so far only paced 4 s/6 s breathing has been recorded live.
 
 Breathe comfortably and stop if you feel dizzy. The Power and Train methods include breath holds and can cause fainting: sit or lie down, never practise in or near water, and read the safety notes in [docs/breathing_methods.md](docs/breathing_methods.md) first.
 

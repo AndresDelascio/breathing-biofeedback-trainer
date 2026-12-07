@@ -8,15 +8,15 @@
 - **Docs brought in line with the 2026-12-04 session:** requirements, roadmap, the 2026-11-20 engineering review (now marked historical) and verification no longer say no hardware was built. Fixed the dead `#evidence` link in the requirements trace.
 - **New:** `docs/README.md` (document index with status) and `data/README.md` (recording conditions and column units).
 - **Moved:** `tests/hr_swing_budget.py` to `tools/`; it is a script, not a test.
-- No app or firmware code changed.
-
 - **README:** reframed as a guided trainer. New sections:
   - "What it does" (guide, measure, feed back);
   - "Six guided methods": a table with pattern, main number and evidence grade, plus one screenshot per method;
   - "Inside the app": Method guide, Overview, Trends, safety check, Power hold and Summary;
   - "Engineering": hardware table, firmware and host-software notes, an example JSON line, design decisions, verification and a skills table.
 - **Screenshots:** 10 new demo-mode captures in `docs/screenshots/` (six methods, two Method guide pages, safety check, Sensor setup).
-- No app or firmware code changed. **Tests:** 63, all passing.
+- **Tilt scale checked:** in the 2026-12-04 recording each guided breath swung 590–1004 counts (about 3–5° of tilt), with no clipping after warm-up, so `IMU_COUNTS_PER_DEG = 200` stays as it is. README, `firmware/README.md`, `docs/verification.md` and the sketch comment now say so.
+- **Testing plan:** a per-method checklist for the first live run of all six methods.
+- No app or firmware logic changed. **Tests:** 63, all passing.
 
 ## 2026-12-06
 

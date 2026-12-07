@@ -51,6 +51,21 @@ Report differences, spread, unavailable-reading fraction, and repeatability. Nor
 
 The firmware's validity flag, 70–100% output bounds, and amplitude gates cannot guarantee that a plausible result is correct. If oxygen readings are inconsistent, keep them experimental and improve or replace the measurement system rather than adjusting a constant merely to match one reference reading.
 
+## Breathing methods on real sensors
+
+So far only paced 4 s in / 6 s out breathing has been recorded live (2026-12-04). Run each method once on COM3, seated, finger on the MAX30102 and belt on the belly. Use the shortest length each method offers. Each session saves a CSV to `sessions/`.
+
+| Method | Length | Check during the session | Record afterwards |
+| --- | --- | --- | --- |
+| Relax · Resonance | 5 min | After 20 s the note reads "Outline = your breathing" and the outline follows the ring | Belt rate against the 5.5 target; heart-rate swing; Summary |
+| Sleep · Long exhale | 5 min | Outline keeps up with the 6 s exhale | Belt rate against 6.0; swing |
+| Reset · Cyclic sighing | 3 min | The 1 s top-up shows as a small second rise in the outline | Belt rate against about 6.7; any missed top-ups |
+| Focus · Box breathing | 3 min | During each 4 s hold the outline stays still and no amber "no breathing movement" note appears | Belt rate against 3.75 |
+| Power · Wim Hof-style | 3 rounds (End session after round 1 is fine), seated or lying, never near water | Hold: the note asks for **Breathe** or the space bar; the outline stays still; the hold timer counts up | Hold time; any belt dropout during the 30 fast breaths |
+| Train · Breath-hold | 4 rounds, 20 s target hold | Same hold checks as Power; the rest timer shrinks each round | Hold times; Summary |
+
+Stop at once if you feel dizzy. For each method record pass or fail, the CSV file name and anything unexpected. The belt-rate and pulse comparisons above are separate tests: they need manual breath counts and a reference device.
+
 ## Results log
 
-Keep local CSV recordings in `sessions/` and add a dated note for each physical test: board/sensor model, firmware version, settings, reference device, procedure, observed failures and next action. No physical validation has been performed yet. See `verification.md` for the software checks actually performed for this delivery.
+Keep local CSV recordings in `sessions/` and add a dated note for each physical test: board/sensor model, firmware version, settings, reference device, procedure, observed failures and next action. The first live session (2026-12-04) is summarised in `verification.md` and the README; no comparison against a reference device has been done yet.
