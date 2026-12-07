@@ -2,7 +2,7 @@
 
 Planning ranges in **US dollars**, prepared November 20, 2026 and reorganized into build stages on November 21, 2026. These are approximate component targets, **not live supplier quotes**. Shipping, tax, local currency conversion, 3D printing and tools are excluded. Confirm 3.3 V compatibility and included headers before ordering. The same list with store links and checkboxes is in [`wiring_bom.html`](wiring_bom.html).
 
-**Parts chosen (November 29, 2026):** the specific Amazon.ca parts, their purposes and their prices are in [`hardware/bom.md`](../hardware/bom.md): **$104.45 CAD** before tax for stages 1–3, including spares and solder. Those are listed cart prices, not amounts paid. That list is the reference. The ranges below are the earlier plan and differ from it: the GY-6500 is bought on its own (CAD 14.20), not part of a kit; each belt lead is three M-F jumpers chained (about 60 cm), not 1 m of cable; the belt is a hook-and-loop strap; the breadboards come as a 3-pack.
+**Parts chosen (November 29, 2026):** the specific Amazon.ca parts, their purposes and their prices are in [`hardware/bom.md`](../hardware/bom.md): **$104.45 CAD** before tax for stages 1–3, including spares and solder. Those are listed cart prices, not amounts paid. That list is the reference. The ranges below are the earlier plan and differ from it: the GY-6500 is bought on its own (CAD 14.20), not part of a kit; each belt lead is one 20 cm M-F jumper (longer chained leads dropped out), not 1 m of cable; the belt is a hook-and-loop strap; the breadboards come as a 3-pack.
 
 Buy one stage at a time. Each stage ends with evidence (photo, trace or comparison) before money goes into the next.
 

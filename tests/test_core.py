@@ -7,8 +7,8 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
-from core import (BreathTracker, DeviceClock, PulseTracker, Sample, Session, Settings,
-                  hr_swing, parse_message, parse_sample)
+from core import (RunningMean, session_swing, BreathTracker, breath_level, inhale_sign, DeviceClock, PulseTracker, Sample, Session, Settings,
+                  hr_swing, moving_average, parse_message, parse_sample, smooth_beats)
 from sources import DemoSource
 
 
@@ -130,6 +130,24 @@ class HeartRateSwingTests(unittest.TestCase):
         self.assertIsNone(hr_swing(beats[:20], 10))  # under 2 completed breaths
         self.assertIsNone(hr_swing([], 10))
 
+    def test_whole_session_swing_uses_every_guided_breath(self):
+        # SIMULATED: 5 breaths of 10 s swinging ±2 bpm, then 5 swinging ±6 bpm, a beat every 0.85 s.
+        beats = [(e, 70 + (2 if e < 50 else 6) * math.sin(2 * math.pi * e / 10))
+                 for e in (i * 0.85 for i in range(130))]
+        median, breaths = session_swing(beats, 10)
+        self.assertEqual(breaths, 10)
+        self.assertAlmostEqual(median, 8, delta=0.8)                 # median of five ~4 and five ~12
+        self.assertAlmostEqual(hr_swing(beats, 10), 12, delta=0.8)   # the live number: last 5 breaths only
+        self.assertIsNone(session_swing(beats[:20], 10))             # under 2 completed breaths
+        self.assertIsNone(session_swing([], 10))
+
+    def test_running_mean_skips_missing_readings(self):
+        mean = RunningMean()
+        self.assertIsNone(mean.mean)
+        for value in (5.0, None, 6.0, 7.0, None):
+            mean.add(value)
+        self.assertEqual(mean.mean, 6.0)
+
     def test_missed_beats_do_not_inflate_swing(self):
         # SIMULATED: true swing 10 bpm (70 ± 5 bpm, 10 s breaths), beats on the 10 ms
         # sample grid, 3% of beats missed. A missed beat doubles one interval (~35 bpm).
@@ -223,6 +241,73 @@ class BreathingTests(unittest.TestCase):
         self.assertAlmostEqual(tracker.rate(60), 12, delta=0.2)
         self.assertAlmostEqual(Settings().breaths_per_minute, 6)
         self.assertGreater(pulse.bpm(60), 60)
+
+
+class LiveBreathTests(unittest.TestCase):
+    def belt(self, seconds, amplitude=200, period=10.0, flip=False):
+        sign = -1 if flip else 1
+        return [(i * .04, round(2048 + sign * amplitude * math.sin(2 * math.pi * i * .04 / period)))
+                for i in range(int(seconds / .04))]
+
+    def test_level_follows_breath_and_flips(self):
+        belt = self.belt(20)
+        top = next(t for t, v in belt if t > 10 and v == max(v for _, v in belt))  # peak of the 2nd breath
+        level, moving = breath_level([b for b in belt if b[0] <= top], top)
+        self.assertTrue(moving)
+        self.assertGreater(level, .9)
+        self.assertLess(breath_level([b for b in belt if b[0] <= top], top, sign=-1)[0], .1)
+
+    def test_held_breath_is_flagged_and_stale_data_hidden(self):
+        held = self.belt(20) + [(20 + i * .04, 2048) for i in range(200)]  # 8 s flat
+        level, moving = breath_level(held, held[-1][0])
+        self.assertFalse(moving)
+        self.assertIsNotNone(level)  # still scaled to the earlier breaths
+        self.assertEqual(breath_level(held, held[-1][0] + 5), (None, False))
+        self.assertEqual(breath_level([(i * .04, 2048) for i in range(500)], 19.96), (None, False))
+
+    def test_inhale_sign_from_guide(self):
+        settings = Settings()
+        for flip, expected in ((False, 1), (True, -1)):
+            belt = self.belt(30, period=10, flip=flip)
+            # Belt lags the guide by 0.5 s, as a real breath would.
+            pairs = [(v, settings.phase(t + 2.5 - .5)[1]) for t, v in belt]
+            self.assertEqual(inhale_sign(pairs), expected)
+        self.assertIsNone(inhale_sign(pairs[:100]))
+        self.assertIsNone(inhale_sign([(2048, e) for _, e in pairs]))
+
+
+class TrendDisplayTests(unittest.TestCase):
+    def wave(self):
+        # 74 bpm swinging +-6 bpm over a 10 s breath (6 breaths/min), one beat per interval.
+        beats, t = [], 0.0
+        while t < 60:
+            bpm = 74 + 6 * math.sin(2 * math.pi * t / 10)
+            beats.append((t, bpm))
+            t += 60 / bpm
+        return beats
+
+    def test_false_beats_removed_and_wave_kept(self):
+        beats = self.wave()
+        clean_peak = max(v for _, v in smooth_beats(beats))
+        t, bpm = beats[30]
+        beats[30] = (t, 180.0)  # double-counted beat
+        t, bpm = beats[50]
+        beats[50] = (t, 40.0)  # missed beat
+        shown = [v for _, v in smooth_beats(beats)]
+        self.assertTrue(all(65 <= v <= 83 for v in shown), (min(shown), max(shown)))
+        self.assertGreater(max(shown) - min(shown), 9)  # most of the 12 bpm swing survives
+        self.assertAlmostEqual(max(shown), clean_peak, delta=1)
+
+    def test_belt_average_smooths_but_keeps_gaps(self):
+        rng = random.Random(1)
+        points = [(i / 25, 2048 + 300 * math.sin(2 * math.pi * i / 250) + rng.uniform(-50, 50)) for i in range(500)]
+        points[300] = (12.0, None)
+        out = moving_average(points)
+        self.assertIsNone(out[300][1])
+        steps = [abs(b[1] - a[1]) for a, b in zip(out, out[1:]) if a[1] is not None and b[1] is not None]
+        raw = [abs(b[1] - a[1]) for a, b in zip(points, points[1:]) if a[1] is not None and b[1] is not None]
+        self.assertLess(statistics.median(steps), statistics.median(raw) / 3)
+        self.assertGreater(max(v for _, v in out[100:] if v is not None), 2048 + 250)  # breath size kept
 
 
 if __name__ == "__main__":
