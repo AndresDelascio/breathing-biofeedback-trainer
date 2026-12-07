@@ -31,6 +31,8 @@ The expected I²C address is **0x57**. Keep wires short, about 10–20 cm where 
 
 The GY-6500 shares the four I²C lines with the MAX30102. Its address, 0x68, does not clash with the MAX30102's 0x57.
 
+![Wiring: the ESP32's 3V3, GND, GPIO21 (SDA) and GPIO22 (SCL) run to both the MAX30102 at 0x57 and the GY-6500 at 0x68; the GY-6500 is on 20 cm leads](../docs/figures/wiring.svg)
+
 | ESP32 DevKit label | GY-6500 label | Purpose |
 | --- | --- | --- |
 | `3V3` | `VCC` | Power, 3.3 V only |
@@ -51,6 +53,8 @@ ASSUMPTION, not yet checked on this board: `NCS` is pulled high on the board so 
 Set `BELT_SOURCE` near the top of the sketch: `BELT_IMU` (default), `BELT_ADC` for the stretch cord below, or `BELT_NONE` for pulse only.
 
 ## Stretch-cord divider (optional trade study, `BELT_ADC`)
+
+Not used in the 2026-12-04 session, which used the GY-6500 belt above. Kept as a compile-time option for comparison.
 
 ```text
 ESP32 3V3 ─── resistive stretch sensor ───┬──── GPIO34 (ADC1)
