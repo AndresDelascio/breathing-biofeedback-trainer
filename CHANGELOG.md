@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-06
+
+- **Figures:** the heart-rate line breaks at rejected beats instead of bridging them; breathing-rate readings above the axis show as gaps, not clamped to the top; wider swing bars; a "Measured" tag on each figure.
+- **System diagram:** dark palette to match the app; the stale test count and status strip are gone.
+- **App UI:**
+  - big readings with no value show a dimmed "– –" placeholder and a dimmed unit;
+  - the Summary chip is rounded like the header badge, and its duplicate Start again and Open folder buttons are gone (the controls bar has both);
+  - the "you" outline on the ring shows only while the guide runs;
+  - tidier spacing, field styling and safety-note bullets.
+- **README:** a four-step Try it, a "What you will see" table, a Trends screenshot, figure captions, and one Measurement limits section that says what is measured and what is not yet checked.
+- **Tests:** 63, all passing.
+
 ## 2026-12-05
 
 - **Real-session results:** one 5-minute session on myself (2026-12-04) is in `data/sample_live_session.csv`.
