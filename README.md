@@ -7,7 +7,7 @@ A low-cost desktop trainer that paces your breathing and shows, breath by breath
 **Status:**
 - **Software:** done and covered by 63 automated tests.
 - **Firmware:** flashed to the ESP32 on 2026-12-01.
-- **Hardware:** sensors wired on a breadboard (not soldered).
+- **Hardware:** sensor headers soldered; the ESP32 and both sensors are wired on a breadboard.
 - **Real use:** tested in one 5-minute session on myself on 2026-12-04; results are [below](#results-from-a-real-session).
 
 <img src="docs/demo_preview.png" width="820" alt="The trainer during a demo session: the breathing ring on the left, heart-rate swing and belt breathing rate on the right">
