@@ -5,7 +5,7 @@ sessions, beat times rounded to the 10 ms sample grid (MAX30102 at 100 Hz), opti
 Gaussian timing jitter per beat and a share of randomly missed beats. Each session gives
 one swing reading, as the app shows at the end. 500 sessions per row.
 
-Run: python tests/hr_swing_budget.py
+Run: python tools/hr_swing_budget.py
 """
 
 import math

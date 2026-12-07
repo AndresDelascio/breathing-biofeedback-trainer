@@ -2,6 +2,14 @@
 
 ## 2026-12-07
 
+- **README order:** a measured Result block, an at-a-glance table (measured, simulated, assumed, not yet checked) and links to the key documents now come first; the engineering and the real-session results come before the app tour. The per-method screenshots fold into a `<details>` block.
+- **Wiring diagram:** `docs/figures/wiring.svg`, drawn from `hardware/wiring.md`, shown in the README and the wiring guide (the HTML guides do not render on GitHub).
+- **Signal chain:** a Mermaid diagram of the host pipeline in the README.
+- **Docs brought in line with the 2026-12-04 session:** requirements, roadmap, the 2026-11-20 engineering review (now marked historical) and verification no longer say no hardware was built. Fixed the dead `#evidence` link in the requirements trace.
+- **New:** `docs/README.md` (document index with status) and `data/README.md` (recording conditions and column units).
+- **Moved:** `tests/hr_swing_budget.py` to `tools/`; it is a script, not a test.
+- No app or firmware code changed.
+
 - **README:** reframed as a guided trainer. New sections:
   - "What it does" (guide, measure, feed back);
   - "Six guided methods": a table with pattern, main number and evidence grade, plus one screenshot per method;

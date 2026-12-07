@@ -1,5 +1,7 @@
 # Engineering review — Breathing Biofeedback Trainer
 
+> **Historical document (review of 2026-11-20).** The body describes the code before the fixes. For the current state see the [README](../README.md#verification) and [verification](verification.md). Updated 2026-12-07: F1 is partly closed by one real session.
+
 Reviewed 2026-11-20 on Windows 11, Python 3.13.17, Tk scaling 1.33, no pyserial installed. Every file was read. The findings below describe the code as it was before the fixes.
 
 ## Status after the fixes (updated 2026-11-30)
@@ -9,13 +11,13 @@ Reviewed 2026-11-20 on Windows 11, Python 3.13.17, Tk scaling 1.33, no pyserial 
 | F2 SpO₂ headline | **Done.** 60 s beat-to-beat heart-rate chart over the guide's inhale bands, plus a heart-rate swing per breath tile. SpO₂ moved to a small "experimental" line |
 | F3 breath detector | **Done.** Cycle-by-cycle peak/trough detection. The stress table is now `tests/test_breathing_stress.py` and gates ≥95% shown. New results are in the root README (26–82% shown before, 97–100% now; 62% at 6/min with 1× drift, a known limit) |
 | F5 device clock | **Done.** `core.DeviceClock` maps `t_ms` onto host time |
-| F6 Windows tests | **Done.** Footer packed first; serial test uses `loop://`; all tests pass on Windows, none skipped (23 tests as of 2026-11-30) |
+| F6 Windows tests | **Done.** Footer packed first; serial test uses `loop://`; all tests pass on Windows, none skipped (23 tests as of 2026-11-30; 63 as of 2026-12-05, see [verification](verification.md)) |
 | F8 UX messages | **Done.** Readable error text; only firmware errors reset pulse history |
 | F9 getters | Partly. `BreathTracker.rate()` has no side effects now; `PulseTracker.bpm()` still clears on staleness (a test relies on it) |
 | F10 hygiene | **Done.** Leftover text removed, git initialised, README rewritten, MIT LICENSE added, GitHub Actions CI runs the tests and the firmware build |
 | F4 belt sensor | **Done (O1).** GY-6500 belly tilt is the default belt; the stretch cord stays as a compile-time option |
 | F7 firmware | Partly. The belt is read on a fixed 25 Hz tick. Beat-detection quality and the `usableOpticalWindow()` threshold still need hardware data |
-| F1 physical evidence | Open. Parts chosen ([BOM](../hardware/bom.md)), not built or recorded yet |
+| F1 physical evidence | Partly done (2026-12-07). Built on a breadboard and flashed 2026-12-01; one 5-minute live session recorded 2026-12-04 ([data](../data/sample_live_session.csv)). No reference-device comparison and no photo yet |
 | New: swing artifacts | **Done.** One missed beat inflated the swing (simulated 90th percentile 38.0 bpm against a true 10). Beats that jump over 20% are now left out; see [requirements](requirements.md) |
 
 ## Workflow as built (before the fixes)

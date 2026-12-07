@@ -1,6 +1,6 @@
 # Requirements and error budget
 
-One page: what the trainer must do, how big the heart-rate swing error can get, and which test or record shows each requirement. Every number is labelled: **computed** (worked out by hand), **simulated** (from a script on synthetic data), **assumed** (my working value, not checked) or **datasheet**. Nothing here is a hardware measurement. No hardware has been built yet. This is an educational prototype, not a medical device.
+One page: what the trainer must do, how big the heart-rate swing error can get, and which test or record shows each requirement. Every number is labelled: **computed** (worked out by hand), **simulated** (from a script on synthetic data), **assumed** (my working value, not checked) or **datasheet**. Every error-budget number below is computed, simulated or assumed, not measured. The only hardware measurement so far is one 5-minute session on 2026-12-04 ([data/sample_live_session.csv](../data/sample_live_session.csv), results in the [README](../README.md#results-from-a-real-session)); R12 and R13 are still open. This is an educational prototype, not a medical device.
 
 ## Requirements
 
@@ -22,7 +22,7 @@ One page: what the trainer must do, how big the heart-rate swing error can get, 
 
 ## Heart-rate swing error budget
 
-Model: true heart rate 70 ± 5 bpm over 10 s guided breaths, so the true swing is 10 bpm. Beat times land on the 10 ms sample grid (MAX30102 at 100 Hz, set in the firmware). 500 simulated 5-minute sessions per row, one swing reading each. Reproduce with `python tests/hr_swing_budget.py`.
+Model: true heart rate 70 ± 5 bpm over 10 s guided breaths, so the true swing is 10 bpm. Beat times land on the 10 ms sample grid (MAX30102 at 100 Hz, set in the firmware). 500 simulated 5-minute sessions per row, one swing reading each. Reproduce with `python tools/hr_swing_budget.py`.
 
 | Error source | Size | Label |
 | --- | --- | --- |
@@ -44,12 +44,12 @@ What this says: the grid itself is small. Beat timing jitter is the real limit, 
 | R1 | `test_core.TimingTests` (3 tests) | Test suite, [verification](verification.md) |
 | R2 | `test_core.BreathingTests.test_demo_measured_rate_is_independent_of_guide` | Demo breathes at 12/min while the guide runs at 6/min |
 | R3 | `test_core.BreathingTests.test_known_breathing_rates_both_polarities` | Test suite |
-| R4 | `test_breathing_stress.BreathingStressTests.test_acceptance_gates` | Stress table in the [README](../README.md#evidence) (simulated) |
+| R4 | `test_breathing_stress.BreathingStressTests.test_acceptance_gates` | Stress table in the [README](../README.md#verification) (simulated) |
 | R5 | `test_core.BreathingTests.test_shallow_gy6500_tilt_is_detected` | Test suite; tilt size and sensor noise are **assumed** |
 | R6 | `test_core.BreathingTests` (flat, stale, gap), `test_core.PulseTests`, `test_gui.GuiTests.test_demo_values_csv_and_stale_display`, `test_serial` | Test suite |
 | R7 | `test_core.ProtocolTests` | Test suite |
 | R8 | `test_core.DeviceClockTests` | Test suite |
-| R9 | `test_core.HeartRateSwingTests.test_missed_beats_do_not_inflate_swing` | Error budget above, `tests/hr_swing_budget.py` |
+| R9 | `test_core.HeartRateSwingTests.test_missed_beats_do_not_inflate_swing` | Error budget above, `tools/hr_swing_budget.py` |
 | R10 | `test_gui.GuiTests.test_demo_values_csv_and_stale_display` (CSV `source` column) | Test suite; the on-screen badge is checked by eye only |
 | R11 | CI firmware job | PlatformIO build, [verification](verification.md) |
 | R12 | None yet | Open: [testing plan](testing_plan.md), breathing-rate comparison |
