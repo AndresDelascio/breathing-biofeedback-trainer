@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-07
+
+- **README:** reframed as a guided trainer. New sections:
+  - "What it does" (guide, measure, feed back);
+  - "Six guided methods": a table with pattern, main number and evidence grade, plus one screenshot per method;
+  - "Inside the app": Method guide, Overview, Trends, safety check, Power hold and Summary;
+  - "Engineering": hardware table, firmware and host-software notes, an example JSON line, design decisions, verification and a skills table.
+- **Screenshots:** 10 new demo-mode captures in `docs/screenshots/` (six methods, two Method guide pages, safety check, Sensor setup).
+- No app or firmware code changed. **Tests:** 63, all passing.
+
 ## 2026-12-06
 
 - **Figures:** the heart-rate line breaks at rejected beats instead of bridging them; breathing-rate readings above the axis show as gaps, not clamped to the top; wider swing bars; a "Measured" tag on each figure.
