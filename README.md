@@ -321,6 +321,7 @@ breathing-biofeedback-trainer/
 │   ├── core.py                Protocol, device clock, session timing, pulse, breath and RSA calculations
 │   ├── methods.py             The six breathing methods: steps, evidence, sources, safety
 │   ├── sources.py             Demo generator and USB serial reader thread
+│   ├── assets/                Breathing-ring artwork and icons, made by me
 │   └── requirements.txt       pyserial only; not needed for demo
 ├── data/                      One real session recording and its column units (README.md)
 ├── tools/

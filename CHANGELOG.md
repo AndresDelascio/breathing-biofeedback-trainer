@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-08
+
+- **README:** the project layout lists `app/assets/` and says the breathing-ring artwork and icons are my own.
+
 ## 2026-12-07
 
 - **README order:** a measured Result block, an at-a-glance table (measured, simulated, assumed, not yet checked) and links to the key documents now come first; the engineering and the real-session results come before the app tour. The per-method screenshots fold into a `<details>` block.
