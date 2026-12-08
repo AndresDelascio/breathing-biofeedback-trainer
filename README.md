@@ -59,6 +59,29 @@ I wrote the requirements and acceptance checks first ([one page](docs/requiremen
 
 Parts cost **$104.45 CAD** before tax with spares ([bill of materials](hardware/bom.md)). Wiring, the 3.3 V pull-up check and the belt build are in [hardware/wiring.md](hardware/wiring.md).
 
+#### 3D model of the build
+
+A Blender model of the prototype as built: the ESP32 and the MAX30102 on the breadboard, and the GY-6500 on its belt at the navel, wired back on long leads.
+
+![Overview: the GY-6500 belt on a torso, its four leads taped together and running to the breadboard with the ESP32 and the MAX30102](docs/figures/hardware_model_overview.jpg)
+
+| Breadboard | Belt sensor (strap hidden) |
+| --- | --- |
+| ![ESP32 and MAX30102 on the breadboard with the four bus wires](docs/figures/hardware_model_breadboard.jpg) | ![GY-6500 with its header and the four leads](docs/figures/hardware_model_belt.jpg) |
+
+The script builds everything, so the model can be rebuilt or changed without opening Blender:
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup --python hardware/model/build_model.py
+```
+
+It writes the three renders above and [`hardware/model/breathing_trainer_hardware.glb`](hardware/model/breathing_trainer_hardware.glb), which opens in Blender or any glTF viewer. Limits:
+
+- Board and breadboard sizes are nominal vendor dimensions, not measured.
+- Layout follows photos of the real build. Which wire colour carries which signal, and which way the ESP32 faces, could not be read from the photos, so they are assumed; [hardware/wiring.md](hardware/wiring.md) is the reference for the connections.
+- The MAX30102 sits across the centre channel so no two of its pins share a row; on the real board it sits in the top half.
+- The belt leads are drawn as photographed: several jumpers joined end to end with tape, longer than the 20 cm leads in the wiring guide.
+
 ### Firmware (C++, Arduino framework, PlatformIO)
 
 [firmware/esp32_biofeedback](firmware/esp32_biofeedback/esp32_biofeedback.ino) runs two loops on the ESP32's millisecond clock:
@@ -330,9 +353,10 @@ breathing-biofeedback-trainer/
 ├── firmware/                  ESP32 sketch and pinned PlatformIO build
 ├── hardware/
 │   ├── bom.md                 Parts chosen, prices and purpose of each
-│   └── wiring.md              ESP32, MAX30102 and GY-6500 belt assembly
+│   ├── wiring.md              ESP32, MAX30102 and GY-6500 belt assembly
+│   └── model/                 Blender script that builds the 3D model, and its .glb export
 ├── docs/                      Requirements, methods, testing plan, verification, guides (index in docs/README.md)
-│   ├── figures/               Real-session figures and the wiring diagram used above
+│   ├── figures/               Real-session figures, the wiring diagram and the 3D model renders
 │   └── screenshots/           App screenshots (demo mode), one per method in methods/
 ├── tests/                     Unit, serial, GUI, stress and figure tests
 ├── sessions/                  Your own session CSVs (not committed)

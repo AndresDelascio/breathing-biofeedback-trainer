@@ -2,6 +2,7 @@
 
 ## 2026-12-08
 
+- **Hardware:** a Blender model of the build (breadboard, ESP32, MAX30102, GY-6500 belt and wiring), made by `hardware/model/build_model.py`. It exports `breathing_trainer_hardware.glb` and three renders in `docs/figures/`, shown in the README with the assumptions it makes.
 - **README:** the project layout lists `app/assets/` and says the breathing-ring artwork and icons are my own.
 
 ## 2026-12-07

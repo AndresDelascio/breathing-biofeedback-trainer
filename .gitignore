@@ -6,5 +6,9 @@ sessions/*.csv
 .ui-qa-*/
 .DS_Store
 
+# Blender files, rebuilt by hardware/model/build_model.py
+*.blend
+*.blend1
+
 # Post drafts, kept local
 docs/portfolio_post.md
