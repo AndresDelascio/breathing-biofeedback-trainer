@@ -730,7 +730,7 @@ tr.hot td { background: var(--accent-soft); }
   <div class="cmd"><pre>.\.venv\Scripts\pio.exe device monitor -b 115200 -p COM3</pre><button type="button" id="cp-4">Copy</button></div>
   <div class="see">
     <h3>What you should see</h3>
-    <pre class="out">{"type":"info","v":1,"message":"MAX30102 ready; acquisition 100 Hz, USB about 25 Hz"}</pre>
+    <pre class="out">{"type":"info","v":1,"message":"MAX30102 ready; acquisition 400 Hz averaged to 100 Hz, USB about 25 Hz"}</pre>
     <p>Rest a fingertip lightly on the sensor. Within a few seconds <span class="mono">"finger":true</span> should appear, then <span class="mono">"beat":true</span> on some lines and an <span class="mono">ibi_ms</span> value (time between beats, ms).</p>
     <div class="tbl"><table>
       <thead><tr><th>Field</th><th>No finger</th><th>Finger resting lightly</th></tr></thead>
@@ -852,7 +852,7 @@ tr.hot td { background: var(--accent-soft); }
   <p>Plug USB in, open the monitor and press <span class="mono">EN</span>:</p>
   <div class="see">
     <h3>What you should see</h3>
-    <pre class="out">{"type":"info","v":1,"message":"MAX30102 ready; acquisition 100 Hz, USB about 25 Hz"}
+    <pre class="out">{"type":"info","v":1,"message":"MAX30102 ready; acquisition 400 Hz averaged to 100 Hz, USB about 25 Hz"}
 {"type":"info","v":1,"message":"GY-6500 ready at 0x68; belly tilt 25 Hz"}</pre>
     <p>With the board lying still, <span class="mono">resp_raw</span> sits near 2048. Tilt it slowly and the number should move.</p>
     <ul>
@@ -1083,7 +1083,7 @@ tr.hot td { background: var(--accent-soft); }
     </tbody>
   </table></div>
   <details><summary>The three messages the firmware prints</summary><div>
-    <pre class="out">{"type":"info","v":1,"message":"MAX30102 ready; acquisition 100 Hz, USB about 25 Hz"}
+    <pre class="out">{"type":"info","v":1,"message":"MAX30102 ready; acquisition 400 Hz averaged to 100 Hz, USB about 25 Hz"}
 {"type":"error","v":1,"message":"MAX30102 not found at 0x57; check 3V3, GND, SDA and SCL"}
 {"type":"info","v":1,"message":"GY-6500 not found at 0x68/0x69; check 3V3, GND, SDA and SCL"}</pre>
     <p>The MAX30102 error repeats about once a second until the sensor answers. The GY-6500 line prints once.</p>

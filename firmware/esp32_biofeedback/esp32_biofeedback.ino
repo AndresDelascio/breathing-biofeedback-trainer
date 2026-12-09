@@ -7,7 +7,6 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include <MAX30105.h>
-#include <heartRate.h>
 #include <spo2_algorithm.h>
 
 constexpr int SDA_PIN = 21;
@@ -18,6 +17,14 @@ constexpr uint32_t SATURATED_IR = 250000;  // 18-bit ADC approaches 262143.
 constexpr uint32_t CONTACT_SETTLE_MS = 2000;
 constexpr uint32_t OUTPUT_PERIOD_MS = 40;  // ~25 Hz, plus every accepted beat.
 constexpr int OXYGEN_WINDOW = 100;  // Maxim algorithm requires 100 samples at 25 Hz.
+
+// Beat detector on the 100 Hz IR stream. Beats are timed by sample count, not millis(),
+// because the FIFO is read in bursts and millis() would clump beat times.
+constexpr float SAMPLE_PERIOD_MS = 10.0f;  // 400 sps averaged by 4 on the chip. Measured 2026-12-09: 0.16% fast vs millis() over 71 s (about 0.1 bpm); left at nominal.
+constexpr float PULSE_LOWPASS_HZ = 4.0f;   // Two cascaded EMAs; the upstroke has little energy above this.
+constexpr float BEAT_THRESHOLD = 0.5f;     // Fraction of the running upstroke amplitude. Picked offline on the 2026-12-04 session.
+constexpr int BEAT_REFRACTORY = 30;        // samples (300 ms): no second beat within 300 ms (200 bpm).
+constexpr int BEAT_TRACK = 15;             // samples (150 ms) to search for the steepest point of the upstroke.
 
 // Breathing signal, sent as resp_raw. IMU: GY-6500 (MPU-6500) strapped flat on the belly,
 // X axis toward the head. ADC: stretch-cord divider on GPIO34 (trade study). NONE: pulse only.
@@ -43,7 +50,12 @@ bool sensorReady = false;
 bool contact = false;
 bool haveBeat = false;
 uint32_t contactSince = 0;
-uint32_t lastBeat = 0;
+float lastBeatMs = 0;          // Sample-clock time of the last beat. ponytail: float ms keeps 1 ms resolution for ~2.3 h of uptime; use double if sessions run longer.
+uint32_t sampleIndex = 0;      // Samples since boot; one every SAMPLE_PERIOD_MS.
+float lowA = NAN, lowB = 0, lowPrev = 0, slopePrev = 0, upAmp = 0;
+bool tracking = false, needNext = false;
+uint32_t trackStart = 0, peakIndex = 0;
+float peak = 0, peakPrev = 0, peakNext = 0;
 uint32_t lastOutput = 0;
 uint32_t lastSample = 0;
 uint32_t lastAttempt = 0;
@@ -57,7 +69,44 @@ uint32_t lastImuAttempt = 0;
 
 void clearPulse() {
   haveBeat = false;
-  lastBeat = 0;
+  tracking = needNext = false;
+}
+
+// One IR sample in, true when a beat ends. The beat time is the steepest point of the
+// pulse upstroke (IR falls as blood arrives), refined between samples by a parabola.
+bool detectBeat(uint32_t ir, bool settling, float *beatMs) {
+  static const float a = 1.0f - expf(-2.0f * PI * PULSE_LOWPASS_HZ * SAMPLE_PERIOD_MS / 1000.0f);
+  if (isnan(lowA)) lowA = lowB = lowPrev = ir;
+  lowA += a * (ir - lowA);
+  lowB += a * (lowA - lowB);
+  const float slope = lowPrev - lowB;
+  lowPrev = lowB;
+  const uint32_t n = sampleIndex;
+  if (needNext) { peakNext = slope; needNext = false; }
+  if (settling) upAmp = max(upAmp, slope);  // Seed the amplitude during the 2 s contact settle.
+  else if (n - peakIndex > 200) upAmp *= 0.99f;  // No beat for 2 s: let the threshold sink.
+  bool done = false;
+  if (!tracking) {
+    if (upAmp <= 0) upAmp = max(0.0f, slope);
+    if (slope > BEAT_THRESHOLD * upAmp && upAmp > 0 && (!haveBeat || n - peakIndex >= BEAT_REFRACTORY)) {
+      tracking = needNext = true;
+      trackStart = peakIndex = n;
+      peak = slope;
+      peakPrev = slopePrev;
+    }
+  } else {
+    if (slope > peak) { peak = slope; peakIndex = n; peakPrev = slopePrev; needNext = true; }
+    if (n - trackStart >= BEAT_TRACK && !needNext) {
+      const float den = peakPrev - 2 * peak + peakNext;
+      const float frac = den < 0 ? constrain(0.5f * (peakPrev - peakNext) / den, -0.5f, 0.5f) : 0.0f;
+      *beatMs = (peakIndex + frac) * SAMPLE_PERIOD_MS;
+      upAmp = 0.875f * upAmp + 0.125f * min(peak, 3 * upAmp);  // Cap one motion spike's pull.
+      tracking = false;
+      done = true;
+    }
+  }
+  slopePrev = slope;
+  return done;
 }
 
 void clearOxygen() {
@@ -117,15 +166,15 @@ bool beginSensor() {
     return false;
   }
   // LED current, averaging, red+IR, ADC samples/s, pulse width us, ADC range nA.
-  // Average=1 and rate=100 deliver 100 samples/s to the pulse detector.
-  sensor.setup(0x1F, 1, 2, 100, 411, 4096);
+  // 400 samples/s averaged by 4 on the chip deliver 100 samples/s with about half the noise.
+  sensor.setup(0x1F, 4, 2, 400, 411, 4096);
   sensor.setPulseAmplitudeGreen(0);  // MAX30102 has no green LED.
   sensor.clearFIFO();
   contact = false;
   clearPulse();
   clearOxygen();
   lastSample = millis();
-  Serial.println("{\"type\":\"info\",\"v\":1,\"message\":\"MAX30102 ready; acquisition 100 Hz, USB about 25 Hz\"}");
+  Serial.println("{\"type\":\"info\",\"v\":1,\"message\":\"MAX30102 ready; acquisition 400 Hz averaged to 100 Hz, USB about 25 Hz\"}");
   return true;
 }
 
@@ -279,9 +328,11 @@ void loop() {
       Serial.println("{\"type\":\"error\",\"v\":1,\"message\":\"Sampling gap; reacquiring pulse\"}");
     }
     lastSample = now;
+    ++sampleIndex;
 
-    // Run continuously to let the library's filter settle after contact changes.
-    bool detected = checkForBeat(static_cast<int32_t>(ir));
+    // Run continuously to let the filter settle after contact changes.
+    float beatMs = 0;
+    bool detected = detectBeat(ir, !contact || static_cast<uint32_t>(now - contactSince) < CONTACT_SETTLE_MS, &beatMs);
     bool present = ir >= CONTACT_MIN_IR && ir < SATURATED_IR;
     if (!present) {
       contact = false;
@@ -289,23 +340,20 @@ void loop() {
     } else if (!contact) {
       contact = true;
       contactSince = now;
+      upAmp = 0;
       clearPulse();
     }
 
     bool accepted = false;
     uint32_t interval = 0;
-    if (haveBeat && static_cast<uint32_t>(now - lastBeat) > 2500) clearPulse();
+    if (haveBeat && sampleIndex * SAMPLE_PERIOD_MS - lastBeatMs > 2500) clearPulse();
     if (contact && static_cast<uint32_t>(now - contactSince) >= CONTACT_SETTLE_MS && detected) {
-      if (!haveBeat) {
-        lastBeat = now;
-        haveBeat = true;
-      } else {
-        interval = static_cast<uint32_t>(now - lastBeat);
-        if (interval >= 300) {
-          lastBeat = now;
-          accepted = interval <= 2000;  // Prototype range: 30–200 bpm.
-        }
+      if (haveBeat) {
+        interval = lroundf(beatMs - lastBeatMs);
+        accepted = interval >= 300 && interval <= 2000;  // Prototype range: 30–200 bpm.
       }
+      lastBeatMs = beatMs;
+      haveBeat = true;
     }
     updateOxygen(now, ir, red);
     // Send beat events immediately so decimation never hides an accepted beat.

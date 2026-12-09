@@ -50,7 +50,7 @@ I wrote the requirements and acceptance checks first ([one page](docs/requiremen
 | Part | Role | Interface | Settings |
 | --- | --- | --- | --- |
 | ESP32 DevKit (ESP32-WROOM-32) | Reads both sensors, timestamps every sample, streams to the laptop | USB serial at 115200 baud; I²C master on GPIO21 (SDA) and GPIO22 (SCL) | 3.3 V logic |
-| MAX30102 optical sensor | Fingertip pulse: red and infrared light reflected through the skin | I²C at 0x57, 400 kHz | 100 samples/s, 18-bit ADC, 411 µs LED pulse |
+| MAX30102 optical sensor | Fingertip pulse: red and infrared light reflected through the skin | I²C at 0x57, 400 kHz | 400 samples/s averaged by 4 on the chip to 100/s, 18-bit ADC, 411 µs LED pulse |
 | GY-6500 (MPU-6500 6-axis IMU) | Breathing: the accelerometer measures how the belly tilts as it rises and falls | I²C at 0x68 (or 0x69) | ±2 g range, on-chip ~5 Hz low-pass filter, read at 25 Hz |
 
 ![Wiring: the ESP32's 3V3, GND, GPIO21 (SDA) and GPIO22 (SCL) run to both the MAX30102 at 0x57 and the GY-6500 at 0x68; the GY-6500 is on 20 cm leads](docs/figures/wiring.svg)
@@ -109,7 +109,7 @@ It writes the parts and `breathing_trainer.SLDASM` to `hardware/model/solidworks
 
 [firmware/esp32_biofeedback](firmware/esp32_biofeedback/esp32_biofeedback.ino) runs two loops on the ESP32's millisecond clock:
 
-- **Pulse at 100 Hz.** It drains the MAX30102's sample buffer and runs SparkFun's beat detector on the infrared signal. Finger contact is an infrared level window with a 2 s settle time, and only beat intervals of 300–2000 ms (30–200 bpm) are accepted. A beat is sent the moment it is found, so slowing the output to 25 Hz never hides one.
+- **Pulse at 100 Hz.** The MAX30102 samples at 400 Hz and averages 4 readings into each one it stores. The firmware drains that buffer and runs its own beat detector on the infrared signal: a 4 Hz low-pass, then the steepest point of each pulse upstroke, refined between samples with a parabola. Beats are timed by sample count (10 ms each), not by when the buffer is read, which used to clump beat times into the read bursts. On a 71 s finger check (2026-12-09) no beat interval broke the app's 20% rule, against 31% with SparkFun's `checkForBeat` on the 2026-12-04 session. Finger contact is an infrared level window with a 2 s settle time, and only beat intervals of 300–2000 ms (30–200 bpm) are accepted. A beat is sent the moment it is found, so slowing the output to 25 Hz never hides one.
 - **Belly tilt at a fixed 25 Hz.** Tilt is `atan2(ax, az)` from the accelerometer, so it stays accurate whether you sit up (gravity on X) or lie back (gravity on Z). A 30 s first-order filter tracks posture and is subtracted, leaving the breathing motion. Angles wrap to ±180°, so lying face down cannot turn a flip into a fake 360° breath.
 - **Register-level IMU driver.** MPU-6050 libraries reject the MPU-6500's `WHO_AM_I = 0x70`, so the firmware sets up the chip register by register.
 - **Fault recovery.** A missing or unplugged sensor is retried every second, I²C calls time out after 50 ms, and a sampling gap resets the pulse instead of reporting a wrong beat.
