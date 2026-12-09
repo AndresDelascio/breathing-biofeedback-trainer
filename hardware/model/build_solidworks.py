@@ -8,16 +8,16 @@ Every part is modelled in place in assembly coordinates, so the assembly needs n
 mates: each component is fixed at the origin. Writes:
     hardware/model/solidworks/*.SLDPRT and breathing_trainer.SLDASM (not committed)
     hardware/model/breathing_trainer_hardware.step
-    docs/figures/hardware_cad_{overview,breadboard,belt}.jpg
+    docs/figures/hardware_cad_{overview,top,breadboard,esp32,belt,leads}.jpg (3000 x 1800 px)
 Dimensions are in mm, from the vendor boards and a standard 830-point breadboard;
 they are nominal, not measured with calipers. Layout and wire colours follow the
-photos of the built prototype (2026-12).
+photos of the built prototype (2026-12); the belt is shown off the body,
+lying on the desk.
 
 Frame used below: x to the right, y away from the person, z up, desk top at z = 0.
 SolidWorks is Y-up, so a point (x, y, z) here is (x, z, -y) in SolidWorks.
 """
 from pathlib import Path
-import math
 import time
 
 import pythoncom
@@ -44,8 +44,9 @@ PCB_BLK, PCB_BLUE = (0.05, 0.05, 0.06), (0.06, 0.20, 0.65)
 HDR, HDR_Y = (0.03, 0.03, 0.03), (0.95, 0.78, 0.05)
 GOLD, STEEL, CHIP = (0.90, 0.70, 0.30), (0.75, 0.75, 0.75), (0.06, 0.06, 0.06)
 LED_R, GLASS, SILK = (1.0, 0.05, 0.05), (0.12, 0.12, 0.14), (0.92, 0.92, 0.92)
-DESK, SHIRT, STRAP = (0.78, 0.76, 0.70), (0.45, 0.68, 0.88), (0.08, 0.08, 0.08)
-USB_W, TAPE = (0.95, 0.95, 0.95), (0.25, 0.26, 0.28)
+DESK, STRAP = (0.78, 0.76, 0.70), (0.08, 0.08, 0.08)
+USB_W, HOOK = (0.95, 0.95, 0.95), (0.25, 0.26, 0.28)
+SMD, SMD_R = (0.55, 0.45, 0.30), (0.12, 0.12, 0.12)     # ceramic capacitor tan, resistor black
 
 NOTHING = VARIANT(pythoncom.VT_DISPATCH, None)
 
@@ -126,29 +127,18 @@ class Part:
         self.sm.CreateCircleByRadius(x * MM, y * MM, 0, r * MM)
         return self._extrude(z - h / 2, h, rgb)
 
-    def ring(self, rgb, centre, rx, ry, wall, h):
-        """Vertical elliptical band (the belt strap)."""
-        x, y, z = centre
+    def u_band(self, rgb, centre, r, width, leg, h):
+        """Flat U-shaped band lying on the desk: a half ring bulging to +x, two legs to -x."""
+        cx, cy = centre
         self._sketch()
-        for d in (0, wall):
-            self.sm.CreateEllipse(x * MM, y * MM, 0, (x + rx - d) * MM, y * MM, 0, x * MM, (y + ry - d) * MM, 0)
-        return self._extrude(z - h / 2, h, rgb)
-
-    def ellipsoid(self, rgb, centre, radii, base=100.0):
-        """Revolve a sphere about the vertical, then scale it per axis about its centroid."""
-        _, y, z = centre                        # on the Right Plane (x = 0): sketch (a, b) = (y, z)
-        self._sketch("Right Plane")
-        self.sm.CreateCenterLine(y * MM, (z - base - 10) * MM, 0, y * MM, (z + base + 10) * MM, 0)
-        self.sm.CreateArc(y * MM, z * MM, 0, y * MM, (z + base) * MM, 0, y * MM, (z - base) * MM, 0, 1)
-        self.sm.CreateLine(y * MM, (z - base) * MM, 0, y * MM, (z + base) * MM, 0)
-        f = self.fm.FeatureRevolve2(True, True, False, False, False, False, 0, 0, 2 * math.pi, 0,
-                                    False, False, 0, 0, 0, 0, 0, True, True, True)
-        assert f is not None, "revolve failed"
-        self.doc.ClearSelection2(True)
-        self.doc.GetBodies2(0, False)[0].Select2(False, None)
-        rx, ry, rz = (r / base for r in radii)  # SolidWorks axes are (x, z, y) here
-        colour(self.fm.InsertScale(0, False, rx, rz, ry), rgb)
-        return colour(f, rgb)
+        for rr in (r - width / 2, r + width / 2):
+            self.sm.CreateArc(cx * MM, cy * MM, 0, cx * MM, (cy - rr) * MM, 0, cx * MM, (cy + rr) * MM, 0, 1)
+            for s in (-1, 1):
+                self.sm.CreateLine(cx * MM, (cy + s * rr) * MM, 0, (cx - leg) * MM, (cy + s * rr) * MM, 0)
+        for s in (-1, 1):                       # square ends of the legs
+            self.sm.CreateLine((cx - leg) * MM, (cy + s * (r - width / 2)) * MM, 0,
+                               (cx - leg) * MM, (cy + s * (r + width / 2)) * MM, 0)
+        return self._extrude(0, h, rgb)
 
     def _sweep(self, rgb, d):
         self.sm.Insert3DSketch(True)
@@ -164,13 +154,6 @@ class Part:
         self.doc.ClearSelection2(True)
         self.sm.Insert3DSketch(True)
         self.sm.CreateSpline2(doubles(c for p in pts for c in sw_pt(*p)), True)
-        return self._sweep(rgb, d)
-
-    def rod(self, rgb, a, b, d):
-        """Straight round rod from a to b."""
-        self.doc.ClearSelection2(True)
-        self.sm.Insert3DSketch(True)
-        self.sm.CreateLine(*sw_pt(*a), *sw_pt(*b))
         return self._sweep(rgb, d)
 
     def save(self):
@@ -202,14 +185,9 @@ for f in [ASM, *OUT.glob("*.SLDPRT")]:          # a previous run's files may sti
     sw.CloseDoc(str(f))
 parts = {}
 
-# Desk, and the person (light-blue shirt) at the front edge.
 d = Part("desk")
 d.box(DESK, (1200, 700, 30), (0, 50, -15))
 parts["desk"] = d.save()
-T_C, T_R = (0, -540, -150), (170, 120, 300)    # torso ellipsoid centre and radii, mm
-t = Part("torso")
-t.ellipsoid(SHIRT, T_C, T_R)
-parts["torso"] = t.save()
 
 # Breadboard (830 points, 165 x 55 x 8.5 mm). Holes are thin dark squares on the top.
 bb = Part("breadboard")
@@ -264,22 +242,38 @@ m.box(LED_R, (0.8, 0.8, 0.1), (mxc - 1.3, 0, mz + 2.95))
 m.box(SILK, (1.4, 1.4, 0.1), (mxc + 1.2, 0, mz + 2.95))             # photodiode
 parts["max30102"] = m.save()
 
-# GY-6500 on the belly under the elastic strap.
-GY_Z = -30                                       # belt height, mm (desk top = 0)
-k = math.sqrt(1 - ((GY_Z - T_C[2]) / T_R[2]) ** 2)   # ellipsoid radius factor there
-belly_y = T_C[1] + T_R[1] * k                    # front of the belly at belt height
-gx, gy, gz = 0, belly_y + 1.0, GY_Z              # board centre on the belly
-g = Part("gy6500")
-g.box(PCB_BLUE, (25.5, 1.6, 15.5), (gx, gy, gz))
-g.box(CHIP, (3, 0.9, 3), (gx + 2, gy + 1.25, gz))                   # MPU-6500, 3 x 3 mm QFN
-g.box(SILK, (6, 0.1, 0.8), (gx - 6, gy + 0.85, gz - 4))             # printed axis arrow
-g.box(HDR, (10 * P, 2.5, 2.5), (gx, gy + 2.05, gz + 6.2))
-g.boxes(GOLD, (0.64, 6, 0.64), [(gx + (i - 4.5) * P, gy + 6.0, gz + 6.2) for i in range(10)])
-g.box(HDR, (4 * P, 14, 2.6), (gx - 3 * P, gy + 12, gz + 6.2))       # 4-way female housing
-parts["gy6500"] = g.save()
+# Belt off the body, lying open on the desk left of the breadboard: two 50 mm
+# hook-and-loop straps overlapped, laid in a loose U. The layout is illustrative.
+S_C, S_R, S_W, S_LEG, S_H = (-230, -100), 110, 50, 150, 2.0   # U centre, radius, width, leg, thickness (mm)
 s = Part("belt_strap")
-s.ring(STRAP, (0, T_C[1], gz - 4), T_R[0] * k + 5.5, T_R[1] * k + 5, 1.5, 50)
+s.u_band(STRAP, S_C, S_R, S_W, S_LEG, S_H)
+s.box(STRAP, (80, S_W, S_H), (S_C[0] - S_LEG + 40, S_C[1] - S_R, S_H * 1.5))      # second strap's overlap
+s.box(HOOK, (45, S_W - 4, 0.6), (S_C[0] - S_LEG + 25, S_C[1] + S_R, S_H + 0.3))  # hook patch
 parts["strap"] = s.save()
+
+# GY-6500 flat on the strap at the bottom of the U, chip up, header toward the breadboard.
+# Pins along its 25.5 mm edge: VCC GND SCL SDA EDA ECL AD0 INT NCS FSYNC.
+gx, gy, pt = S_C[0] + S_R, S_C[1], S_H + 1.6     # board centre (x, y) and PCB top z, mm
+hx = gx + 6.2                                    # header row x
+GY_PIN = [gy + (i - 4.5) * P for i in range(10)]
+g = Part("gy6500")
+g.box(PCB_BLUE, (15.5, 25.5, 1.6), (gx, gy, pt - 0.8))
+g.box(CHIP, (3, 3, 0.9), (gx - 1, gy + 2, pt + 0.45))               # MPU-6500, 3 x 3 mm QFN
+g.box(CHIP, (1.6, 2.9, 1.1), (gx - 1, gy - 6.5, pt + 0.55))         # 3.3 V regulator, SOT-23-5
+g.boxes(SMD, (0.8, 1.6, 0.45), [(gx + 2.6, gy + 5, pt + 0.22), (gx + 2.6, gy - 1, pt + 0.22),
+                                (gx - 4.2, gy + 3, pt + 0.22)])     # 0603 capacitors
+g.boxes(SMD_R, (0.8, 1.6, 0.45), [(gx + 2.6, gy + 2, pt + 0.22), (gx - 4.2, gy - 3, pt + 0.22)])
+g.box(LED_R, (0.8, 1.6, 0.5), (gx + 2.6, gy - 8.5, pt + 0.25))      # power LED
+g.box(SILK, (5, 0.4, 0.05), (gx - 3.5, gy + 8, pt + 0.025))         # X axis arrow (toward the head)
+g.box(SILK, (0.4, 4, 0.05), (gx - 6, gy + 6, pt + 0.025))           # Y axis
+g.boxes(SILK, (1.2, 0.5, 0.05), [(gx + 4.2, y, pt + 0.025) for y in GY_PIN])  # pin labels
+for dy in (-9.5, 9.5):                                              # mounting holes
+    g.cyl(GOLD, 1.6, 0.1, (gx - 4.5, gy + dy, pt + 0.05))
+    g.cyl(HOLE, 1.1, 0.12, (gx - 4.5, gy + dy, pt + 0.06))
+g.box(HDR, (2.5, 10 * P, 2.5), (hx, gy, pt + 1.25))
+g.boxes(GOLD, (0.64, 0.64, 8.5), [(hx, y, pt + 4.25) for y in GY_PIN])
+g.boxes(HDR, (2.5, 2.5, 14), [(hx, y, pt + 9.5) for y in GY_PIN[:4]])  # female DuPont housings
+parts["gy6500"] = g.save()
 
 # Wires: ESP32 -> MAX30102 jumpers, belt leads, USB cable.
 w = Part("wiring")
@@ -301,24 +295,16 @@ for i, (sig, row) in enumerate(esp_to_max.items()):
                        ((a[0] + b[0]) / 2, a[1] + 14 + lift / 6, top + lift),
                        (b[0], b[1] + 6, top + lift * 0.7), (b[0], b[1], top)])
 
-# Belt leads to the MAX30102 columns (rows not used by the jumpers). The taped
-# sleeves mark the chained-jumper joints seen in the photos.
+# Belt leads: one 20 cm M-F jumper per wire (hardware/wiring.md), from the GY-6500
+# header into the MAX30102 columns (rows the ESP32 jumpers leave free).
 belt_row = {"3V3": "c", "SDA": "d", "SCL": "a", "GND": "b"}
 for i, sig in enumerate(["3V3", "GND", "SCL", "SDA"]):
-    sx = gx + (i - 4.5) * P
+    px, py, pz = hx, GY_PIN[i], pt + 16.5                    # top of the female housing
     b = hole(MAX_TOP[sig], belt_row[sig])
     jumper_end(*b)
-    off = (i - 1.5) * 6
-    pts = [(sx, gy + 19, gz + 6.2), (sx + 10, belly_y + 40, gz + 45), (40 + off, -290, 14),
-           (70 + off, -200, 2), (60 + off, -110, 2), (b[0] + off, -40, 2),
-           (b[0], b[1] - 12, BB_TOP + 28), (b[0], b[1], top)]
-    w.wire(WIRE[sig], pts)
-    for j in (3, 4):                                         # tape over each joint
-        (ax, ay, az), (bx, by, bz) = pts[j - 1], pts[j + 1]
-        n = math.dist((ax, ay, az), (bx, by, bz))
-        u = ((bx - ax) / n * 12, (by - ay) / n * 12, (bz - az) / n * 12)
-        c = pts[j]
-        w.rod(TAPE, (c[0] - u[0], c[1] - u[1], c[2] - u[2]), (c[0] + u[0], c[1] + u[1], c[2] + u[2]), 2.6)
+    w.wire(WIRE[sig], [(px, py, pz), (px, py, pz + 10),
+                       ((px + b[0]) / 2, (py + b[1]) / 2 + (i - 1.5) * 4, 58 + 3 * i),
+                       (b[0] - 10, b[1] - 10, top + 24), (b[0], b[1], top + 8), (b[0], b[1], top)])
 
 w.boxes(HDR, (2.5, 2.5, 14), [(x, y, BB_TOP + 7) for x, y in ends])          # DuPont housings
 w.boxes(STEEL, (0.6, 0.6, 2), [(x, y, BB_TOP + 15) for x, y in ends])
@@ -357,13 +343,9 @@ for path in parts.values():
 view = asm.ActiveView
 
 
-def shot(name, zoom_to, hide=(), rotate=None, zoom_factor=None):
-    """Save the isometric (or rotated back) view zoomed onto some components."""
-    for c in comps.values():
-        c.Visible = 1
-    for h in hide:
-        comps[h].Visible = 0
-    asm.ShowNamedView2("*Back" if rotate else "*Isometric", -1)
+def shot(name, zoom_to, named="*Isometric", rotate=None, zoom_factor=None):
+    """Save a named view, optionally rotated, zoomed onto some components."""
+    asm.ShowNamedView2(named, -1)
     if rotate:
         view.RotateAboutCenter(*rotate)                     # radians about screen x, y
     asm.ClearSelection2(True)
@@ -376,11 +358,29 @@ def shot(name, zoom_to, hide=(), rotate=None, zoom_factor=None):
     assert asm.SaveAs3(str(FIGS / f"hardware_cad_{name}.jpg"), 0, 1) == 0, f"{name} view failed"
 
 
-shot("overview", ["torso", "breadboard", "esp32"])
-shot("breadboard", ["breadboard"])
-shot("belt", ["gy6500"], hide=["desk", "strap"], rotate=(0.35, 0.45), zoom_factor=0.4)
-for c in comps.values():
-    c.Visible = 1
+# "Print capture" renders the views at IMG_W x IMG_H px instead of the window size.
+# These are SolidWorks system options, so the user's values are put back afterwards.
+IMG_W, IMG_H, DPI = 3000, 1800, 300
+INT_OPTS = {6: 1, 9: DPI, 10: 12}            # print capture, DPI, user-defined paper size
+DBL_OPTS = {9: IMG_W / DPI * 0.0254, 8: IMG_H / DPI * 0.0254}   # paper width, height (m)
+saved = ({k: sw.GetUserPreferenceIntegerValue(k) for k in INT_OPTS},
+         {k: sw.GetUserPreferenceDoubleValue(k) for k in DBL_OPTS})
+try:
+    for k, v in INT_OPTS.items():
+        sw.SetUserPreferenceIntegerValue(k, v)
+    for k, v in DBL_OPTS.items():
+        sw.SetUserPreferenceDoubleValue(k, v)
+    shot("overview", ["strap", "breadboard", "esp32"])
+    shot("top", ["strap", "breadboard", "esp32"], named="*Top")
+    shot("breadboard", ["breadboard"])
+    shot("esp32", ["esp32"], zoom_factor=0.8)
+    shot("belt", ["gy6500"], named="*Top", rotate=(-0.7, 0.4), zoom_factor=0.8)
+    shot("leads", ["gy6500", "max30102"], rotate=(0.0, -0.6))
+finally:
+    for k, v in saved[0].items():
+        sw.SetUserPreferenceIntegerValue(k, v)
+    for k, v in saved[1].items():
+        sw.SetUserPreferenceDoubleValue(k, v)
 asm.ShowNamedView2("*Isometric", -1)
 asm.ViewZoomtofit2()
 sw.CommandInProgress = False

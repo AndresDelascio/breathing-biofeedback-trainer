@@ -82,11 +82,19 @@ It writes the three renders above and [`hardware/model/breathing_trainer_hardwar
 - The MAX30102 sits across the centre channel so no two of its pins share a row; on the real board it sits in the top half.
 - The belt leads are drawn as photographed: several jumpers joined end to end with tape, longer than the 20 cm leads in the wiring guide.
 
-The same model is also built as a SolidWorks 2026 assembly, one part per board, with the same dimensions and the same assumptions:
+The same model is also built as a SolidWorks 2026 assembly, one part per board, with the same dimensions and the same assumptions. Here the belt is off the body, lying flat on the desk beside the breadboard, so the whole build and all four GY-6500 leads are visible:
 
-| Overview | Breadboard | Belt sensor (strap hidden) |
-| --- | --- | --- |
-| ![SolidWorks assembly: torso with belt, leads to the breadboard on the desk](docs/figures/hardware_cad_overview.jpg) | ![SolidWorks: ESP32 and MAX30102 on the breadboard](docs/figures/hardware_cad_breadboard.jpg) | ![SolidWorks: GY-6500 with its header and leads](docs/figures/hardware_cad_belt.jpg) |
+| Overview | Top |
+| --- | --- |
+| ![SolidWorks assembly: belt strap on the desk with the GY-6500, four leads to the breadboard with the ESP32 and MAX30102](docs/figures/hardware_cad_overview.jpg) | ![SolidWorks top view: strap, leads and breadboard](docs/figures/hardware_cad_top.jpg) |
+
+| Breadboard | ESP32 |
+| --- | --- |
+| ![SolidWorks: ESP32 and MAX30102 on the breadboard](docs/figures/hardware_cad_breadboard.jpg) | ![SolidWorks: ESP32 close-up with its I2C jumpers](docs/figures/hardware_cad_esp32.jpg) |
+
+| GY-6500 on the strap | Belt leads into the breadboard |
+| --- | --- |
+| ![SolidWorks: GY-6500 with its header, DuPont housings and leads](docs/figures/hardware_cad_belt.jpg) | ![SolidWorks: the four belt leads landing on the breadboard](docs/figures/hardware_cad_leads.jpg) |
 
 [`hardware/model/build_solidworks.py`](hardware/model/build_solidworks.py) drives SolidWorks through its COM API, so it needs Windows, SolidWorks and `pywin32` in the venv (a dev tool, not an app dependency). It takes about 8 minutes:
 
@@ -95,7 +103,7 @@ The same model is also built as a SolidWorks 2026 assembly, one part per board, 
 .\.venv\Scripts\python.exe hardware\model\build_solidworks.py
 ```
 
-It writes the parts and `breathing_trainer.SLDASM` to `hardware/model/solidworks/`, a STEP export at `hardware/model/breathing_trainer_hardware.step` (both rebuilt locally, not committed) and the three views above.
+It writes the parts and `breathing_trainer.SLDASM` to `hardware/model/solidworks/`, a STEP export at `hardware/model/breathing_trainer_hardware.step` (both rebuilt locally, not committed) and the six views above at 3000 x 1800 px.
 
 ### Firmware (C++, Arduino framework, PlatformIO)
 

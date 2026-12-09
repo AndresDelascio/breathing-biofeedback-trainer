@@ -3,6 +3,7 @@
 ## 2026-12-09
 
 - **Hardware:** the same model as a SolidWorks 2026 assembly, built through the COM API by `hardware/model/build_solidworks.py` (about 8 minutes). One part per board, a STEP export, and three views in `docs/figures/hardware_cad_*.jpg`, shown in the README. The parts, assembly and STEP are rebuilt locally and not committed.
+- **Hardware:** the SolidWorks model now shows the belt strap lying on the desk beside the breadboard instead of on a torso, with the GY-6500 header, DuPont housings and all four leads wired to the board. Six views at 3000 x 1800 px: overview, top, breadboard, ESP32, GY-6500 close-up and the leads landing on the breadboard.
 
 ## 2026-12-08
 
