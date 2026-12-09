@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-09
+
+- **Hardware:** the same model as a SolidWorks 2026 assembly, built through the COM API by `hardware/model/build_solidworks.py` (about 8 minutes). One part per board, a STEP export, and three views in `docs/figures/hardware_cad_*.jpg`, shown in the README. The parts, assembly and STEP are rebuilt locally and not committed.
+
 ## 2026-12-08
 
 - **Hardware:** a Blender model of the build (breadboard, ESP32, MAX30102, GY-6500 belt and wiring), made by `hardware/model/build_model.py`. It exports `breathing_trainer_hardware.glb` and three renders in `docs/figures/`, shown in the README with the assumptions it makes.

@@ -10,5 +10,10 @@ sessions/*.csv
 *.blend
 *.blend1
 
+# SolidWorks parts, assembly and STEP, rebuilt by hardware/model/build_solidworks.py
+hardware/model/solidworks/
+hardware/model/*.step
+~$*
+
 # Post drafts, kept local
 docs/portfolio_post.md

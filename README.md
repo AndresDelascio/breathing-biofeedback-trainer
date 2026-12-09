@@ -82,6 +82,21 @@ It writes the three renders above and [`hardware/model/breathing_trainer_hardwar
 - The MAX30102 sits across the centre channel so no two of its pins share a row; on the real board it sits in the top half.
 - The belt leads are drawn as photographed: several jumpers joined end to end with tape, longer than the 20 cm leads in the wiring guide.
 
+The same model is also built as a SolidWorks 2026 assembly, one part per board, with the same dimensions and the same assumptions:
+
+| Overview | Breadboard | Belt sensor (strap hidden) |
+| --- | --- | --- |
+| ![SolidWorks assembly: torso with belt, leads to the breadboard on the desk](docs/figures/hardware_cad_overview.jpg) | ![SolidWorks: ESP32 and MAX30102 on the breadboard](docs/figures/hardware_cad_breadboard.jpg) | ![SolidWorks: GY-6500 with its header and leads](docs/figures/hardware_cad_belt.jpg) |
+
+[`hardware/model/build_solidworks.py`](hardware/model/build_solidworks.py) drives SolidWorks through its COM API, so it needs Windows, SolidWorks and `pywin32` in the venv (a dev tool, not an app dependency). It takes about 8 minutes:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install pywin32
+.\.venv\Scripts\python.exe hardware\model\build_solidworks.py
+```
+
+It writes the parts and `breathing_trainer.SLDASM` to `hardware/model/solidworks/`, a STEP export at `hardware/model/breathing_trainer_hardware.step` (both rebuilt locally, not committed) and the three views above.
+
 ### Firmware (C++, Arduino framework, PlatformIO)
 
 [firmware/esp32_biofeedback](firmware/esp32_biofeedback/esp32_biofeedback.ino) runs two loops on the ESP32's millisecond clock:
@@ -354,7 +369,7 @@ breathing-biofeedback-trainer/
 ├── hardware/
 │   ├── bom.md                 Parts chosen, prices and purpose of each
 │   ├── wiring.md              ESP32, MAX30102 and GY-6500 belt assembly
-│   └── model/                 Blender script that builds the 3D model, and its .glb export
+│   └── model/                 Blender and SolidWorks scripts that build the 3D model, and its .glb export
 ├── docs/                      Requirements, methods, testing plan, verification, guides (index in docs/README.md)
 │   ├── figures/               Real-session figures, the wiring diagram and the 3D model renders
 │   └── screenshots/           App screenshots (demo mode), one per method in methods/
