@@ -15,5 +15,6 @@ Start with the first two; they carry the engineering evidence.
 | [wiring_bom.html](wiring_bom.html) | Wiring drawings and a tick-off shopping list; download and open in a browser | Planning guide; some drawings predate the 20 cm belt leads |
 | [assembly_guide.html](assembly_guide.html) | Step-by-step build with drawings and multimeter checks; download and open in a browser | Planning guide |
 | [system_overview.svg](system_overview.svg) | System diagram used in the README | Current |
-| [figures/](figures/) | Real-session figures (from `tools/plot_session.py`) and the wiring diagram | Current |
+| [hardware.md](hardware.md) | Blender and SolidWorks models of the build, the animation, and how to rebuild them | Current |
+| [figures/](figures/) | Real-session figures (from `tools/plot_session.py` and `tools/plot_methods.py`), the wiring diagram, the 3D model renders and the animation | Current |
 | [screenshots/](screenshots/) | App screenshots, all in demo mode | Current |

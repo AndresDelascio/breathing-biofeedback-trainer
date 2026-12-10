@@ -4,28 +4,75 @@
 
 A guided breathing trainer I designed and built. A microcontroller (ESP32) reads a motion sensor strapped to the belly and an optical pulse sensor under a fingertip. A Python desktop app shows whether you are keeping to the guided pace and how your heart rate rises and falls with each breath. A demo mode runs the whole app without any hardware. It is an educational prototype, **not a medical device**.
 
+![Animated 3D model of the build: the belly rises and falls with the belt sensor, and a dot flashes on every heartbeat while the heart-rate readout climbs on the inhale and falls on the exhale](docs/figures/breathing_animation.gif)
+
+*Real data on a Blender model of the build: one guided breath from the 2026-12-09 session. The belly follows the belt sensor (motion scaled up to be visible) and the dot flashes on each detected heartbeat. [How it is made](docs/hardware.md#animation-from-a-real-session).*
+
 **Status:**
-- **Software:** done and covered by 63 automated tests.
+- **Software:** done and covered by 64 automated tests.
 - **Firmware:** flashed to the ESP32 on 2026-12-01.
 - **Hardware:** sensor headers soldered; the ESP32 and both sensors are wired on a breadboard.
-- **Real use:** tested in one 5-minute session on myself on 2026-12-04; results are [below](#results-from-a-real-session).
+- **Real use:** 5-minute resonance sessions on myself on 2026-12-04 and 2026-12-09, then one cyclic sighing and one power breathing session on 2026-12-10; results are [below](#results-across-methods).
 
 ## Result
 
-**Measured, one 5-minute session on myself (2026-12-04), guide at 6 breaths/min:** after a 65 s warm-up, the breathing rate measured by the belly sensor stayed within 0.2 breaths/min of the guide (mean error 0.07/min). The heart-rate swing per breath had a median of 24 bpm across 25 breaths. The pulse signal is noisy: the filter rejected 45% of detected beats, and the swing has not been checked against a chest strap or ECG.
+**Measured, one 5-minute session on myself (2026-12-09), guide at 5.5 s in and 5.5 s out (5.5 breaths/min):** after a 65 s warm-up, the breathing rate measured by the belly sensor stayed within 0.3 breaths/min of the guide (mean error 0.06/min). The heart-rate swing per breath had a median of 27 bpm across 27 breaths. The filter rejected 6% of detected beats (45% in the first session, before the new beat detector). The swing has not been checked against a chest strap or ECG.
 
 ![Heart rate rising in most shaded guided inhales and falling in the exhales, above the belly movement following the guide, over 60 seconds of the real session](docs/figures/session_window.svg)
 
-*Measured: 60 s of the 2026-12-04 session. Shaded bands are guided inhales. Not checked against a reference device.*
+*Measured: 60 s of the 2026-12-09 session. Shaded bands are guided inhales. Not checked against a reference device.*
 
 | At a glance | |
 | --- | --- |
-| **Measured** | One 5-minute session on one person: belt breathing rate, pulse, heart-rate swing, and breath size against the tilt scale ([details](#results-from-a-real-session)) |
+| **Measured** | Three methods, one session each, on one person: belt breathing rate, pulse, heart-rate swing, and breath size against the tilt scale ([calibration](#how-i-calibrated-it), [methods](#results-across-methods)) |
 | **Simulated** | Breath-detector stress test and the heart-rate swing error budget |
 | **Assumed** | The 20% beat filter |
-| **Not yet checked** | Belt rate against manual breath counts; pulse against a chest strap or reference oximeter; the six methods on real sensors |
+| **Not yet checked** | Belt rate against manual breath counts; pulse against a chest strap or reference oximeter; long exhale, box breathing and breath-hold on real sensors |
 
 **Where to look next:** [requirements and error budget](docs/requirements.md) · [test evidence](docs/verification.md) · [raw session data](data/README.md) · [firmware](firmware/esp32_biofeedback/esp32_biofeedback.ino) · [all docs](docs/README.md)
+
+## How I calibrated it
+
+Four checks, all on recordings of myself. They show the chain works and is set up sensibly; none of them is against a reference device yet.
+
+![Top: the belt reading over the whole 5-minute session, every breath well inside the 0 to 4095 sensor range. Bottom: the same 60 seconds of heart rate with the old and the new beat detector; the old one scatters and loses many beats, the new one draws a smooth rise and fall with each guided breath](docs/figures/calibration.svg)
+
+*Measured. Top: raw belt counts for the 2026-12-09 session against the sensor's range. Bottom: heart rate from 120 to 180 s with the old detector (2026-12-04) and the new one (2026-12-09); amber dots are beats the app's 20% filter rejected.*
+
+1. **Tilt scale.** The firmware sends belly tilt on a 0–4095 scale centred at 2048, at 200 counts per degree (`IMU_COUNTS_PER_DEG`). In the 2026-12-09 session each guided breath moved the belt 803–1057 counts (about 4–5° of tilt) and nothing clipped, so there is room for deeper breaths and posture drift.
+2. **Belt rate against the guide.** With the guide at a known 5.5 breaths/min, the rate the app computes from the belt had a median of 5.4/min and a mean error of 0.06/min after the 65 s warm-up. This checks the whole chain (sensor, firmware, breath detector), not yet against manual counts.
+3. **Beat detector.** The app drops a beat whose interval jumps more than 20% from the one before. With SparkFun's `checkForBeat` (2026-12-04) the filter dropped 45% of beats. I replaced it with my own detector in the firmware, timed by sample count, and the filter dropped 6% (2026-12-09).
+4. **Setup.** Two sessions 13 minutes apart on 2026-12-09, same code. In the first, the pulse faded to about a tenth of its size and the belt read 10.6 breaths/min against the 5.5 guide, because shifting in the chair moved the belt more than a breath did. Warm hands, a lightly resting fingertip, a supported forearm, a tighter belt and sitting still fixed both.
+
+## Results across methods
+
+After resonance breathing I tried two of the faster methods. Each row is one session on myself; all numbers are measured.
+
+| Method and guide | Session | Result |
+| --- | --- | --- |
+| **Resonance**: 5.5 s in, 5.5 s out (5.5 breaths/min) | 2026-12-09, 5 min | Belt rate 5.4/min. Heart-rate swing median 27 bpm over 27 breaths. 6% of beats rejected. |
+| **Cyclic sighing**: 2 s in, 1 s top-up sniff, 6 s out (6.7 breaths/min) | 2026-12-10, 3 min | Heart rate rose and fell once per breath (6.8 cycles/min against the 6.7 guide). Swing median 22 bpm (middle half 18–27) over 19 breaths. 19% of beats rejected. |
+| **Power breathing** (Wim Hof-style): 30 fast breaths, then a hold, 2 rounds | 2026-12-10, 8 min | Belt rate 20.0/min against the 20/min guide. Heart rate median 93 bpm while breathing fast, 75 bpm in the holds. First hold 123 s. 15% of beats rejected. |
+
+![Cyclic sighing: heart rate climbing through each inhale and top-up sniff and falling through the long exhale, above the belly movement with its small second rise for the top-up](docs/figures/cyclic_sighing.svg)
+
+*Measured: 60 s of the 2026-12-10 cyclic sighing session. The brighter band is the 1 s top-up sniff.*
+
+![Power breathing: heart rate near 100 bpm during each block of 30 fast breaths and dropping to about 75 bpm in the holds that follow, above the belly movement, fast during breathing and flat in the holds](docs/figures/power_breathing.svg)
+
+*Measured: the whole 2026-12-10 power breathing session, two rounds.*
+
+Limits of these two sessions:
+
+- **Cyclic sighing:** the belt rate the app showed read high (median 7.7/min against 6.7), because the top-up sniff makes a second small rise that the breath detector sometimes counts as a breath. I have left the detector's tuned 30% threshold alone for now, since it works for the other methods.
+- **Power breathing:** I planned 3 rounds and stopped after 2. The end of the second hold was not marked in the recording, so only the first hold time is reported. Round by round, the median heart rate went from 100 bpm (fast breathing) to 80 bpm (hold) in round 1, and from 90 to 74 bpm in round 2. The SpO₂ estimate dipped during the holds, but it is uncalibrated, so it is not reported as a result.
+- One session per method, one person, no reference device.
+
+Make the figures and numbers again with:
+
+```powershell
+.\.venv\Scripts\python.exe tools\plot_methods.py
+```
 
 ## What it does
 
@@ -61,49 +108,11 @@ Parts cost **$104.45 CAD** before tax with spares ([bill of materials](hardware/
 
 #### 3D model of the build
 
-A Blender model of the prototype as built: the ESP32 and the MAX30102 on the breadboard, and the GY-6500 on its belt at the navel, wired back on long leads.
-
-![Overview: the GY-6500 belt on a torso, its four leads taped together and running to the breadboard with the ESP32 and the MAX30102](docs/figures/hardware_model_overview.jpg)
-
-| Breadboard | Belt sensor (strap hidden) |
+| Blender | SolidWorks |
 | --- | --- |
-| ![ESP32 and MAX30102 on the breadboard with the four bus wires](docs/figures/hardware_model_breadboard.jpg) | ![GY-6500 with its header and the four leads](docs/figures/hardware_model_belt.jpg) |
+| ![Blender model: the GY-6500 belt on a torso, its leads running to the breadboard with the ESP32 and the MAX30102](docs/figures/hardware_model_overview.jpg) | ![SolidWorks assembly: the belt lying on the desk, its four leads running to the breadboard](docs/figures/hardware_cad_overview.jpg) |
 
-The script builds everything, so the model can be rebuilt or changed without opening Blender:
-
-```powershell
-& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup --python hardware/model/build_model.py
-```
-
-It writes the three renders above and [`hardware/model/breathing_trainer_hardware.glb`](hardware/model/breathing_trainer_hardware.glb), which opens in Blender or any glTF viewer. Limits:
-
-- Board and breadboard sizes are nominal vendor dimensions, not measured.
-- Layout follows photos of the real build. Which wire colour carries which signal, and which way the ESP32 faces, could not be read from the photos, so they are assumed; [hardware/wiring.md](hardware/wiring.md) is the reference for the connections.
-- The MAX30102 sits across the centre channel so no two of its pins share a row; on the real board it sits in the top half.
-- The belt leads are drawn as photographed: several jumpers joined end to end with tape, longer than the 20 cm leads in the wiring guide.
-
-The same model is also built as a SolidWorks 2026 assembly, one part per board, with the same dimensions and the same assumptions. Here the belt is off the body, lying flat on the desk beside the breadboard, so the whole build and all four GY-6500 leads are visible:
-
-| Overview | Top |
-| --- | --- |
-| ![SolidWorks assembly: belt strap on the desk with the GY-6500, four leads to the breadboard with the ESP32 and MAX30102](docs/figures/hardware_cad_overview.jpg) | ![SolidWorks top view: strap, leads and breadboard](docs/figures/hardware_cad_top.jpg) |
-
-| Breadboard | ESP32 |
-| --- | --- |
-| ![SolidWorks: ESP32 and MAX30102 on the breadboard](docs/figures/hardware_cad_breadboard.jpg) | ![SolidWorks: ESP32 close-up with its I2C jumpers](docs/figures/hardware_cad_esp32.jpg) |
-
-| GY-6500 on the strap | Belt leads into the breadboard |
-| --- | --- |
-| ![SolidWorks: GY-6500 with its header, DuPont housings and leads](docs/figures/hardware_cad_belt.jpg) | ![SolidWorks: the four belt leads landing on the breadboard](docs/figures/hardware_cad_leads.jpg) |
-
-[`hardware/model/build_solidworks.py`](hardware/model/build_solidworks.py) drives SolidWorks through its COM API, so it needs Windows, SolidWorks and `pywin32` in the venv (a dev tool, not an app dependency). It takes about 8 minutes:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install pywin32
-.\.venv\Scripts\python.exe hardware\model\build_solidworks.py
-```
-
-It writes the parts and `breathing_trainer.SLDASM` to `hardware/model/solidworks/`, a STEP export at `hardware/model/breathing_trainer_hardware.step` (both rebuilt locally, not committed) and the six views above at 3000 x 1800 px.
+Both models are built by scripts from nominal vendor dimensions, laid out from photos of the real build. More views, the assumptions and how to rebuild them are in [docs/hardware.md](docs/hardware.md).
 
 ### Firmware (C++, Arduino framework, PlatformIO)
 
@@ -156,14 +165,14 @@ flowchart LR
 
 ### Verification
 
-**Software tests:** 63 automated tests, all passing on Windows 11 with Python 3.13 (see [verification](docs/verification.md)). GitHub Actions runs them on Ubuntu and Windows, and builds the firmware, on every push. They cover:
+**Software tests:** 64 automated tests, all passing on Windows 11 with Python 3.13 (see [verification](docs/verification.md)). GitHub Actions runs them on Ubuntu and Windows, and builds the firmware, on every push. They cover:
 - the protocol parser and the device clock;
 - the guide timing and the six methods (phase order, round holds, the safety check, the session CSV and the summary);
 - the serial reader, through pyserial's `loop://` port;
 - the breath detector, including a shallow tilt case;
 - the heart-rate swing, including 3% missed beats and a split extra beat;
 - the full window in demo mode;
-- the real-session figures and numbers above.
+- the real-session, calibration and method figures and their numbers.
 
 **Requirements and error budget:** [one page](docs/requirements.md) with the numbered requirements, the simulated error budget for the heart-rate swing, and which test covers each requirement.
 
@@ -197,27 +206,28 @@ The first version of the detector showed a rate only 26–82% of the time on the
 
 ## Results from a real session
 
-On 2026-12-04 I did one 5-minute session on myself: guide at 4 s in and 6 s out (6 breaths/min), finger resting on the pulse sensor, and the belt sensor on my belly on 20 cm leads. The recording is [data/sample_live_session.csv](data/sample_live_session.csv) (the app's CSV with the columns the figures need). The figures and numbers below come from it, through the same functions the app uses.
+On 2026-12-09 I did a 5-minute resonance session on myself: guide at 5.5 s in and 5.5 s out (5.5 breaths/min), finger resting on the pulse sensor, and the belt sensor on my belly on 20 cm leads. It ran the firmware with the new beat detector (commit `9397bc9`). The recording is [data/sample_live_session.csv](data/sample_live_session.csv) (the app's CSV with the columns the figures need). The figures and numbers below come from it, through the same functions the app uses.
 
-![Measured breathing rate settling to the 6 breaths/min target after about a minute and staying there, above the heart-rate swing for each of 25 guided breaths](docs/figures/session_overview.svg)
+![Measured breathing rate settling to the 5.5 breaths/min target after about a minute and staying there, above the heart-rate swing for each of 27 guided breaths](docs/figures/session_overview.svg)
 
-*Measured: the whole 2026-12-04 session. The first 65 s are warm-up and not scored. The 60 s close-up is [at the top](#result).*
+*Measured: the whole 2026-12-09 session. The first 65 s are warm-up and not scored. The 60 s close-up is [at the top](#result).*
 
 | Measure (all measured) | Value |
 | --- | --- |
-| Recording | 295 s at 25.2 samples/s, guide 6 breaths/min |
-| Finger on sensor | 99.4% of samples |
-| Belt breathing rate after 65 s | median 6.0/min, range 5.8–6.2, mean error 0.07/min against the 6.0 target |
-| Beats detected / kept by the filter | 355 / 195 (45% rejected) |
-| Median pulse | 71.7 bpm |
-| Heart-rate swing per breath | median 24 bpm (middle half 18–31), 25 breaths |
+| Recording | 300 s at 25.3 samples/s, guide 5.5 breaths/min |
+| Finger on sensor | 100.0% of samples |
+| Belt breathing rate after 65 s | median 5.4/min, range 5.4–5.7, mean error 0.06/min against the 5.45 target |
+| Beats detected / kept by the filter | 354 / 334 (6% rejected) |
+| Median pulse | 71.5 bpm |
+| Heart-rate swing per breath | median 27 bpm (middle half 25–29), 27 breaths |
 
 What it shows:
 
-- **The belt tracks breathing.** Once settled, the measured rate stayed within 0.2 breaths/min of the guide for the rest of the session. In the first minute the rate is blank, then settles from high readings; that warm-up is shaded in the figure.
-- **The heart-rate swing is visible.** Heart rate rises in most guided inhales and falls in the exhales, which is the effect the trainer is built to show.
-- **The pulse signal is noisy.** The filter rejected 45% of detected beats as missed or extra beats, and the gaps show in the close-up. The 24 bpm swing has not been checked against a chest strap or ECG, so treat it as a rough number. The simulated [error budget](docs/requirements.md#heart-rate-swing-error-budget) shows why: beat-timing jitter of 5 to 20 ms rms alone gives a 90th-percentile swing error of 0.7 to 5.4 bpm, and this detector's jitter is not known. Steadier finger contact and a better beat detector are the next things to improve.
-- **Belt-lead length matters.** With 60 cm leads (three jumpers chained) the belt sensor dropped out 37 times in 150 s. With one 20 cm jumper per wire there were no dropouts in this session.
+- **The belt tracks breathing.** Once settled, the measured rate stayed within 0.3 breaths/min of the guide for the rest of the session. In the first minute the rate is blank, then settles; that warm-up is shaded in the figure.
+- **The heart-rate swing is clear and steady.** Heart rate rises in the guided inhales and falls in the exhales, and the middle half of breaths swung 25–29 bpm. The swing has not been checked against a chest strap or ECG. The simulated [error budget](docs/requirements.md#heart-rate-swing-error-budget) gives the scale of the doubt: beat-timing jitter of 5 to 20 ms rms alone gives a 90th-percentile swing error of 0.7 to 5.4 bpm.
+- **The new beat detector fixed most of the pulse noise.** The first session (2026-12-04, SparkFun's `checkForBeat`) lost 45% of beats to the filter; this one lost 6%. The pulse still weakened in the last 30 s, which left one 4 s gap at 262 s.
+- **Setup matters as much as code.** An earlier session the same evening went wrong without any code change; see [How I calibrated it](#how-i-calibrated-it).
+- **Belt-lead length matters.** With 60 cm leads (three jumpers chained) the belt sensor dropped out 37 times in 150 s. With one 20 cm jumper per wire there were no dropouts.
 
 Make the figures again from any session CSV:
 
@@ -230,16 +240,16 @@ Make the figures again from any session CSV:
 This is an educational prototype, **not a medical device**. It is not a pulse oximeter, an apnea monitor or an ECG.
 
 - The belt measures belly movement, not airflow. Body movement can look like breathing.
-- Pulse comes from an optical sensor and SparkFun's simple beat detector. Motion, cold fingers and light leaks cause missed or extra beats, which show up directly in the heart-rate swing.
+- Pulse comes from an optical sensor and a simple beat detector in the firmware. Motion, cold fingers and light leaks cause missed or extra beats, which show up directly in the heart-rate swing.
 - SpO₂ is an uncalibrated estimate from the Maxim reference algorithm. Don't use it for any health decision.
 - The heart-rate swing is a simple max minus min per breath, not a validated HRV measure.
 
-**Measured:** one 5-minute session on one person (above). The belt followed the guide within 0.2 breaths/min after warm-up. In the same recording each breath moved the belt 590–1004 counts (about 3–5° of tilt), so the tilt scale of 200 counts/degree keeps breaths well inside the 0–4095 range.
+**Measured:** one session each of resonance, cyclic sighing and power breathing, on one person (above). In the resonance session the belt followed the guide within 0.3 breaths/min after warm-up, and each breath moved the belt 803–1057 counts (about 4–5° of tilt), well inside the 0–4095 range.
 
 **Not yet checked:**
 - belt rate against manual breath counts, and pulse against a reference oximeter or chest strap (procedure in the [testing plan](docs/testing_plan.md));
 - the 20% beat-filter limit, a common rule not yet checked against a reference on this sensor;
-- the six methods on real sensors: so far only paced 4 s/6 s breathing has been recorded live.
+- long exhale, box breathing and breath-hold on real sensors: so far only resonance, cyclic sighing and power breathing have been recorded live.
 
 Breathe comfortably and stop if you feel dizzy. The Power and Train methods include breath holds and can cause fainting: sit or lie down, never practise in or near water, and read the safety notes in [docs/breathing_methods.md](docs/breathing_methods.md) first.
 
@@ -369,17 +379,18 @@ breathing-biofeedback-trainer/
 │   ├── sources.py             Demo generator and USB serial reader thread
 │   ├── assets/                Breathing-ring artwork and icons, made by me
 │   └── requirements.txt       pyserial only; not needed for demo
-├── data/                      One real session recording and its column units (README.md)
+├── data/                      Real session recordings (three methods, plus the first session) and their column units (README.md)
 ├── tools/
 │   ├── plot_session.py        Figures and numbers from a session CSV (standard library only)
+│   ├── plot_methods.py        Calibration and cyclic sighing / power breathing figures
 │   └── hr_swing_budget.py     Simulated heart-rate swing error budget in docs/requirements.md
 ├── firmware/                  ESP32 sketch and pinned PlatformIO build
 ├── hardware/
 │   ├── bom.md                 Parts chosen, prices and purpose of each
 │   ├── wiring.md              ESP32, MAX30102 and GY-6500 belt assembly
-│   └── model/                 Blender and SolidWorks scripts that build the 3D model, and its .glb export
-├── docs/                      Requirements, methods, testing plan, verification, guides (index in docs/README.md)
-│   ├── figures/               Real-session figures, the wiring diagram and the 3D model renders
+│   └── model/                 Blender and SolidWorks scripts that build and animate the 3D model, and its .glb export
+├── docs/                      Requirements, methods, testing plan, verification, 3D model, guides (index in docs/README.md)
+│   ├── figures/               Real-session figures, the wiring diagram, the 3D model renders and the animation
 │   └── screenshots/           App screenshots (demo mode), one per method in methods/
 ├── tests/                     Unit, serial, GUI, stress and figure tests
 ├── sessions/                  Your own session CSVs (not committed)
@@ -394,7 +405,7 @@ breathing-biofeedback-trainer/
 
 On macOS or Linux: `python3 -m venv .venv && .venv/bin/python -m pip install -r app/requirements.txt && .venv/bin/python -m unittest discover -s tests` (CI runs the suite on Ubuntu).
 
-- The GUI tests need a desktop display, and the 4 serial tests need pyserial; without them those tests are skipped, not failed. The 63-test count is with both.
+- The GUI tests need a desktop display, and the 4 serial tests need pyserial; without them those tests are skipped, not failed. The 64-test count is with both.
 - The stress test takes about 25 s.
 - The firmware builds with `.\.venv\Scripts\pio.exe run -d firmware` after `.\.venv\Scripts\python.exe -m pip install platformio`. The first build downloads the ESP32 toolchain (about 5 min).
 - GitHub Actions runs the tests on Ubuntu and Windows with Python 3.13, and the same firmware build, on every push (`.github/workflows/ci.yml`).

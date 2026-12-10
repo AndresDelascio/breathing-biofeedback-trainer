@@ -1,0 +1,62 @@
+# 3D model of the build
+
+Two models of the prototype as built: a Blender scene (renders, the animation and a `.glb` export) and a SolidWorks 2026 assembly (parts, STEP export and six views). Both use the same nominal dimensions and the same assumptions. The real connections are in [hardware/wiring.md](../hardware/wiring.md).
+
+## Blender
+
+The ESP32 and the MAX30102 on the breadboard, and the GY-6500 on its belt at the navel, wired back on long leads.
+
+![Overview: the GY-6500 belt on a torso, its four leads taped together and running to the breadboard with the ESP32 and the MAX30102](figures/hardware_model_overview.jpg)
+
+| Breadboard | Belt sensor (strap hidden) |
+| --- | --- |
+| ![ESP32 and MAX30102 on the breadboard with the four bus wires](figures/hardware_model_breadboard.jpg) | ![GY-6500 with its header and the four leads](figures/hardware_model_belt.jpg) |
+
+A script builds everything, so the model can be rebuilt or changed without opening Blender:
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup --python hardware/model/build_model.py
+```
+
+It writes the three renders above, `hardware/model/breathing_trainer_hardware.blend` (local, not committed) and [`hardware/model/breathing_trainer_hardware.glb`](../hardware/model/breathing_trainer_hardware.glb), which opens in Blender or any glTF viewer.
+
+### Animation from a real session
+
+The animation at the top of the [README](../README.md) is driven by the 2026-12-09 recording: the belly and belt follow the measured belt signal for one guided breath (11 s), and the dot and the boards' red LEDs flash on each detected beat. The belly motion is scaled up to be visible; a real breath tilts the belt about 3–5°. After building the model, render the frames and make the GIF:
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b hardware/model/breathing_trainer_hardware.blend --python hardware/model/animate_breathing.py -- frames
+ffmpeg -framerate 12 -i frames/frame_%04d.png -vf "scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse" -loop 0 docs/figures/breathing_animation.gif
+```
+
+### Limits
+
+- Board and breadboard sizes are nominal vendor dimensions, not measured.
+- Layout follows photos of the real build. Which wire colour carries which signal, and which way the ESP32 faces, could not be read from the photos, so they are assumed.
+- The MAX30102 sits across the centre channel so no two of its pins share a row; on the real board it sits in the top half.
+- The belt leads are drawn as photographed: several jumpers joined end to end with tape, longer than the 20 cm leads in the wiring guide.
+
+## SolidWorks
+
+One part per board. Here the belt is off the body, lying flat on the desk beside the breadboard, so the whole build and all four GY-6500 leads are visible.
+
+| Overview | Top |
+| --- | --- |
+| ![SolidWorks assembly: belt strap on the desk with the GY-6500, four leads to the breadboard with the ESP32 and MAX30102](figures/hardware_cad_overview.jpg) | ![SolidWorks top view: strap, leads and breadboard](figures/hardware_cad_top.jpg) |
+
+| Breadboard | ESP32 |
+| --- | --- |
+| ![SolidWorks: ESP32 and MAX30102 on the breadboard](figures/hardware_cad_breadboard.jpg) | ![SolidWorks: ESP32 close-up with its I2C jumpers](figures/hardware_cad_esp32.jpg) |
+
+| GY-6500 on the strap | Belt leads into the breadboard |
+| --- | --- |
+| ![SolidWorks: GY-6500 with its header, DuPont housings and leads](figures/hardware_cad_belt.jpg) | ![SolidWorks: the four belt leads landing on the breadboard](figures/hardware_cad_leads.jpg) |
+
+[`hardware/model/build_solidworks.py`](../hardware/model/build_solidworks.py) drives SolidWorks through its COM API, so it needs Windows, SolidWorks and `pywin32` in the venv (a dev tool, not an app dependency). It takes about 8 minutes:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install pywin32
+.\.venv\Scripts\python.exe hardware\model\build_solidworks.py
+```
+
+It writes the parts and `breathing_trainer.SLDASM` to `hardware/model/solidworks/`, a STEP export at `hardware/model/breathing_trainer_hardware.step` (both rebuilt locally, not committed) and the six views above at 3000 x 1800 px.

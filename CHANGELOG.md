@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-10
+
+- **README restructured:** an animated header, then the result, "How I calibrated it" (tilt scale, belt rate against the guide, beat detector 45% → 6% rejected, setup), "Results across methods" (resonance, cyclic sighing, power breathing, one session each), the hardware, and how to run it. The full 3D model gallery and build steps moved to `docs/hardware.md`; two pictures stay in the README.
+- **New data:** cyclic sighing and power breathing sessions (2026-12-10) and the first session (2026-12-04) in `data/`.
+- **New figures:** `tools/plot_methods.py` makes `calibration.svg`, `cyclic_sighing.svg` and `power_breathing.svg` and prints their numbers; `tests/test_plot_methods.py` checks them.
+- **Animation:** `hardware/model/animate_breathing.py` drives the Blender model with one guided breath from the 2026-12-09 session (belly from the belt signal, LED and dot on each beat), rendered to `docs/figures/breathing_animation.gif`.
+- **Real-session results:** `data/sample_live_session.csv`, the README figures and numbers now come from a 5-minute resonance session on the new firmware (2026-12-09, 5.5 s in / 5.5 s out): belt rate 5.4/min against 5.45, 6% of beats rejected (45% on 2026-12-04), heart-rate swing median 27 bpm. The README also notes what an earlier, worse session that evening showed about finger and belt setup. `tools/plot_session.py` prints the guide rate to 2 digits and dates its figures 2026-12-09.
+
 ## 2026-12-09
 
 - **Firmware:** own beat detector instead of SparkFun's `checkForBeat`, beats timed by sample count instead of buffer-read time, and the MAX30102 at 400 samples/s averaged by 4. Measured on a 71 s finger check: 78 beats, median beat-to-beat change 40 ms, none over 200 ms and none rejected by the app (the 2026-12-04 session had 21% over 200 ms and 31% rejected). The old session CSVs were deleted to record every method again.
