@@ -4,7 +4,7 @@ Test suite last run December 5, 2026 on Windows 11, Python 3.13 with Tk. The oth
 
 | Check | Result |
 | --- | --- |
-| Full test suite (`python -m unittest discover -s tests`) | **63 tests passed** (2026-12-05, Windows 11, Python 3.13, pyserial installed). Without pyserial the 4 serial tests are skipped; without a display the GUI tests are skipped |
+| Full test suite (`python -m unittest discover -s tests`) | **64 tests passed** (2026-12-10, Windows 11, Python 3.13, pyserial installed). Without pyserial the 4 serial tests are skipped; without a display the GUI tests are skipped |
 | Protocol | Valid samples, ignored boot/info lines, rejection of every malformed field, readable firmware error messages |
 | Device clock | Bursty USB arrival (4 lines per burst, 0–30 ms latency) maps back to even 40 ms device spacing; a device reset re-anchors |
 | Serial transport | Real pyserial through a `loop://` port: fragmented lines, firmware error → pulse reset, invalid sample → no reset, oversized-line recovery, disconnect |
@@ -16,8 +16,9 @@ Test suite last run December 5, 2026 on Windows 11, Python 3.13 with Tk. The oth
 | Window drawing | Measured 2026-11-30 (Windows 11, Python 3.13, demo source): first paint 0.33 s, one 40 ms update with its repaint about 5 ms. Before the stretched images got a 128 px centre these were 11.8 s and about 46 ms. A test fails if an image centre shrinks again |
 | ESP32 firmware compilation | Passed 2026-11-23 on Windows 11 with PlatformIO 6.2.0, including the GY-6500 belt code (23,616 B RAM, 295,017 B flash). No warnings from the sketch; one `I2C_BUFFER_LENGTH redefined` warning inside the SparkFun library. Flashed to the ESP32 on 2026-12-01 and used for the 2026-12-04 session. The RAM and flash sizes are from the 2026-11-23 build |
 | Continuous integration | `.github/workflows/ci.yml` runs the suite on Ubuntu and Windows and the firmware build on every push. Passing on `main` as of 2026-12-06; the CI badge in the README shows the current status |
-| Real session (2026-12-04) | One 5-minute session on myself, ESP32 on USB, 20 cm belt leads: belt rate 6.0/min median after warm-up against a 6.0 target (mean error 0.07/min); finger on 99.4% of samples; 45% of detected beats rejected by the 20% rule. `tests/test_plot_session.py` checks these numbers against `data/sample_live_session.csv` |
+| Real session (2026-12-04) | One 5-minute session on myself, ESP32 on USB, 20 cm belt leads: belt rate 6.0/min median after warm-up against a 6.0 target (mean error 0.07/min); finger on 99.4% of samples; 45% of detected beats rejected by the 20% rule. Old firmware beat detector. Data replaced by the 2026-12-09 session, still in git history |
+| Real session (2026-12-09) | 5-minute resonance session on myself, guide 5.5 s in / 5.5 s out, firmware `9397bc9`: belt rate 5.4/min median after warm-up against 5.45 (mean error 0.06/min); finger on 100% of samples; 6% of detected beats rejected; heart-rate swing median 27 bpm. `tests/test_plot_session.py` checks these numbers against `data/sample_live_session.csv` |
 
-**Tilt scale:** `IMU_COUNTS_PER_DEG = 200` was checked on the same recording. Guided breaths swung 590–1004 counts (about 3–5° of tilt) with no clipping after warm-up; see `firmware/README.md`.
+**Tilt scale:** `IMU_COUNTS_PER_DEG = 200` was checked on both recordings. Guided breaths swung 590–1004 counts (2026-12-04) and 803–1057 counts (2026-12-09), about 3–5° of tilt, with no clipping after warm-up; see `firmware/README.md`.
 
 **Not tested:** belt rate against manual breath counts, pulse or SpO₂ against a reference device, the breathing methods other than paced 4 s/6 s breathing, motion artifacts, other people. Complete the comparisons in `testing_plan.md` before relying on any measured trend.

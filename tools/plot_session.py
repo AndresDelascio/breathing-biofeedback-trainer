@@ -23,7 +23,7 @@ FONT = "font-family='Segoe UI, Helvetica, Arial, sans-serif'"
 WIDTH, LEFT, RIGHT = 900, 64, 24  # px
 WARMUP_S = 65  # the belt rate is blank, then settling, for about the first minute (see README)
 HR_GAP_S = 2.0  # break the heart-rate line where kept beats are further apart (a rejected beat)
-TAG = "Measured · one session · 2026-12-04"
+TAG = "Measured · one session · 2026-12-09"
 
 
 def load(path):
@@ -141,8 +141,8 @@ class Panel:
         return out
 
 
-def figure(panels, height, title):
-    tag = f"<text x='{WIDTH - RIGHT}' y='34' fill='{AMBER}' font-size='12' text-anchor='end' {FONT}>{TAG}</text>"
+def figure(panels, height, title, tag_text=TAG):
+    tag = f"<text x='{WIDTH - RIGHT}' y='34' fill='{AMBER}' font-size='12' text-anchor='end' {FONT}>{tag_text}</text>"
     body = "\n".join(panels + [tag])
     return (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {WIDTH} {height}' width='{WIDTH}' "
             f"height='{height}' role='img'><title>{title}</title>"
@@ -212,7 +212,7 @@ def stats(rows, period_s, beats):
     target = 60 / period_s
     dur_s = float(rows[-1]["session_s"]) - float(rows[0]["session_s"])
     return {
-        "Recording": f"{dur_s:.0f} s at {len(rows) / dur_s:.1f} samples/s, guide {target:g} breaths/min",
+        "Recording": f"{dur_s:.0f} s at {len(rows) / dur_s:.1f} samples/s, guide {target:.2g} breaths/min",
         "Finger on sensor": f"{sum(r['finger'] == '1' for r in rows) / len(rows):.1%} of samples",
         f"Belt rate after {WARMUP_S} s": f"median {statistics.median(settled):.1f}/min, range {min(settled):.1f}–"
                                         f"{max(settled):.1f}, mean error {statistics.mean(abs(v - target) for v in settled):.2f}/min",

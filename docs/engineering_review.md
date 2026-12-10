@@ -17,7 +17,7 @@ Reviewed 2026-11-20 on Windows 11, Python 3.13.17, Tk scaling 1.33, no pyserial 
 | F10 hygiene | **Done.** Leftover text removed, git initialised, README rewritten, MIT LICENSE added, GitHub Actions CI runs the tests and the firmware build |
 | F4 belt sensor | **Done (O1).** GY-6500 belly tilt is the default belt; the stretch cord stays as a compile-time option |
 | F7 firmware | Partly. The belt is read on a fixed 25 Hz tick. Beat-detection quality and the `usableOpticalWindow()` threshold still need hardware data |
-| F1 physical evidence | Partly done (2026-12-07). Built on a breadboard and flashed 2026-12-01; one 5-minute live session recorded 2026-12-04 ([data](../data/sample_live_session.csv)). No reference-device comparison and no photo yet |
+| F1 physical evidence | Partly done (2026-12-07). Built on a breadboard and flashed 2026-12-01; 5-minute live sessions recorded 2026-12-04 and 2026-12-09 ([data](../data/sample_live_session.csv)). No reference-device comparison and no photo yet |
 | New: swing artifacts | **Done.** One missed beat inflated the swing (simulated 90th percentile 38.0 bpm against a true 10). Beats that jump over 20% are now left out; see [requirements](requirements.md) |
 
 ## Workflow as built (before the fixes)

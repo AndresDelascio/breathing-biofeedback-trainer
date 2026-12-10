@@ -17,9 +17,9 @@ class PlotSessionTest(unittest.TestCase):
         rows, period_s, beats = plot_session.load(SAMPLE)
         stats = plot_session.stats(rows, period_s, beats)
         # The numbers quoted in the README's "Results from a real session".
-        self.assertEqual(stats["Belt rate after 65 s"], "median 6.0/min, range 5.8–6.2, mean error 0.07/min")
-        self.assertEqual(stats["Beats detected / kept by the filter"], "355 / 195 (45% rejected)")
-        self.assertTrue(stats["Heart-rate swing per breath"].startswith("median 24 bpm"))
+        self.assertEqual(stats["Belt rate after 65 s"], "median 5.4/min, range 5.4–5.7, mean error 0.06/min")
+        self.assertEqual(stats["Beats detected / kept by the filter"], "354 / 334 (6% rejected)")
+        self.assertTrue(stats["Heart-rate swing per breath"].startswith("median 27 bpm"))
         with tempfile.TemporaryDirectory() as out:
             sys.argv = ["plot_session.py", str(SAMPLE), "--out", out]
             plot_session.main()

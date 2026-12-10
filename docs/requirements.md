@@ -1,6 +1,6 @@
 # Requirements and error budget
 
-One page: what the trainer must do, how big the heart-rate swing error can get, and which test or record shows each requirement. Every number is labelled: **computed** (worked out by hand), **simulated** (from a script on synthetic data), **assumed** (my working value, not checked) or **datasheet**. Every error-budget number below is computed, simulated or assumed, not measured. The only hardware measurement so far is one 5-minute session on 2026-12-04 ([data/sample_live_session.csv](../data/sample_live_session.csv), results in the [README](../README.md#results-from-a-real-session)); R12 and R13 are still open. This is an educational prototype, not a medical device.
+One page: what the trainer must do, how big the heart-rate swing error can get, and which test or record shows each requirement. Every number is labelled: **computed** (worked out by hand), **simulated** (from a script on synthetic data), **assumed** (my working value, not checked) or **datasheet**. Every error-budget number below is computed, simulated or assumed, not measured. The hardware measurements so far are two 5-minute sessions on myself, 2026-12-04 and 2026-12-09 (the latter in [data/sample_live_session.csv](../data/sample_live_session.csv), results in the [README](../README.md#results-from-a-real-session)); R12 and R13 are still open. This is an educational prototype, not a medical device.
 
 ## Requirements
 
