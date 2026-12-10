@@ -17,3 +17,5 @@ hardware/model/*.step
 
 # Post drafts, kept local
 docs/portfolio_post.md
+*.mp4
+frames*/

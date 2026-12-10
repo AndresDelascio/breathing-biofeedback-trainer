@@ -4,9 +4,9 @@
 
 A guided breathing trainer I designed and built. A microcontroller (ESP32) reads a motion sensor strapped to the belly and an optical pulse sensor under a fingertip. A Python desktop app shows whether you are keeping to the guided pace and how your heart rate rises and falls with each breath. A demo mode runs the whole app without any hardware. It is an educational prototype, **not a medical device**.
 
-![Animated 3D model of the build: the belly rises and falls with the belt sensor, and a dot flashes on every heartbeat while the heart-rate readout climbs on the inhale and falls on the exhale](docs/figures/breathing_animation.gif)
+![Animated 3D model: a seated figure wearing the belt reaches over and puts a finger on the pulse sensor; the heart rate appears and flashes on each beat while a label beside the strap shows breathing in or out and the breathing rate](docs/figures/person_animation.gif)
 
-*Real data on a Blender model of the build: one guided breath from the 2026-12-09 session. The belly follows the belt sensor (motion scaled up to be visible) and the dot flashes on each detected heartbeat. [How it is made](docs/hardware.md#animation-from-a-real-session).*
+*Real data on a Blender model of the build: two guided breaths from the 2026-12-09 session. The belly follows the belt sensor (motion scaled up to be visible), the heart flashes on each detected beat, and the rates are the app's live readings. The figure and the reach to the sensor are staged. [How it is made](docs/hardware.md#animation-from-a-real-session).*
 
 **Status:**
 - **Software:** done and covered by 64 automated tests.

@@ -2,6 +2,7 @@
 
 ## 2026-12-10
 
+- **New header animation:** `hardware/model/animate_person.py` adds a seated figure to the Blender model. He reaches over and puts a finger on the pulse sensor; then the heart flashes on each detected beat and a label beside the strap shows breathing in or out and the breathing rate. Belly motion, beats and rates come from the 2026-12-09 session; the body and the reach are staged. Rendered to `docs/figures/person_animation.gif`, plus a local MP4 that beeps on each beat. The first animation moved to `docs/hardware.md`.
 - **README restructured:** an animated header, then the result, "How I calibrated it" (tilt scale, belt rate against the guide, beat detector 45% → 6% rejected, setup), "Results across methods" (resonance, cyclic sighing, power breathing, one session each), the hardware, and how to run it. The full 3D model gallery and build steps moved to `docs/hardware.md`; two pictures stay in the README.
 - **New data:** cyclic sighing and power breathing sessions (2026-12-10) and the first session (2026-12-04) in `data/`.
 - **New figures:** `tools/plot_methods.py` makes `calibration.svg`, `cyclic_sighing.svg` and `power_breathing.svg` and prints their numbers; `tests/test_plot_methods.py` checks them.

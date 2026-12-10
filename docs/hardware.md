@@ -22,7 +22,19 @@ It writes the three renders above, `hardware/model/breathing_trainer_hardware.bl
 
 ### Animation from a real session
 
-The animation at the top of the [README](../README.md) is driven by the 2026-12-09 recording: the belly and belt follow the measured belt signal for one guided breath (11 s), and the dot and the boards' red LEDs flash on each detected beat. The belly motion is scaled up to be visible; a real breath tilts the belt about 3–5°. After building the model, render the frames and make the GIF:
+Both animations are driven by the 2026-12-09 recording. The belly motion is scaled up to be visible; a real breath tilts the belt about 3–5°.
+
+The one at the top of the [README](../README.md) (`animate_person.py`, 22 s) adds a seated figure built from simple shapes. He sits with the belt on, reaches over and puts a finger on the MAX30102. What is measured: the belly follows the belt signal for two guided breaths, each beat the firmware detected flashes the heart and the sensor LED, and the labels show the app's live heart rate and breathing rate. What is staged: the body, the reach, and when the finger lands (5.5 s in). Beats are shown from 0.8 s after the finger lands. The MP4 version beeps on each beat; it stays local because the repo holds no video.
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b hardware/model/breathing_trainer_hardware.blend --python hardware/model/animate_person.py -- frames_person
+ffmpeg -framerate 12 -i frames_person/frame_%04d.png -vf "scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse" -loop 0 docs/figures/person_animation.gif
+ffmpeg -framerate 12 -i frames_person/frame_%04d.png -i frames_person/beeps.wav -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest person_animation.mp4
+```
+
+The first version (`animate_breathing.py`, one guided breath on the hardware alone):
+
+![Animated 3D model of the build: the belly rises and falls with the belt sensor, and a dot flashes on every heartbeat](figures/breathing_animation.gif)
 
 ```powershell
 & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b hardware/model/breathing_trainer_hardware.blend --python hardware/model/animate_breathing.py -- frames
