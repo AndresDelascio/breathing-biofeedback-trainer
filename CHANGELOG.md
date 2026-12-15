@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-14
+
+- **README rewritten for a cold reader:** a photo of the prototype in use and a 4 s capture of the app on the real sensors (`docs/figures/build_in_use.jpg`, `app_live.gif`) come first, then the measured result with its basis, a "three things that went wrong" table (belt leads, beat detector, setup), the results, the engineering and the limits. A top-down photo of the wired build (`build_wired.jpg`) sits with the parts table. The duplicate left-to-right Mermaid diagram is gone (the system overview image shows the same chain), and the C++ line count is corrected to about 370.
+- **New:** `docs/app_guide.md` holds the six methods, the app tour and how to connect the real sensors, moved out of the README.
+- **Hardware:** two A3 SolidWorks drawing sheets in `docs/drawings/` (assembly with parts list, breadboard pin layout at 1:1) and `hardware/model/build_drawings.py`, which makes them; linked from `docs/hardware.md` and the README.
+- **Docs brought up to date:** `firmware/README.md` now describes the 400 samples/s setup and the sketch's own beat detector instead of SparkFun's `checkForBeat`; `verification.md`, `requirements.md`, `roadmap.md` and `testing_plan.md` list the 2026-12-09 and 2026-12-10 sessions and name the methods still to record. `docs/README.md` lists the new files, with the historical and planning documents last.
+
 ## 2026-12-10
 
 - **New header animation:** `hardware/model/animate_person.py` adds a seated figure to the Blender model. He reaches over and puts a finger on the pulse sensor; then the heart flashes on each detected beat and a label beside the strap shows breathing in or out and the breathing rate. Belly motion, beats and rates come from the 2026-12-09 session; the body and the reach are staged. Rendered to `docs/figures/person_animation.gif`, plus a local MP4 that beeps on each beat. The first animation moved to `docs/hardware.md`.
