@@ -5,7 +5,7 @@ Run from the repo root after build_solidworks.py, with SOLIDWORKS 2026 installed
     .\.venv\Scripts\python.exe hardware\model\build_drawings.py
 
 Opens the assembly in hardware/model/solidworks/ and writes:
-    hardware/model/solidworks/breathing_trainer.SLDDRW (not committed)
+    hardware/model/solidworks/breathing_trainer.SLDDRW
     docs/drawings/breathing_trainer_drawings.pdf (all sheets)
     docs/drawings/sheet<N>_<name>.png (one per sheet, A3 at 200 dpi)
 Units mm, third-angle projection. Every dimension is the model's nominal value, not a
@@ -69,9 +69,32 @@ def sheet(n, name):
         drw.GetCurrentSheet.SetName(name)
     else:
         assert drw.NewSheet4(name, 8, 12, 1, 1, False, FMT, 0.42, 0.297, "Default", 0, 0, 0, 0, 0, 0)
+    title_block()
     note(f"SHEET {n}: {name.upper()}\n"
          "Units mm. Third-angle projection. Nominal model dimensions, not measured with calipers.\n"
          "Source tags: [D] datasheet, [V] vendor listing, [S] standard, [E] estimate.", 0.022, 0.287)
+
+
+def title_block():
+    """The A3 ISO format links TITLE to the model's Description ($PRPSHEET), which the assembly
+    does not have, and SCALE to the sheet scale, which no view uses. Relink them on this sheet."""
+    relink = {'$PRPSHEET:"Description"': '$PRP:"Title"\n$PRP:"SW-Sheet Name"',
+              'SCALE:$PRP:"SW-Sheet Scale"': "SCALE: AS SHOWN"}
+    drw.EditTemplate
+    notes = {n.PropertyLinkedText: n for n in drw.GetFirstView.GetNotes or []}   # the first view is the sheet itself
+    for link in list(relink):
+        if link in notes:
+            notes[link].PropertyLinkedText = relink.pop(link)
+    # The format's 8 mm centred title wraps out of its box: 3.5 mm, left-aligned 6 mm right of "TITLE:".
+    a = notes['$PRPSHEET:"Description"'].GetAnnotation
+    tf = a.GetTextFormat(0)
+    tf.CharHeight = 0.0035
+    a.SetTextFormat(0, False, tf)
+    notes['$PRPSHEET:"Description"'].SetTextJustification(1)  # 1 = left
+    x_m, y_m, _ = notes["TITLE:"].GetAnnotation.GetPosition
+    a.SetPosition2(x_m + 0.006, y_m - 0.004, 0)
+    drw.EditSheet
+    assert not relink, f"title-block fields not found: {list(relink)}"
 
 
 def view(model, named, x_m, y_m, scale, label=None, hide=()):

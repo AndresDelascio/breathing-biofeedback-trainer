@@ -6,7 +6,7 @@ Run from the repo root with SOLIDWORKS 2026 installed (about 8 minutes):
 Drives SolidWorks through its COM API (pywin32, dev-only, not an app dependency).
 Every part is modelled in place in assembly coordinates, so the assembly needs no
 mates: each component is fixed at the origin. Writes:
-    hardware/model/solidworks/*.SLDPRT and breathing_trainer.SLDASM (not committed)
+    hardware/model/solidworks/*.SLDPRT and breathing_trainer.SLDASM
     hardware/model/breathing_trainer_hardware.step
     docs/figures/hardware_cad_{overview,top,breadboard,esp32,belt,leads}.jpg (3000 x 1800 px)
 Dimensions are in mm, from the vendor boards and a standard 830-point breadboard;
