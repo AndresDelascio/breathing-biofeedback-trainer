@@ -33,8 +33,8 @@ Replace `COM3` with your actual port. On Linux it may be `/dev/ttyUSB0` or `/dev
 
 ## Sampling and calculations
 
-- MAX30102 acquisition: **100 Hz**, one-sample hardware averaging, red+IR mode, 411 µs pulse width, 4096 nA ADC range, initial LED current register `0x1F` (about 6.2 mA).
-- Pulse detection: SparkFun `checkForBeat()` consumes every available 100 Hz IR sample. After two seconds of contact settling, accepted intervals are 300–2000 ms. The Python app waits for three intervals and averages up to eight.
+- MAX30102 acquisition: **400 samples/s averaged by 4 on the chip to 100/s** (`sensor.setup(0x1F, 4, 2, 400, 411, 4096)`), red+IR mode, 411 µs pulse width, 4096 nA ADC range, initial LED current register `0x1F` (about 6.2 mA).
+- Pulse detection: the sketch's own `detectBeat()` (since 2026-12-09, replacing SparkFun `checkForBeat()`) runs on every 100/s IR sample: a 4 Hz low-pass from two moving averages, the steepest point of each pulse upstroke refined with a parabola, a 0.5 threshold and a 300 ms refractory time. Beats are timed by sample count (10 ms each), not by when the buffer is read. After two seconds of contact settling, accepted intervals are 300–2000 ms. The Python app waits for three intervals and averages up to eight.
 - SpO₂: each four-sample group is averaged to **25 Hz**. Both channels are then scaled by four before calling the library's **Maxim reference oxygen algorithm** with exactly **100 samples** (four seconds). Updates occur once per second. First acquisition follows the two-second contact settling period.
 - SpO₂ gates: contact, unsaturated red/IR, usable peak-to-peak amplitude in both channels, algorithm validity flags, a reference-algorithm pulse within 30–200 bpm, and a returned SpO₂ of 70–100%. A failed gate produces `null`; values are not clamped into a normal range. These gates are basic artifact rejection, not evidence of medical accuracy.
 - Breathing movement: `BELT_SOURCE` near the top of the sketch picks the signal, sampled on its own fixed **25 Hz** tick. Every packet carries the latest value as `resp_raw`, and the Python app estimates rate from it.

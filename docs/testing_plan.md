@@ -53,7 +53,7 @@ The firmware's validity flag, 70–100% output bounds, and amplitude gates canno
 
 ## Breathing methods on real sensors
 
-So far only paced 4 s in / 6 s out breathing has been recorded live (2026-12-04). Run each method once on COM3, seated, finger on the MAX30102 and belt on the belly. Use the shortest length each method offers. Each session saves a CSV to `sessions/`.
+Recorded live so far: paced 4 s in / 6 s out (2026-12-04), resonance (2026-12-09), cyclic sighing and power breathing (2026-12-10). Long exhale, box breathing and breath-hold are still to run. Run each method once on COM3, seated, finger on the MAX30102 and belt on the belly. Use the shortest length each method offers. Each session saves a CSV to `sessions/`.
 
 | Method | Length | Check during the session | Record afterwards |
 | --- | --- | --- | --- |
@@ -68,4 +68,4 @@ Stop at once if you feel dizzy. For each method record pass or fail, the CSV fil
 
 ## Results log
 
-Keep local CSV recordings in `sessions/` and add a dated note for each physical test: board/sensor model, firmware version, settings, reference device, procedure, observed failures and next action. The first live session (2026-12-04) is summarised in `verification.md` and the README; no comparison against a reference device has been done yet.
+Keep local CSV recordings in `sessions/` and add a dated note for each physical test: board/sensor model, firmware version, settings, reference device, procedure, observed failures and next action. The live sessions (2026-12-04, 2026-12-09, 2026-12-10) are summarised in `verification.md` and the README; no comparison against a reference device has been done yet.
