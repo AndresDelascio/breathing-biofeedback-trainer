@@ -19,3 +19,5 @@ hardware/model/*.step
 docs/portfolio_post.md
 *.mp4
 frames*/
+*.MOV
+*.mov

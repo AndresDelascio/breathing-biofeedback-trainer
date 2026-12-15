@@ -72,3 +72,11 @@ One part per board. Here the belt is off the body, lying flat on the desk beside
 ```
 
 It writes the parts and `breathing_trainer.SLDASM` to `hardware/model/solidworks/`, a STEP export at `hardware/model/breathing_trainer_hardware.step` (both rebuilt locally, not committed) and the six views above at 3000 x 1800 px.
+
+### Engineering drawings
+
+Two A3 sheets drawn from the assembly ([PDF](drawings/breathing_trainer_drawings.pdf)): [sheet 1](drawings/sheet1_assembly.png) has the top, front and isometric views with item balloons and the parts list, and [sheet 2](drawings/sheet2_breadboard_layout.png) has the breadboard pin layout at 1:1. Each dimension carries its source: [S] standard 2.54 mm pitch, [V] vendor listing, [E] estimate. They are nominal model dimensions, not caliper measurements. After the assembly is built, run (1 to 9 minutes in tests here):
+
+```powershell
+.\.venv\Scripts\python.exe hardware\model\build_drawings.py
+```
