@@ -80,7 +80,7 @@ Parts cost **$104.45 CAD** before tax with spares, at listed prices ([bill of ma
 
 *SolidWorks assembly of the build, built by a script from nominal vendor dimensions and laid out from photos of the real build.*
 
-Two A3 drawing sheets come from the same assembly ([PDF](docs/drawings/breathing_trainer_drawings.pdf)): the assembly with item balloons and the parts list, and the breadboard pin layout at 1:1. Every dimension is tagged with its source ([S] standard, [V] vendor listing, [E] estimate), and they are nominal model dimensions, not caliper measurements. The Blender model, more views and how to rebuild everything are in [docs/hardware.md](docs/hardware.md).
+Two A3 drawing sheets come from the same assembly ([PDF](docs/drawings/breathing_trainer_drawings.pdf)): the assembly with item balloons and the parts list, and the breadboard pin layout at 1:1. Every dimension is tagged with its source ([S] standard, [V] vendor listing, [E] estimate), and they are nominal model dimensions, not caliper measurements. The Blender model, more views and how to rebuild everything are in [docs/hardware.md](docs/hardware.md). The SolidWorks parts, assembly and drawing, and a STEP file, are committed: [CAD files](docs/hardware.md#cad-files) says what each one is and how to open it without SolidWorks.
 
 ## Three things that went wrong, and what fixed them
 
@@ -306,7 +306,7 @@ breathing-biofeedback-trainer/
 ├── hardware/
 │   ├── bom.md                 Parts chosen, prices and purpose of each
 │   ├── wiring.md              ESP32, MAX30102 and GY-6500 belt assembly
-│   └── model/                 Blender and SolidWorks scripts that build the 3D model, animations and drawings, and the .glb export
+│   └── model/                 Blender and SolidWorks scripts that build the 3D model, animations and drawings, the .glb export, the STEP file and the SolidWorks files (solidworks/)
 ├── docs/                      Requirements, app guide, methods, testing plan, verification, 3D model (index in docs/README.md)
 │   ├── drawings/              Two A3 SolidWorks drawing sheets (PDF and PNG)
 │   ├── figures/               Real-session figures, photos of the build, the wiring diagram, the 3D model renders and the animations
