@@ -11,15 +11,15 @@
 
 Stages 2–5 require physical hardware and are not completed by compilation or simulated tests.
 
-Status (2026-12-07):
+Status (2026-12-14):
 
 - Stage 1: done.
 - Stage 2: built. The ESP32 and both sensors are wired on a breadboard, and the firmware was flashed on 2026-12-01.
-- Stage 3: started. One 5-minute session on 2026-12-04 ([results](../README.md#results-from-a-real-session)); no comparison against manual breath counts yet, so there is still no hardware accuracy result.
+- Stage 3: started. Sessions on myself on 2026-12-04, 2026-12-09 (resonance, [results](../README.md#results-from-a-real-session)) and 2026-12-10 (cyclic sighing and power breathing, [results](../README.md#results-across-methods)); no comparison against manual breath counts yet, so there is still no hardware accuracy result.
 - Stages 4–6: not started.
 
 Done in software: device-clock timing, a cycle-by-cycle breath detector with a synthetic stress gate, and the beat-to-beat heart-rate chart with the RSA swing.
 
-Done in firmware and used in the 2026-12-04 session: the GY-6500 belly-tilt belt (the default breathing signal) on a fixed 25 Hz belt tick.
+Done in firmware and used in every recorded session: the GY-6500 belly-tilt belt (the default breathing signal) on a fixed 25 Hz belt tick, and (since 2026-12-09) the firmware's own beat detector timed by sample count.
 
-Possible later work: beat-detection quality checks (missed/extra beats), the tilt scale `IMU_COUNTS_PER_DEG` checked on more people and on quiet breathing (one session so far), sensor-specific calibration UI, better motion rejection, FIFO overflow detection, and independent evaluations across different users and placements. A calibrated or certified oxygen measurement is a separate engineering and validation project, not a software checkbox. Do not add clinical alarms or automatic treatment recommendations to this prototype.
+Possible later work: beat-detection quality checks (missed/extra beats), the tilt scale `IMU_COUNTS_PER_DEG` checked on more people and on quiet breathing (two resonance sessions on one person so far), sensor-specific calibration UI, better motion rejection, FIFO overflow detection, and independent evaluations across different users and placements. A calibrated or certified oxygen measurement is a separate engineering and validation project, not a software checkbox. Do not add clinical alarms or automatic treatment recommendations to this prototype.
