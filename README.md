@@ -5,15 +5,16 @@
 **A breathing guide that checks whether you are actually following it.** An ESP32 reads a tilt sensor strapped to the belly and an optical pulse sensor under a fingertip; a Python app paces your breathing and shows how your heart rate rises and falls with each breath. Designed, built and tested on myself by Andres Delascio, Mechanical Engineering Graduate. An educational prototype, **not a medical device**.
 
 <p align="center">
-  <img src="docs/figures/build_in_use.jpg" width="32%" alt="The prototype in use: a belt around the belly with the tilt sensor on it, four leads to a breadboard on the desk, and a fingertip resting on the pulse sensor next to the ESP32">
-  <img src="docs/figures/app_live.gif" width="64%" alt="The app during a live session: the breathing ring on the left, and on the right the last 60 seconds of heart rate and belt movement, with guided inhales shaded and a Live USB sensor badge at the top">
+  <img src="docs/figures/build_in_use.jpg" width="23%" alt="The prototype in use: a belt around the belly with the tilt sensor on it, four leads to a breadboard on the desk, and a fingertip resting on the pulse sensor next to the ESP32">
+  <img src="docs/figures/app_live.gif" width="46%" alt="The app during a live session: the breathing ring on the left, and on the right the last 60 seconds of heart rate and belt movement, with guided inhales shaded and a Live USB sensor badge at the top">
+  <a href="https://www.linkedin.com/feed/update/urn:li:activity:7539756111932030977/"><img src="docs/figures/video_poster.jpg" width="26%" alt="Project video on LinkedIn. Frame shown: belt at 5.4 breaths per minute against a 5.5 guide, above the belt signal rising in each guided inhale"></a>
 </p>
 
-*Left: the breadboard prototype in use, belt on and fingertip on the pulse sensor. Right: the app on the real sensors (screen recording, 2026-12-13, at the start of a session that is not in the repo; the scored numbers below come from the 2026-12-09 recording in [data/](data/README.md)).*
+**[Project video on LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7539756111932030977/)** (73 s, narrated).
 
-<!-- VIDEO: embed the project video (about 95 s) here once it is hosted: a poster image linked to the video, or a GitHub user-attachments URL on its own line. -->
+*Left: the breadboard prototype in use, belt on and fingertip on the pulse sensor. Centre: the app on the real sensors (screen recording, 2026-12-13, at the start of a session that is not in the repo; the scored numbers below come from the 2026-12-09 recording in [data/](data/README.md)). Right: a frame from the video.*
 
-**Result (measured, one 5-minute session on myself, 2026-12-09, guide at 5.5 breaths/min):** after a 65 s warm-up the belt read a median of 5.4 breaths/min (mean error 0.06/min), and heart rate rose and fell with each breath by a median of **27 bpm** across 27 breaths. A new beat detector cut rejected beats from 45% to 6%. Not yet checked against a chest strap or ECG; the simulated [error budget](docs/requirements.md#heart-rate-swing-error-budget) puts the 90th-percentile swing error at 0.7–5.4 bpm for 5–20 ms of beat-timing jitter.
+**Result (measured, one 5-minute session on myself, 2026-12-09, guide at 5.5 breaths/min):** after a 65 s warm-up the belt read a median of 5.4 breaths/min (mean error 0.06/min), and heart rate rose and fell with each breath by a median of **27 bpm** across 27 breaths. The app's filter rejected 6% of detected beats, against 45% on 2026-12-04 with the library beat detector. Those are separate sessions on different days at different paces, and the sensor settings changed along with the detector. Not yet checked against a chest strap or ECG; the simulated [error budget](docs/requirements.md#heart-rate-swing-error-budget) puts the 90th-percentile swing error at 0.7–5.4 bpm for 5–20 ms of beat-timing jitter.
 
 ![Heart rate rising in most shaded guided inhales and falling in the exhales, above the belly movement following the guide, over 60 seconds of the real session](docs/figures/session_window.svg)
 
@@ -21,7 +22,7 @@
 
 | At a glance | |
 | --- | --- |
-| **Measured** | Three methods, one session each, on one person: belt breathing rate, pulse, heart-rate swing, and breath size against the tilt scale ([results](#results-from-a-real-session), [methods](#results-across-methods)) |
+| **Measured** | Three methods with one scored session each, plus an earlier paced session (4 s in, 6 s out), all on one person: belt breathing rate, pulse, heart-rate swing, and breath size against the tilt scale ([results](#results-from-a-real-session), [methods](#results-across-methods)) |
 | **Simulated** | Breath-detector stress test and the heart-rate swing error budget |
 | **Assumed** | The 20% beat filter |
 | **Not yet checked** | Belt rate against manual breath counts; pulse against a chest strap or reference oximeter; long exhale, box breathing and breath-hold on real sensors |
@@ -46,7 +47,7 @@ Most low-cost trainers show only an animation or a fingertip SpO₂ number, but 
 - **Software:** done and covered by 64 automated tests, run in CI on Ubuntu and Windows with the firmware build.
 - **Firmware:** flashed to the ESP32 on 2026-12-01; beat detector replaced on 2026-12-09.
 - **Hardware:** breadboard prototype, sensor headers soldered, ESP32 and both sensors on one I²C bus.
-- **Real use:** resonance sessions on myself on 2026-12-04 and 2026-12-09, then one cyclic sighing and one power breathing session on 2026-12-10.
+- **Real use:** a paced session on myself on 2026-12-04 (4 s in, 6 s out), resonance on 2026-12-09, then one cyclic sighing and one power breathing session on 2026-12-10.
 
 ![System overview: two sensors feed the ESP32 firmware, which streams JSON over USB to the Python app, which shows the guide, readings and chart and records CSV](docs/system_overview.svg)
 
@@ -162,7 +163,7 @@ About 2,700 lines of Python and 370 lines of C++, with 1,200 lines of tests.
 
 [firmware/esp32_biofeedback](firmware/esp32_biofeedback/esp32_biofeedback.ino) runs two loops on the ESP32's millisecond clock:
 
-- **Pulse at 100 Hz.** The MAX30102 samples at 400 Hz and averages 4 readings into each one it stores. The firmware drains that buffer and runs its own beat detector on the infrared signal: a 4 Hz low-pass, then the steepest point of each pulse upstroke, refined between samples with a parabola. Beats are timed by sample count (10 ms each), not by when the buffer is read, which used to clump beat times into the read bursts. On a 71 s finger check (2026-12-09) no beat interval broke the app's 20% rule, against 31% with SparkFun's `checkForBeat` on the 2026-12-04 session. Finger contact is an infrared level window with a 2 s settle time, and only beat intervals of 300–2000 ms (30–200 bpm) are accepted. A beat is sent the moment it is found, so slowing the output to 25 Hz never hides one.
+- **Pulse at 100 Hz.** The MAX30102 samples at 400 Hz and averages 4 readings into each one it stores. The firmware drains that buffer and runs its own beat detector on the infrared signal: a 4 Hz low-pass, then the steepest point of each pulse upstroke, refined between samples with a parabola. Beats are timed by sample count (10 ms each), not by when the buffer is read, which used to clump beat times into the read bursts. On a 71 s finger check (2026-12-09) no beat interval broke the app's 20% rule, against 31% with SparkFun's `checkForBeat` on the 2026-12-04 session. (That 31% is the 20% rule alone; the 45% quoted for the same session also counts the beat after each failed one, which the app drops too.) Finger contact is an infrared level window with a 2 s settle time, and only beat intervals of 300–2000 ms (30–200 bpm) are accepted. A beat is sent the moment it is found, so slowing the output to 25 Hz never hides one.
 - **Belly tilt at a fixed 25 Hz.** Tilt is `atan2(ax, az)` from the accelerometer, so it stays accurate whether you sit up (gravity on X) or lie back (gravity on Z). A 30 s first-order filter tracks posture and is subtracted, leaving the breathing motion. Angles wrap to ±180°, so lying face down cannot turn a flip into a fake 360° breath.
 - **Register-level IMU driver.** MPU-6050 libraries reject the MPU-6500's `WHO_AM_I = 0x70`, so the firmware sets up the chip register by register.
 - **Fault recovery.** A missing or unplugged sensor is retried every second, I²C calls time out after 50 ms, and a sampling gap resets the pulse instead of reporting a wrong beat.
@@ -252,7 +253,7 @@ This is an educational prototype, **not a medical device**. It is not a pulse ox
 - Pulse comes from an optical sensor and a simple beat detector in the firmware. Motion, cold fingers and light leaks cause missed or extra beats, which show up directly in the heart-rate swing.
 - SpO₂ is an uncalibrated estimate from the Maxim reference algorithm. Don't use it for any health decision.
 - The heart-rate swing is a simple max minus min per breath, not a validated HRV measure.
-- Everything measured so far is one session per method on one person.
+- Everything measured so far is on one person: one scored session for each of three methods, plus one paced session (4 s in, 6 s out).
 
 **Next:**
 - check the belt rate against manual breath counts, and the pulse against a reference oximeter or chest strap (procedure in the [testing plan](docs/testing_plan.md));
