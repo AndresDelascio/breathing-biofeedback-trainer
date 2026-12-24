@@ -1,6 +1,6 @@
 # Bill of materials (parts chosen)
 
-These are the parts chosen for stages 1–3, all from Amazon.ca. Prices are the cart prices in **CAD on November 29, 2026**, before tax, each with free one-day delivery. They are listed prices, not amounts paid: **not ordered yet**. For the planning ranges these parts replace, see [`docs/budget.md`](../docs/budget.md). For wiring, see [`wiring.md`](wiring.md).
+These are the parts chosen for stages 1–3, all from Amazon.ca. Prices are the cart prices in **CAD on November 29, 2026**, before tax, each with free one-day delivery. They are listed prices, not the amounts paid. The parts have since been ordered, and the prototype was built with them in December 2026. For the planning ranges these parts replace, see [`docs/budget.md`](../docs/budget.md). For wiring, see [`wiring.md`](wiring.md).
 
 | # | Part (Amazon.ca listing) | Qty | CAD | Purpose |
 | ---: | --- | ---: | ---: | --- |
@@ -19,7 +19,7 @@ These are the parts chosen for stages 1–3, all from Amazon.ca. Prices are the 
 | --- | --- | --- |
 | Soldering iron (Weller WLIRK3012A, 30 W fixed temperature) | Owned | Header pins: 4 mm chisel tip, 2–3 s per joint. |
 | Analog multimeter (Sperry SP-5A) | Owned | Check for no short between 3V3 and GND before power-on, and confirm 3.3 V. Continuity on the ohms range (no beep). |
-| USB-C **data** cable | Needed, not in the order | Board to laptop. A charge-only cable shows no COM port. |
+| USB-C **data** cable | In use, not part of this order | Board to laptop. A charge-only cable shows no COM port. |
 | 3D-printed finger cradle and belt clip | Later (stages 2–3) | Optional. The straps work without them. |
 | Chest-strap reference (Polar H10 or similar) | Stage 4, borrow | Beat-to-beat reference for validation. |
 
@@ -29,6 +29,6 @@ The same order also held two 8×8 WS2812B LED panels for a separate project ([Re
 
 1. **MAX30102 pull-up jumper.** The MH-ET LIVE board has a 3-pad jumper labelled `1V8` / `3V3` that sets the SDA/SCL pull-up voltage. It must be on `3V3`. On `1V8` the ESP32 may not read a reliable logic high, and the board would fight the GY-6500's 3.3 V pull-ups on the shared bus. ASSUMPTION: the factory setting is not stated in the listing; check it with a magnifier before power-on.
 2. **Board width.** ELEGOO recommends two breadboards for this board. Join two side by side so both pin rows have free holes. Stage 1 needs no breadboard.
-3. **Loose headers.** The MAX30102 header ships unsoldered. ASSUMPTION: the GY-6500 header is also loose.
+3. **Loose headers.** The MAX30102 header ships unsoldered. Both sensor headers were soldered for this build.
 4. **GY-6500 identity.** The firmware only accepts `WHO_AM_I = 0x70` (MPU-6500). If the Serial Monitor shows `GY-6500 not found` with good wiring, a clone chip with a different ID is the likely cause.
 5. **Belt lead length.** One 20 cm M-F jumper per wire. Measured 2026-12-04: 60 cm leads (three chained jumpers) gave 37 I²C timeouts in 150 s; 20 cm leads gave none in a 5 min session. Keep the ESP32 close to your belly and tape the wires for strain relief.

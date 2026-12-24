@@ -23,7 +23,7 @@ Buy one stage at a time. Each stage ends with evidence (photo, trace or comparis
 | Optional | Resistive stretch cord, 1 segment | 1 | $3–7 | Short segment, not a wearable kit |
 | Optional | Divider resistor and 100 nF capacitor | 1 set | $1–2 | Reuse parts |
 
-Stage 1 works with `BELT_SOURCE = BELT_NONE` in the firmware. Stage 3 uses the default `BELT_IMU`; its firmware is written but not yet tested on hardware. The optional stretch cord is the original belt design. It is kept as a trade study against the motion sensor, because rubber cord drifts (see F4 in [`engineering_review.md`](engineering_review.md)).
+Stage 1 works with `BELT_SOURCE = BELT_NONE` in the firmware. Stage 3 uses the default `BELT_IMU`; its firmware ran in the recorded sessions on 2026-12-04, 2026-12-09 and 2026-12-10. Those are on one person with no reference device, and the breathing rate is not yet checked against manual counts. The optional stretch cord is the original belt design. It is kept as a trade study against the motion sensor, because rubber cord drifts (see F4 in [`engineering_review.md`](engineering_review.md)).
 
 Try the demo for **$0** first. Buy from one supplier when that reduces shipping, and prefer soldered headers if you do not own soldering equipment. A borrowed multimeter is enough for the short-circuit check.
 

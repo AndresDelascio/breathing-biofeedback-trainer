@@ -46,7 +46,7 @@ ffmpeg -framerate 12 -i frames/frame_%04d.png -vf "scale=720:-1:flags=lanczos,sp
 - Board and breadboard sizes are nominal vendor dimensions, not measured.
 - Layout follows photos of the real build. Which wire colour carries which signal, and which way the ESP32 faces, could not be read from the photos, so they are assumed.
 - The MAX30102 sits across the centre channel so no two of its pins share a row; on the real board it sits in the top half.
-- The belt leads are drawn as photographed: several jumpers joined end to end with tape, longer than the 20 cm leads in the wiring guide.
+- The belt leads in this Blender model are drawn from footage of the first build: several jumpers joined end to end with tape. The current build and the SolidWorks model below use one 20 cm jumper per wire, as in the [wiring guide](../hardware/wiring.md).
 
 ## SolidWorks
 

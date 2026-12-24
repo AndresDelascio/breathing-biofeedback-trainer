@@ -113,7 +113,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
     <span class="pill">ESP32-WROOM-32</span>
     <span class="pill">MAX30102 · I²C 0x57</span>
     <span class="pill">GY-6500 · I²C 0x68</span>
-    <span class="pill warn">Nothing built yet · prices are estimates</span>
+    <span class="pill warn">Breadboard prototype built, December 2026 · listed prices, not amounts paid</span>
   </div>
 </header>
 
@@ -123,7 +123,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
   <ul class="checks">
     <li><b>Stage 1 · Bench build</b>ESP32 and MAX30102 joined by four wires, no belt. Set <code>BELT_SOURCE = BELT_NONE</code> in the firmware. <b>Proof:</b> a photo and a screen capture of the live heart-rate chart. Works with today's firmware.</li>
     <li><b>Stage 2 · Steady finger</b>Hold the fingertip with a Velcro strap, then a 3D-printed cradle. <b>Proof:</b> the CAD model and pulse traces before and after.</li>
-    <li><b>Stage 3 · Motion-sensor belt</b>A GY-6500 (MPU-6500) on the belly, in a printed clip, sharing the same four I²C wires. <b>Proof:</b> breathing rate compared with your own 60-second counts. <span class="tag">Firmware written, not yet tested on hardware</span></li>
+    <li><b>Stage 3 · Motion-sensor belt</b>A GY-6500 (MPU-6500) on the belly, in a printed clip, sharing the same four I²C wires. <b>Proof:</b> breathing rate compared with your own 60-second counts. <span class="tag">Built and used in four sessions on one person; no reference device, not yet compared with manual counts</span></li>
     <li><b>Stage 4 · Reference comparison</b>Wear a chest-strap heart-rate monitor during sessions. <b>Proof:</b> an agreement plot (your build vs the strap) and an honest limits section. <span class="tag">Needs a way to log the strap's beat intervals; not set up yet</span></li>
     <li><b>Optional · Stretch-cord trade study</b>Build the original stretch-cord belt too, measure its drift against the motion sensor, and pick the winner from your data.</li>
   </ul>
@@ -262,13 +262,13 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
       <circle cx="590" cy="130" r="5" class="dot"/><circle cx="620" cy="160" r="5" class="dot"/>
       <path d="M516 180 C 508 200, 508 214, 516 232" class="part" style="stroke-width:1.5"/>
       <text x="504" y="204" class="t-lab" text-anchor="end">4-wire cable,</text>
-      <text x="504" y="220" class="t-lab" text-anchor="end">about 1 m, twisted</text>
+      <text x="504" y="220" class="t-lab" text-anchor="end">20 cm jumpers</text>
       <rect x="500" y="240" width="150" height="60" rx="8" class="board"/>
       <g class="t-pin" text-anchor="middle" style="font-size:11px"><text x="530" y="258">VCC</text><text x="560" y="258">GND</text><text x="590" y="258">SDA</text><text x="620" y="258">SCL</text></g>
       <text x="575" y="282" class="t-val" text-anchor="middle">GY-6500 · 0x68</text>
       <text x="575" y="318" class="t-lab" text-anchor="middle">MPU-6500 board, on the belt</text>
     </svg>
-    <figcaption>Stage 3: both sensors connect to the same four lines. A dot means connected; a crossing without a dot means not connected. The two addresses (0x57 and 0x68) don't clash. <b>Wire this only after the motion-sensor firmware exists.</b> ASSUMPTION: the bus works over about 1 m at the firmware's 400 kHz I²C speed. Test on the bench first; the new firmware may need 100 kHz.</figcaption>
+    <figcaption>Stage 3: both sensors connect to the same four lines. A dot means connected; a crossing without a dot means not connected. The two addresses (0x57 and 0x68) don't clash. <b>Keep the belt leads short: one 20 cm jumper per wire.</b> Measured at the firmware's 400 kHz I²C speed: 60 cm leads gave 37 timeouts in 150 s, 20 cm leads gave none in a 5-minute session.</figcaption>
   </figure>
 
   <p class="muted">Optional cord study, divider output: <code>V_ADC = 3.3 × R_fixed / (R_cord + R_fixed)</code>. Pick <code>R_fixed</code> close to the cord's relaxed resistance so the resting voltage sits around 1–2 V. Keep the resistor in place even with the cord unplugged, so GPIO34 never floats. Set <code>BELT_SOURCE = BELT_ADC</code> for this study.</p>
@@ -321,8 +321,8 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
     <li><b>Loose headers</b>Cheap MAX30102 boards often ship with the pin header unsoldered. Buy pre-soldered or plan to borrow a soldering iron.</li>
     <li><b>1.8 V pull-ups</b>Some MAX30102 boards pull SDA and SCL to 1.8 V. Buy one whose listing or schematic says 3.3 V I²C. On the MH-ET LIVE board, bridge the <code>1V8</code>/<code>3V3</code> jumper to <code>3V3</code>.</li>
     <li><b>Breadboard width</b>Wide 38-pin ESP32 boards cover every free hole on one side of a standard breadboard. A 30-pin board, or two breadboards side by side, leaves room for wires.</li>
-    <li><b>GY-6500 on 3.3 V</b>Feed its <code>VCC</code> from 3V3, never 5 V. ASSUMPTION, not yet checked on this board: <code>NCS</code> is pulled high so the chip stays in I²C mode. If the firmware reports "GY-6500 not found", tie <code>NCS</code> to 3V3.</li>
-    <li><b>Belt cable</b>Use stranded wire, twist the four wires together, keep it near 1 m, and add strain relief at the clip so tugging doesn't pull on the pins.</li>
+    <li><b>GY-6500 on 3.3 V</b>Feed its <code>VCC</code> from 3V3, never 5 V. <code>NCS</code> is left unconnected in this build, and the chip answers over I²C at 0x68 (one board tested). If the firmware reports "GY-6500 not found", tie <code>NCS</code> to 3V3.</li>
+    <li><b>Belt cable</b>Use one 20 cm jumper per wire (60 cm leads dropped out in testing), keep the ESP32 close to the belly, and add strain relief at the belt so tugging doesn't pull on the pins.</li>
     <li><b>3D printer access</b>Public libraries and makerspaces often print for the cost of filament. Measure your boards with calipers before modelling the cradle and clip.</li>
     <li><b>Cord study only: measure resistance</b>Measure the cord segment with a multimeter. If it's far from 10 kΩ, swap in the resistor value closest to it. Rubber cord can't be soldered: use crimps or small alligator clips.</li>
     <li><b>Upload stuck at "Connecting…"</b>Hold <b>BOOT</b> on the ESP32 while the upload starts. See <code>firmware/README.md</code>.</li>
@@ -332,7 +332,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
 <section id="bom">
   <span class="eyebrow">5 · Shopping list</span>
   <h2>Bill of materials, by stage</h2>
-  <p class="muted">These are the parts chosen in <a href="../hardware/bom.md"><code>hardware/bom.md</code></a>, the reference list. Prices are Amazon.ca cart prices in <b>CAD on November 29, 2026</b>, before tax: listed prices, not amounts paid, not ordered yet. The older planning ranges in US dollars are in <a href="budget.md"><code>docs/budget.md</code></a>. Tick items as they arrive; ticks stay in this browser only.</p>
+  <p class="muted">These are the parts chosen in <a href="../hardware/bom.md"><code>hardware/bom.md</code></a>, the reference list. Prices are Amazon.ca cart prices in <b>CAD on November 29, 2026</b>, before tax: listed prices, not the amounts paid. The parts have since been ordered and the prototype is built. The older planning ranges in US dollars are in <a href="budget.md"><code>docs/budget.md</code></a>. Tick items as they arrive; ticks stay in this browser only.</p>
   <div class="scroll">
     <table class="bom">
       <thead><tr><th><span class="mono">✓</span></th><th>Part</th><th>Purpose</th><th>Qty</th><th>CAD</th><th>Where</th></tr></thead>

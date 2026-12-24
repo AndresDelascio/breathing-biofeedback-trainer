@@ -9,9 +9,9 @@ python -m unittest discover -s tests -v
 pio run -d firmware
 ```
 
-The tests cover protocol rejection and missing values, pacing boundaries, pause/resume/completion, stale/contact-loss behavior, the device clock under bursty USB arrival, noisy synthetic breathing at 4–40 breaths/min with both sensor polarities, the breathing stress gate (jitter, uneven breath size, drift, sighs), the heart-rate swing, demo independence from target pace, CSV recording, and clearing all readings on stale data. The serial test uses a real pyserial `loop://` connection on any OS, including fragmented lines, firmware errors, oversized input recovery and unplug behavior. The GUI tests require a display. Skips do not establish success for the skipped feature.
+The tests cover protocol rejection and missing values, pacing boundaries, pause/resume/completion, stale/contact-loss behaviour, the device clock under bursty USB arrival, noisy synthetic breathing at 4–40 breaths/min with both sensor polarities, the breathing stress gate (jitter, uneven breath size, drift, sighs), the heart-rate swing, demo independence from target pace, CSV recording, and clearing all readings on stale data. The serial test uses a real pyserial `loop://` connection on any OS, including fragmented lines, firmware errors, oversized input recovery and unplug behaviour. The GUI tests require a display. Skips do not establish success for the skipped feature.
 
-Passing these tests verifies software behavior on synthetic inputs. It does **not** establish that a physical belt counts breaths accurately or that the SpO₂ estimate is clinically accurate. The firmware build verifies compilation, not sensor operation.
+Passing these tests verifies software behaviour on synthetic inputs. It does **not** establish that a physical belt counts breaths accurately or that the SpO₂ estimate is clinically accurate. The firmware build verifies compilation, not sensor operation.
 
 ## Hardware acceptance checklist
 
