@@ -7,6 +7,7 @@
 - **Out-of-date text removed:** the parts list, budget, app guide, wiring guide and `wiring_bom.html` no longer say the parts are not ordered or the belt is not tested. They say what was tested and the limits: one person, no reference device, no manual counts. `docs/hardware.md` says the taped belt leads belong to the Blender model, not the current build.
 - **Project video:** a poster frame in the README header (`docs/figures/video_poster.jpg`) links to the 73 s narrated video on LinkedIn.
 - **Drawings:** the PDF's author field now reads Andres Delascio. The pages are unchanged.
+- **README first screen:** links to the CAD files, drawings, parts list, wiring and firmware sit under the opening paragraph, and the result paragraph is shorter. The drop in rejected beats (45% to 6%) is credited to the new detector and the steadier setup. The error budget moved to the results section. No number changed.
 
 ## 2026-12-14
 

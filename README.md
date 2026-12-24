@@ -4,6 +4,8 @@
 
 **A breathing guide that checks whether you are actually following it.** An ESP32 reads a tilt sensor strapped to the belly and an optical pulse sensor under a fingertip; a Python app paces your breathing and shows how your heart rate rises and falls with each breath. Designed, built and tested on myself by Andres Delascio, Mechanical Engineering Graduate. An educational prototype, **not a medical device**.
 
+**Build files:** [SolidWorks and STEP files](docs/hardware.md#cad-files) · [drawings (PDF)](docs/drawings/breathing_trainer_drawings.pdf) · [bill of materials](hardware/bom.md) · [wiring](hardware/wiring.md) · [firmware](firmware/esp32_biofeedback/esp32_biofeedback.ino)
+
 <p align="center">
   <img src="docs/figures/build_in_use.jpg" width="23%" alt="The prototype in use: a belt around the belly with the tilt sensor on it, four leads to a breadboard on the desk, and a fingertip resting on the pulse sensor next to the ESP32">
   <img src="docs/figures/app_live.gif" width="46%" alt="The app during a live session: the breathing ring on the left, and on the right the last 60 seconds of heart rate and belt movement, with guided inhales shaded and a Live USB sensor badge at the top">
@@ -14,7 +16,7 @@
 
 *Left: the breadboard prototype in use, belt on and fingertip on the pulse sensor. Centre: the app on the real sensors (screen recording, 2026-12-13, at the start of a session that is not in the repo; the scored numbers below come from the 2026-12-09 recording in [data/](data/README.md)). Right: a frame from the video.*
 
-**Result (measured, one 5-minute session on myself, 2026-12-09, guide at 5.5 breaths/min):** after a 65 s warm-up the belt read a median of 5.4 breaths/min (mean error 0.06/min), and heart rate rose and fell with each breath by a median of **27 bpm** across 27 breaths. The app's filter rejected 6% of detected beats, against 45% on 2026-12-04 with the library beat detector. Those are separate sessions on different days at different paces, and the sensor settings changed along with the detector. Not yet checked against a chest strap or ECG; the simulated [error budget](docs/requirements.md#heart-rate-swing-error-budget) puts the 90th-percentile swing error at 0.7–5.4 bpm for 5–20 ms of beat-timing jitter.
+**Result (measured, one 5-minute session on myself, 2026-12-09, guide at 5.5 breaths/min):** after a 65 s warm-up the belt read a median of **5.4 breaths/min**, and heart rate rose and fell with each breath by a median of **27 bpm**. My own beat detector and a steadier setup cut the beats the app rejects from 45% (2026-12-04) to 6%, one session each. Not yet checked against a chest strap or ECG ([full results](#results-from-a-real-session), [what went wrong first](#three-things-that-went-wrong-and-what-fixed-them)).
 
 ![Heart rate rising in most shaded guided inhales and falling in the exhales, above the belly movement following the guide, over 60 seconds of the real session](docs/figures/session_window.svg)
 
@@ -90,7 +92,7 @@ All measured on my own build. Each fix is in the repo; the numbers are from the 
 | Problem | Cause | Fix | Result |
 | --- | --- | --- | --- |
 | **Belt sensor dropped out.** With 60 cm leads (three jumpers chained) the belt sensor dropped out 37 times in 150 s. | Likely the long I²C wires at the 400 kHz clock, which can fail (cause not isolated). | One 20 cm jumper per wire. | No dropouts in a 5-minute session ([wiring.md](hardware/wiring.md)). |
-| **Heart-rate trace was noisy.** The app's 20% filter rejected 45% of detected beats (2026-12-04). | SparkFun's `checkForBeat` timed beats when the sensor buffer was read, which clumped beat times into the read bursts. | My own beat detector in the firmware, timed by sample count (10 ms each). | 6% rejected in the 2026-12-09 session ([firmware](#firmware-c-arduino-framework-platformio)). |
+| **Heart-rate trace was noisy.** The app's 20% filter rejected 45% of detected beats (2026-12-04). | SparkFun's `checkForBeat` timed beats when the sensor buffer was read, which clumped beat times into the read bursts. | My own beat detector in the firmware, timed by sample count (10 ms each). | 6% rejected in the 2026-12-09 session ([firmware](#firmware-c-arduino-framework-platformio)). The steadier setup in the next row also helped, and the two sessions differ in pace and sensor settings, so the detector does not get all of the credit. |
 | **Belt read 10.6 breaths/min against a 5.5 guide** in the first session on 2026-12-09, and the pulse faded to about a tenth of its size. | Setup, not code: shifting in the chair moved the belt more than a breath did. | Warm hands, a lightly resting fingertip, a supported forearm, a tighter belt, sitting still. Same code. | 13 minutes later: 5.4 breaths/min against 5.5, 6% of beats rejected. |
 
 ![Top: the belt reading over the whole 5-minute session, every breath well inside the 0 to 4095 sensor range. Bottom: the same 60 seconds of heart rate with the old and the new beat detector; the old one scatters and loses many beats, the new one draws a smooth rise and fall with each guided breath](docs/figures/calibration.svg)
@@ -120,7 +122,7 @@ On 2026-12-09 I did a 5-minute resonance session on myself: guide at 5.5 s in an
 | Heart-rate swing per breath | median 27 bpm (middle half 25–29), 27 breaths |
 
 - **The belt tracks breathing.** Once settled, the measured rate stayed within 0.3 breaths/min of the guide for the rest of the session.
-- **The heart-rate swing is clear and steady.** The middle half of breaths swung 25–29 bpm. Not checked against a chest strap or ECG; the simulated error budget above gives the scale of the doubt.
+- **The heart-rate swing is clear and steady.** The middle half of breaths swung 25–29 bpm. Not checked against a chest strap or ECG; the simulated [error budget](docs/requirements.md#heart-rate-swing-error-budget) puts the 90th-percentile swing error at 0.7–5.4 bpm for 5–20 ms of beat-timing jitter.
 - **The pulse still weakened in the last 30 s**, which left one 4 s gap at 262 s.
 
 ```powershell
