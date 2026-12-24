@@ -10,10 +10,10 @@ sessions/*.csv
 *.blend
 *.blend1
 
-# SolidWorks parts, assembly and STEP, rebuilt by hardware/model/build_solidworks.py
-hardware/model/solidworks/
-hardware/model/*.step
+# SolidWorks lock files (the parts, assembly, drawing and STEP are committed)
 ~$*
+# Left over from the first SolidWorks build; not in the current assembly
+hardware/model/solidworks/torso.SLDPRT
 
 # Post drafts, kept local
 docs/portfolio_post.md
