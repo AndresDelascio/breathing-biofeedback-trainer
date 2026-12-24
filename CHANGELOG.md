@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-24
+
+- **Sessions named correctly:** the 2026-12-04 session was paced at 4 s in / 6 s out, not resonance. Fixed in the README, `requirements.md` and `roadmap.md`, and the README now lists the sessions that exist: one scored session for each of three methods, plus that paced one.
+- **Beat rejection explained:** 45% (2026-12-04) and 6% (2026-12-09) are separate sessions at different paces, and the sensor settings changed along with the detector. The README also says why it quotes both 31% (the 20% rule alone) and 45% (the app also drops the beat after each failed one) for the first session. Both recomputed from `data/first_session_20261204.csv`.
+- **Out-of-date text removed:** the parts list, budget, app guide, wiring guide and `wiring_bom.html` no longer say the parts are not ordered or the belt is not tested. They say what was tested and the limits: one person, no reference device, no manual counts. `docs/hardware.md` says the taped belt leads belong to the Blender model, not the current build.
+- **Project video:** a poster frame in the README header (`docs/figures/video_poster.jpg`) links to the 73 s narrated video on LinkedIn.
+- **Drawings:** the PDF's author field now reads Andres Delascio. The pages are unchanged.
+
 ## 2026-12-14
 
 - **README rewritten for a cold reader:** a photo of the prototype in use and a 4 s capture of the app on the real sensors (`docs/figures/build_in_use.jpg`, `app_live.gif`) come first, then the measured result with its basis, a "three things that went wrong" table (belt leads, beat detector, setup), the results, the engineering and the limits. A top-down photo of the wired build (`build_wired.jpg`) sits with the parts table. The duplicate left-to-right Mermaid diagram is gone (the system overview image shows the same chain), and the C++ line count is corrected to about 370.

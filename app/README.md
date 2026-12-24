@@ -12,7 +12,7 @@ On Windows, use `py -3` or `.venv\Scripts\python.exe` in place of `python`. The 
 
 ## Controls and readings
 
-| Control or reading | Behavior |
+| Control or reading | Behaviour |
 | --- | --- |
 | Method picker | Six guided methods plus **Custom**, under a small **Method** caption. The app opens on **Relax · Resonance breathing**. Each method has its own length choices in the session toolbar (minutes or rounds, and one extra option for some). The picker and the choices are locked during an unfinished session. The methods are described in [docs/breathing_methods.md](../docs/breathing_methods.md) |
 | Method guide | Opens a window for the selected method with three tabs. **How to**: purpose, pattern, steps and cues. **Example**: a small ring that loops the pattern with the phase name and countdown. **Science**: evidence grade, what the studies found, what they do not support, safety and sources |
@@ -39,7 +39,7 @@ On Windows, use `py -3` or `.venv\Scripts\python.exe` in place of `python`. The 
 
 The breathing guide can run without valid measurements. Sensor streaming also continues while the guide is idle or paused. Switching sources stops recording so one file cannot silently mix demo and live data. Completing or ending a session stops its recording. Pausing keeps the file open but writes no rows to it until Resume. A recording you started by hand with **Record CSV…** keeps writing through a pause. Close the window or select **Stop recording** to flush and close the file.
 
-The belt shows no rate for its first 20 seconds, then needs three breath intervals. Each peak and trough is confirmed when the smoothed signal reverses by 30% of the median recent breath size (at least 30 ADC counts), so slow belt drift is ignored. The rate is 60 divided by the median of recent peak-to-peak and trough-to-trough intervals, over about **4–40 breaths/min** while stationary. Irregular breathing is flagged ("Variable breathing · showing the median") rather than hidden. It rejects near-rail ADC values and intervals outside 1.4–15.3 s. With no movement, the last rate clears after 1.6 breath periods (at most about 15 s); there is no apnea alarm. This is a prototype algorithm, tested on synthetic signals only (see the root README).
+The belt shows no rate for its first 20 seconds, then needs three breath intervals. Each peak and trough is confirmed when the smoothed signal reverses by 30% of the median recent breath size (at least 30 ADC counts), so slow belt drift is ignored. The rate is 60 divided by the median of recent peak-to-peak and trough-to-trough intervals, over about **4–40 breaths/min** while stationary. Irregular breathing is flagged ("Variable breathing · showing the median") rather than hidden. It rejects near-rail ADC values and intervals outside 1.4–15.3 s. With no movement, the last rate clears after 1.6 breath periods (at most about 15 s); there is no apnea alarm. This is a prototype algorithm, tested on synthetic signals and used in four recorded sessions on one person. The rate has not been checked against manual breath counts or a reference device (see the root README).
 
 The heart-rate swing uses the guide's own breaths, so it only measures while the guide runs. Demo heart rate follows the demo's 12/min breathing, not the guide, so its swing is a display check, not a physiology result.
 

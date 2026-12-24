@@ -41,7 +41,7 @@ The GY-6500 shares the four I²C lines with the MAX30102. Its address, 0x68, doe
 | `GPIO22` | `SCL` | I²C clock, shared |
 | No connection | `AD0`/`SDO`, `NCS`, `INT`, `FSYNC`, `EDA`, `ECL` | Not used. The firmware also tries 0x69 in case `AD0` is pulled high |
 
-ASSUMPTION, not yet checked on this board: `NCS` is pulled high on the board so the chip stays in I²C mode. If the Serial Monitor shows `GY-6500 not found`, check the wiring first, then try tying `NCS` to 3V3.
+In this build `NCS` is left unconnected and the chip answers over I²C at 0x68; it worked this way in every recorded session (one board tested). If the Serial Monitor shows `GY-6500 not found`, check the wiring first, then try tying `NCS` to 3V3.
 
 **Wearing it:**
 
