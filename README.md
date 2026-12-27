@@ -150,7 +150,7 @@ After resonance breathing I tried two of the faster methods. Each row is one ses
 Limits of these two sessions:
 
 - **Cyclic sighing:** the belt rate the app showed read high (median 7.7/min against 6.7), because the top-up sniff makes a second small rise that the breath detector sometimes counts as a breath. I have left the detector's tuned 30% threshold alone for now, since it works for the other methods.
-- **Power breathing:** I planned 3 rounds and stopped after 2. The end of the second hold was not marked in the recording, so only the first hold time is reported. Round by round, the median heart rate went from 100 bpm (fast breathing) to 80 bpm (hold) in round 1, and from 90 to 74 bpm in round 2. The SpO₂ estimate dipped during the holds, but it is uncalibrated, so it is not reported as a result.
+- **Power breathing:** I planned 3 rounds and stopped after 2. The end of the second hold was not marked in the recording, so only the first hold time is reported. Round by round, the median heart rate went from 100 bpm (fast breathing) to 79 bpm (hold) in round 1, and from 90 to 74 bpm in round 2. The SpO₂ estimate dipped during the holds, but it is uncalibrated, so it is not reported as a result.
 - One session per method, one person, no reference device.
 
 ```powershell
@@ -320,6 +320,15 @@ breathing-biofeedback-trainer/
 ```
 
 </details>
+
+On Windows, create the `.venv` folder once. Every `.\.venv\Scripts\python.exe` command in this README uses it:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r app\requirements.txt
+```
+
+Then run the tests:
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests

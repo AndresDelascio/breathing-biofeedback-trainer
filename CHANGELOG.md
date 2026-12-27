@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27
+
+- **README, Windows setup:** the steps that create `.venv` now come before the test command that needs it.
+- **README, power breathing:** the median heart rate of the first hold reads 79 bpm (was 80). The old figure included beats the filter rejects; the other three medians are unchanged.
+
 ## 2026-12-24
 
 - **Sessions named correctly:** the 2026-12-04 session was paced at 4 s in / 6 s out, not resonance. Fixed in the README, `requirements.md` and `roadmap.md`, and the README now lists the sessions that exist: one scored session for each of three methods, plus that paced one.
