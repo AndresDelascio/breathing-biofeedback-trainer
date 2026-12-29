@@ -35,7 +35,7 @@
 
 ## Why
 
-Breathing apps pace you but do not check you. Slow breathing near 6 breaths/min makes heart rate rise on each inhale and fall on each exhale (respiratory sinus arrhythmia, RSA), and that **heart-rate swing** grows when the breathing is slow and steady. So the trainer measures both sides of the loop:
+A breathing app that only sets the pace cannot tell whether you follow it. Slow breathing near 6 breaths/min makes heart rate rise on each inhale and fall on each exhale (respiratory sinus arrhythmia, RSA), and that **heart-rate swing** grows when the breathing is slow and steady. So the trainer measures both sides of the loop:
 
 1. **It guides.** A ring grows as you breathe in and shrinks as you breathe out, paced by the method you pick ([six methods](docs/app_guide.md#six-guided-methods)).
 2. **It measures.** A GY-6500 (MPU-6500) accelerometer on the belly measures your real breathing rate. A thin outline on the ring shows your breathing against the guide.
