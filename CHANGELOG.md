@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-29
+
+- **New: engineering portfolio** in `docs/portfolio/`. A 31-page PDF tells the project from start to finish (requirements, parts, wiring, build photos, CAD, signal processing, what went wrong, every session), and a 2-page summary goes with it.
+- **README:** links to both PDFs, a timeline, a diagram of the feedback loop, and a table and chart of every recording, including the ones that went badly.
+- **Figures:** the charts and the system diagram now use the portfolio's light colours. The data is unchanged. The system diagram names the current beat detector (it still described the old one). The wiring diagram uses the jumper colours of the real build.
+- **Corrected, beat timing:** the README blamed SparkFun's `checkForBeat` for the clumped beat times. The library only says whether a beat was seen; my first sketch stamped the time when it read the sensor buffer.
+- **Corrected, numbers and wording:** the cyclic sighing heart rate cycled at 6.7 per minute (was 6.8), the tilt range per breath is 803–1061 counts on 2026-12-09 (was 803–1057) and 607–1032 on 2026-12-04 (was 590–1004), and one breadboard is used with two spare. `requirements.md` states both exceptions to the breath-detector requirement (R4).
+
 ## 2026-12-27
 
 - **README, Windows setup:** the steps that create `.venv` now come before the test command that needs it.

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="999" height="442.8" viewBox="-14 -14 740 328" role="img" aria-label="Project timeline, 23 November to 27 December 2026, spaced to scale by day." font-family="'Segoe UI', Arial, sans-serif"><rect x="-14" y="-14" width="740" height="328" rx="10" fill="#ffffff"/><desc>Project timeline, 23 November to 27 December 2026, spaced to scale by day.</desc>
+<rect x="1.0" y="118.0" width="159.8" height="26.0" rx="4" fill="#EDF3F5"/>
+<text x="80.9" y="135.0" font-size="11" font-weight="600" fill="#142D3C" text-anchor="middle">Design</text>
+<rect x="162.8" y="118.0" width="57.1" height="26.0" rx="4" fill="#D6E1E6"/>
+<text x="191.3" y="135.0" font-size="11" font-weight="600" fill="#142D3C" text-anchor="middle">Build</text>
+<rect x="221.8" y="118.0" width="195.0" height="26.0" rx="4" fill="#142D3C"/>
+<text x="319.3" y="135.0" font-size="11" font-weight="600" fill="#fff" text-anchor="middle">Measure and fix</text>
+<rect x="418.8" y="118.0" width="292.2" height="26.0" rx="4" fill="#EDF3F5"/>
+<text x="564.9" y="135.0" font-size="11" font-weight="600" fill="#142D3C" text-anchor="middle">Document and publish</text>
+<path d="M14.0 118 V49.0" fill="none" stroke="#8A9AA3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="14.0" cy="118.0" r="3.4" fill="#142D3C" stroke="#fff" stroke-width="1.2"/>
+<text x="20.0" y="58.0" font-size="10.5" font-weight="600" fill="#142D3C" text-anchor="start">23 Nov</text>
+<text x="20.0" y="70.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">First commit: board</text>
+<text x="20.0" y="82.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">code and app, tested on</text>
+<text x="20.0" y="94.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">simulated signals</text>
+<path d="M132.2 118 V49.0" fill="none" stroke="#8A9AA3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="132.2" cy="118.0" r="3.4" fill="#142D3C" stroke="#fff" stroke-width="1.2"/>
+<text x="138.2" y="58.0" font-size="10.5" font-weight="600" fill="#142D3C" text-anchor="start">29-30 Nov</text>
+<text x="138.2" y="70.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">Parts list, then</text>
+<text x="138.2" y="82.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">written</text>
+<text x="138.2" y="94.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">requirements</text>
+<path d="M230.7 118 V27.0" fill="none" stroke="#8A9AA3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="230.7" cy="118.0" r="3.4" fill="#C2571A" stroke="#fff" stroke-width="1.2"/>
+<text x="236.7" y="36.0" font-size="10.5" font-weight="600" fill="#142D3C" text-anchor="start">4 Dec</text>
+<text x="236.7" y="57.5" font-size="20" font-weight="700" fill="#C2571A" text-anchor="start">45%</text>
+<text x="236.7" y="70.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">of beats rejected,</text>
+<text x="236.7" y="82.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">first live session</text>
+<path d="M329.2 118 V27.0" fill="none" stroke="#8A9AA3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="329.2" cy="118.0" r="3.4" fill="#C2571A" stroke="#fff" stroke-width="1.2"/>
+<text x="335.2" y="36.0" font-size="10.5" font-weight="600" fill="#142D3C" text-anchor="start">9 Dec</text>
+<text x="335.2" y="57.5" font-size="20" font-weight="700" fill="#C2571A" text-anchor="start">6%</text>
+<text x="335.2" y="70.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">rejected, with my</text>
+<text x="335.2" y="82.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">own beat detector</text>
+<path d="M427.7 118 V49.0" fill="none" stroke="#8A9AA3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="427.7" cy="118.0" r="3.4" fill="#142D3C" stroke="#fff" stroke-width="1.2"/>
+<text x="433.7" y="58.0" font-size="10.5" font-weight="600" fill="#142D3C" text-anchor="start">14 Dec</text>
+<text x="433.7" y="70.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">Drawings finished,</text>
+<text x="433.7" y="82.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">README rewritten</text>
+<path d="M683.8 118 V73.0" fill="none" stroke="#8A9AA3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="683.8" cy="118.0" r="3.4" fill="#142D3C" stroke="#fff" stroke-width="1.2"/>
+<text x="677.8" y="82.0" font-size="10.5" font-weight="600" fill="#142D3C" text-anchor="end">27 Dec</text>
+<text x="677.8" y="94.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="end">README final</text>
+<path d="M171.6 144 V277.0" fill="none" stroke="#8A9AA3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="171.6" cy="144.0" r="3.4" fill="#142D3C" stroke="#fff" stroke-width="1.2"/>
+<text x="177.6" y="262.0" font-size="10.5" font-weight="600" fill="#142D3C" text-anchor="start">1 Dec</text>
+<text x="177.6" y="274.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">Board programmed (flashed)</text>
+<path d="M211.0 144 V231.0" fill="none" stroke="#8A9AA3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="211.0" cy="144.0" r="3.4" fill="#142D3C" stroke="#fff" stroke-width="1.2"/>
+<text x="217.0" y="216.0" font-size="10.5" font-weight="600" fill="#142D3C" text-anchor="start">3 Dec</text>
+<text x="217.0" y="228.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">Sensors soldered</text>
+<path d="M270.1 144 V197.0" fill="none" stroke="#8A9AA3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="270.1" cy="144.0" r="3.4" fill="#142D3C" stroke="#fff" stroke-width="1.2"/>
+<text x="276.1" y="170.0" font-size="10.5" font-weight="600" fill="#142D3C" text-anchor="start">5-6 Dec</text>
+<text x="276.1" y="182.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">Six guided</text>
+<text x="276.1" y="194.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">methods</text>
+<path d="M348.9 144 V197.0" fill="none" stroke="#8A9AA3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="348.9" cy="144.0" r="3.4" fill="#142D3C" stroke="#fff" stroke-width="1.2"/>
+<text x="354.9" y="170.0" font-size="10.5" font-weight="600" fill="#142D3C" text-anchor="start">10 Dec</text>
+<text x="354.9" y="182.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">Two more methods</text>
+<text x="354.9" y="194.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">run on real sensors</text>
+<path d="M467.1 144 V231.0" fill="none" stroke="#8A9AA3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="467.1" cy="144.0" r="3.4" fill="#142D3C" stroke="#fff" stroke-width="1.2"/>
+<text x="473.1" y="216.0" font-size="10.5" font-weight="600" fill="#142D3C" text-anchor="start">16 Dec</text>
+<text x="473.1" y="228.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">Power breathing recorded again</text>
+<path d="M506.5 144 V185.0" fill="none" stroke="#8A9AA3" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="506.5" cy="144.0" r="3.4" fill="#142D3C" stroke="#fff" stroke-width="1.2"/>
+<text x="512.5" y="170.0" font-size="10.5" font-weight="600" fill="#142D3C" text-anchor="start">18 Dec</text>
+<text x="512.5" y="182.5" font-size="9.8" font-weight="400" fill="#213746" text-anchor="start">Project video posted</text>
+<text x="2.0" y="170.0" font-size="9.5" font-weight="400" fill="#536774" text-anchor="start">Spaced to scale by day</text>
+<text x="710.0" y="292.0" font-size="9.5" font-weight="400" fill="#536774" text-anchor="end">45% and 6%: one session each; pace, sensor settings and setup also changed.</text>
+</svg>

@@ -13,7 +13,7 @@ from plot_session import (breath_swings, AMBER, BAND, BELT, EDGE, FAINT, GRID, H
                           Panel, belt_trace, clean_beats, figure, inhale_bands, moving_average, ticks)
 
 DATA = ROOT / "data"
-TOPUP = "#2f5a45"   # a lighter shade than BAND for the cyclic-sighing top-up sniff
+TOPUP = "#91d8d0"   # a stronger shade than BAND for the cyclic-sighing top-up sniff
 WINDOW_S = (120, 180)  # the 60 s close-ups, s
 
 

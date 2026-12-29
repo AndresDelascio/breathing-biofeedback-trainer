@@ -9,7 +9,7 @@ One page: what the trainer must do, how big the heart-rate swing error can get, 
 | R1 | The guide paces inhale and exhale at 2–10 s each, for 0.5–30 min. Paused time does not count. |
 | R2 | The breathing rate comes only from the belt signal, never from the guide's target. |
 | R3 | On clean synthetic breathing at 4–40 breaths/min, either sensor polarity, the rate is within 0.7 breaths/min. |
-| R4 | On the synthetic stress cases (jitter, uneven breaths, drift, sighs), a rate is shown at least 95% of the time with MAE at most 1 breath/min. Known exception: 6/min with drift as large as the breath, gated at 50% shown. |
+| R4 | On the synthetic stress cases (jitter, uneven breaths, drift, sighs), a rate is shown at least 95% of the time with MAE at most 1 breath/min. Two exceptions: the most irregular breathing (period CV 25%) is allowed an MAE of 10% of the rate, and 6/min with drift as large as the breath is gated at 50% shown. |
 | R5 | A shallow belly tilt (0.2° peak to peak, **assumed**) is still detected at 6–20 breaths/min. |
 | R6 | Missing, stale (over 1 s) or out-of-range data shows `—`, never a default value. |
 | R7 | Malformed or wrong-version protocol lines are rejected. |
@@ -33,9 +33,9 @@ Model: true heart rate 70 ± 5 bpm over 10 s guided breaths, so the true swing i
 | Beat timing jitter 20 ms rms, 90th percentile error | 5.4 bpm | simulated |
 | 3% missed beats, no artifact rejection: 90th percentile reading | 38.0 bpm (true 10) | simulated |
 | 3% missed beats, with the 20% artifact rule: 90th percentile reading | 9.8 bpm (true 10) | simulated |
-| Artifact rule: drop a beat whose interval changes over 20% from the previous one | 20% | assumed |
+| Artifact rule: drop a beat whose interval changes over 20% from the previous one (the beat after it goes too, because it is compared with the bad one) | 20% | assumed |
 
-What this says: the grid itself is small. Beat timing jitter is the real limit, and it grows quickly because the swing takes the max and the min, the two worst beats. SparkFun's beat detector was replaced on 2026-12-09 by one timed by sample count; its jitter has not been measured against a reference yet. A missed beat was the largest error by far before the artifact rule. The 20% rule is a common beat-interval cleaning rule, but it is not yet checked on recorded beats from this sensor. A person with a very large swing could trip it, so check it on the first recordings (R13).
+What this says: the grid itself is small. Beat timing jitter is the real limit, and it grows quickly because the swing takes the max and the min, the two worst beats. SparkFun's beat detector was replaced on 2026-12-09 by one timed by sample count; its jitter has not been measured against a reference yet. A missed beat was the largest error by far before the artifact rule. The 20% rule is a common beat-interval cleaning rule, but it is not yet checked on recorded beats from this sensor. A person with a very large swing could trip it, so check it on recordings with a reference (R13).
 
 ## Trace: requirement → test → evidence
 
