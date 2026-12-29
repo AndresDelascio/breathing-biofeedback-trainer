@@ -17,8 +17,8 @@ sys.path.insert(0, str(ROOT / "app"))
 from core import breath_swings, clean_beats, inhale_sign, moving_average  # noqa: E402
 
 # Colours match the app window (app/appearance.py) so figures and screenshots read as one.
-CARD, INK, MUTED, FAINT, GRID, BAND = "#151917", "#f3f6f1", "#b1bbb3", "#56615a", "#252c28", "#20322a"
-HEART, BELT, AMBER, EDGE = "#f5a5b0", "#9fe8c9", "#efd199", "#313a35"
+CARD, INK, MUTED, FAINT, GRID, BAND = "#ffffff", "#213746", "#536774", "#8a9aa3", "#d6e1e6", "#d9ecec"
+HEART, BELT, AMBER, EDGE = "#a8435a", "#087f83", "#c2571a", "#d6e1e6"
 FONT = "font-family='Segoe UI, Helvetica, Arial, sans-serif'"
 WIDTH, LEFT, RIGHT = 900, 64, 24  # px
 WARMUP_S = 65  # the belt rate is blank, then settling, for about the first minute (see README)
@@ -189,7 +189,7 @@ def overview_figure(rows, period_s, beats):
     rate.label(4, 10.6, "warm-up (not scored)", MUTED)
     rate.line([(0, target), (end_s, target)], MUTED, 1.5, "stroke-dasharray='6 5'")
     rate.line(rates, BELT)
-    rate.label(end_s, target + 0.9, f"target {target:g}", MUTED, "end")
+    rate.label(end_s, target + 0.9, f"target {target:.2f}", MUTED, "end")
     swings = breath_swings(beats, period_s)
     cycles = sorted({int(t // period_s) for t, _ in clean_beats(beats)})
     full = [k for k in cycles[:-1] if sum(int(t // period_s) == k for t, _ in clean_beats(beats)) >= 3]

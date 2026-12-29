@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510.3" height="442.8" viewBox="-14 -14 378 328" role="img" aria-label="The guide sets a pace, the person breathes, two sensors measure, the app compares and shows the result back to the person. A pacing-only app stops after this step, the first one." font-family="'Segoe UI', Arial, sans-serif"><rect x="-14" y="-14" width="378" height="328" rx="10" fill="#ffffff"/><desc>The guide sets a pace, the person breathes, two sensors measure, the app compares and shows the result back to the person. A pacing-only app stops after this step, the first one.</desc>
+<rect x="0.0" y="118.0" width="350.0" height="182.0" rx="10" fill="#E3F1F0"/>
+<text x="1.0" y="11.0" font-size="10.5" font-weight="600" fill="#536774" text-anchor="start">A pacing-only app stops after this step.</text>
+<rect x="1.0" y="22.0" width="118.0" height="82.0" rx="7" fill="#F1F4F5" stroke="#8A9AA3" stroke-width="1.4"/>
+<text x="60.0" y="81.8" font-size="12" font-weight="600" fill="#142D3C" text-anchor="middle">Guide</text>
+<text x="60.0" y="95.3" font-size="9.5" font-weight="400" fill="#536774" text-anchor="middle">sets the pace</text>
+<circle cx="60.0" cy="45.0" r="16" fill="none" stroke="#D6E1E6" stroke-width="3"/>
+<circle cx="60.0" cy="45.0" r="10.5" fill="#F1F4F5" stroke="#8A9AA3" stroke-width="1.4"/>
+<path d="M56 46.5 L60 41.5 L64 46.5" fill="none" stroke="#8A9AA3" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="230.0" y="22.0" width="119.0" height="132.0" rx="7" fill="#fff" stroke="#213746" stroke-width="1.4"/>
+<text x="289.5" y="119.8" font-size="12" font-weight="600" fill="#142D3C" text-anchor="middle">You</text>
+<text x="289.5" y="133.3" font-size="9.5" font-weight="400" fill="#536774" text-anchor="middle">breathe and adjust</text>
+<circle cx="289.5" cy="41.0" r="8.5" fill="#fff" stroke="#213746" stroke-width="1.4"/>
+<path d="M269.5 83 V62 C269.5 53 276.5 52 289.5 52 C302.5 52 309.5 53 309.5 62 V83 Z" fill="#fff" stroke="#213746" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M277.5 83 V64 M301.5 83 V64" fill="none" stroke="#213746" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="277.5" y="71.0" width="24.0" height="6.0" rx="0" fill="#E3F1F0" stroke="#087F83" stroke-width="1.4"/>
+<rect x="285.5" y="70.0" width="8.0" height="8.0" rx="1.5" fill="#fff" stroke="#087F83" stroke-width="1.4"/>
+<rect x="230.0" y="196.0" width="119.0" height="92.0" rx="7" fill="#fff" stroke="#213746" stroke-width="1.4"/>
+<text x="289.5" y="263.8" font-size="12" font-weight="600" fill="#142D3C" text-anchor="middle">Two sensors</text>
+<text x="289.5" y="277.3" font-size="9.5" font-weight="400" fill="#536774" text-anchor="middle">feel belly and pulse</text>
+<path d="M248 204 C250 215 244 223 248 239 H278 C282 223 276 215 278 204" fill="#fff" stroke="#213746" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M246.7 223 Q263 227 279.3 223 L279.2 230 Q263 234 246.8 230 Z" fill="#E3F1F0" stroke="#087F83" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="258.0" y="224.2" width="10.0" height="8.0" rx="1.5" fill="#fff" stroke="#087F83" stroke-width="1.4"/>
+<rect x="292.0" y="229.0" width="42.0" height="6.0" rx="1.5" fill="#fff" stroke="#213746" stroke-width="1.4"/>
+<path d="M298 235 v4" fill="none" stroke="#213746" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M304 235 v4" fill="none" stroke="#213746" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M322 235 v4" fill="none" stroke="#213746" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M328 235 v4" fill="none" stroke="#213746" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M338 208 H307 C292 208 292 226 307 226 H338" fill="#fff" stroke="#213746" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M297.5 215 C302 212 305 212 308 212" fill="none" stroke="#8A9AA3" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M308 227.5 v-6" fill="none" stroke="#A8435A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M313 227.5 v-6" fill="none" stroke="#A8435A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M318 227.5 v-6" fill="none" stroke="#A8435A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1.0" y="196.0" width="118.0" height="92.0" rx="7" fill="#fff" stroke="#213746" stroke-width="1.4"/>
+<text x="60.0" y="261.8" font-size="12" font-weight="600" fill="#142D3C" text-anchor="middle">App</text>
+<text x="60.0" y="275.3" font-size="9.5" font-weight="400" fill="#536774" text-anchor="middle">compares the two</text>
+<rect x="37.0" y="202.0" width="46.0" height="29.0" rx="3" fill="#fff" stroke="#213746" stroke-width="1.4"/>
+<path d="M30 235 H90 L87 238.5 H33 Z" fill="#fff" stroke="#213746" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M42 213 q4.5 -9 9 0 t9 0 t9 0 t9 0" fill="none" stroke="#A8435A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M42 224 q4.5 -7 9 0 t9 0 t9 0 t9 0" fill="none" stroke="#087F83" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M119.0 62.0 L223.5 62.0" fill="none" stroke="#8A9AA3" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon fill="#8A9AA3" points="230.0,62.0 223.5,65.4 223.5,58.6"/>
+<text x="174.0" y="55.0" font-size="9.5" font-weight="400" fill="#536774" text-anchor="middle">breathe in, breathe out</text>
+<path d="M289.0 154.0 L289.0 189.5" fill="none" stroke="#213746" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon fill="#213746" points="289.0,196.0 285.6,189.5 292.4,189.5"/>
+<path d="M230.0 242.0 L125.5 242.0" fill="none" stroke="#213746" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon fill="#213746" points="119.0,242.0 125.5,238.6 125.5,245.4"/>
+<text x="174.5" y="235.0" font-size="9.5" font-weight="400" fill="#536774" text-anchor="middle">readings</text>
+<path d="M60.0 196.0 L60.0 138.0 L223.5 138.0" fill="none" stroke="#087F83" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon fill="#087F83" points="230.0,138.0 223.5,141.4 223.5,134.6"/>
+<text x="70.0" y="154.0" font-size="9.5" font-weight="400" fill="#213746" text-anchor="start">your real breathing and pulse,</text>
+<text x="70.0" y="166.0" font-size="9.5" font-weight="400" fill="#213746" text-anchor="start">live on the screen</text>
+<text x="174.5" y="188.0" font-size="10.5" font-weight="600" fill="#087F83" text-anchor="middle">What this</text>
+<text x="174.5" y="201.0" font-size="10.5" font-weight="600" fill="#087F83" text-anchor="middle">trainer adds</text>
+</svg>

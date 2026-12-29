@@ -47,7 +47,7 @@ In this build `NCS` is left unconnected and the chip answers over I²C at 0x68; 
 
 1. Lay the board flat on the belly, just above the navel, over a thin shirt. Chip side facing out, the board's **X axis (printed arrow) pointing toward the head**. Hold it there with the elastic strap, snug but not tight.
 2. Breathing tilts the board forward and back about its left-right (Y) axis. The firmware sends that tilt angle, so sitting upright and lying back both work.
-3. After changing position, the firmware re-centres within one sample. The app then calibrates again for 20 s.
+3. After changing position, a tilt that runs off the 0–4095 scale makes the firmware re-centre at the next sample; a smaller shift is followed by its 30 s posture filter. The app then calibrates again for 20 s.
 4. Run the cable with strain relief to the desk. Long I²C wires at the library's 400 kHz clock can fail. Measured 2026-12-04: 60 cm leads (three chained M-F jumpers) gave 37 I²C timeouts in 150 s; one 20 cm jumper per wire gave none in 5 min. Use 20 cm and keep the board close to your belly.
 
 Set `BELT_SOURCE` near the top of the sketch: `BELT_IMU` (default), `BELT_ADC` for the stretch cord below, or `BELT_NONE` for pulse only.

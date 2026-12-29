@@ -5,7 +5,7 @@
     .board { fill: #e3eae6; stroke: #56645e; stroke-width: 1.5; }
     .pin { fill: #ffffff; stroke: #16201c; stroke-width: 1.5; }
     .wire { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-    .w3 { stroke: #cc2b2b; } .wg { stroke: #1b2220; } .wd { stroke: #1f5fc4; } .wc { stroke: #a87500; }
+    .w3 { stroke: #cc2b2b; } .wg { stroke: #6b7378; } .wd { stroke: #d9661f; } .wc { stroke: #197461; }
     .part { fill: none; stroke: #16201c; stroke-width: 1.5; stroke-linecap: round; }
     .dot { fill: #16201c; }
     .t-pin { font: 500 13px ui-monospace, Consolas, monospace; fill: #16201c; }

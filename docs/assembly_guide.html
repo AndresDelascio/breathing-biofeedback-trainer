@@ -1,7 +1,6 @@
 <meta charset="utf-8">
 <title>Breathing Trainer Assembly</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 /* Layout: one reading column. With JavaScript, one step shows at a time with Back/Next fixed at the bottom
@@ -563,7 +562,7 @@ tr.hot td { background: var(--accent-soft); }
   </div>
   <p class="cap">Rows 10, 12, 14 and 16 are this guide's own choice: one empty row between the wires keeps them apart. Any four free rows work if you keep the same row for the same signal. The long rails along the board's edges are not used.</p>
   <div class="assume"><b>ASSUMPTION</b> <a class="q" href="#q6">Q6</a>: your board's pin order matches this drawing. Trust the labels printed next to the pins over the drawing. On some boards D21 and D22 are printed as <span class="mono">G21</span>/<span class="mono">G22</span> or <span class="mono">GPIO21</span>/<span class="mono">GPIO22</span>.</div>
-  <div class="assume"><b>OPEN QUESTION</b> <a class="q" href="#q2">Q2</a>: the parts list says this ESP32 is too wide for one breadboard and plans two side by side to hold it. That layout is not drawn in any project file, so this guide keeps the ESP32 off the breadboard. All 12 connections are on one page in the <a href="#map">wiring map</a>.</div>
+  <div class="assume"><b>OPEN QUESTION</b> <a class="q" href="#q2">Q2</a>: ELEGOO recommends two breadboards side by side for this ESP32. This guide was written before the build and keeps the ESP32 off the breadboard; the finished prototype has it on one breadboard, as in the README photos. All 12 connections are on one page in the <a href="#map">wiring map</a>.</div>
   <details class="fixit"><summary>If it doesn't work</summary><div>
     <ul>
       <li><b>Jumper will not go into the hole:</b> push the pin straight down, holding it close to the tip. It should sink until the plastic meets the board.</li>
@@ -1095,7 +1094,7 @@ tr.hot td { background: var(--accent-soft); }
   <div class="step-head"><span class="num">Q</span><div><h2>Open questions</h2><p class="sub">Where the project files disagree, are silent, or are not yet tested. Nothing here is guessed.</p></div></div>
   <ol class="qs">
     <li id="q1"><b>Q1 · Belt-lead recipe.</b> <i>Resolved 2026-12-03.</i> Each belt-lead wire is an M-F jumper: socket on the sensor, bare pin in the breadboard. Length changed to one 20 cm jumper on 2026-12-04 (Q9).</li>
-    <li id="q2"><b>Q2 · ESP32 on or off the breadboard.</b> bom.md l.10 and l.31 say the ESP32 is too wide for one breadboard: two side by side hold it "so both pin rows have free holes", and the first stage "needs no breadboard". Neither layout is drawn anywhere, and the board's row spacing is in no project file. This guide keeps the ESP32 off the board and uses one breadboard as a hub. Rows 10, 12, 14, 16 and holes a, b, c are this guide's own layout. <i>To close:</i> seat the real board, note which holes stay free, then redraw step 4.</li>
+    <li id="q2"><b>Q2 · ESP32 on or off the breadboard.</b> <i>Settled by the build, December 2026:</i> the ESP32 sits on one breadboard with the MAX30102 (see the photos in the README). This guide keeps the ESP32 off the board and uses one breadboard as a hub. Rows 10, 12, 14, 16 and holes a, b, c are this guide's own layout, not the finished one.</li>
     <li id="q3"><b>Q3 · Belly or chest.</b> wiring.md l.46 and the firmware's own message ("belly tilt") put the GY-6500 on the belly, just above the navel. The optional stretch-cord belt in the same file goes around the lower chest (l.75). This guide draws the belly position. It is a starting point, not tested on a body.</li>
     <li id="q4"><b>Q4 · Wire colours.</b> No project file sets a colour convention. Red, black, yellow and green are only a checking aid. Any colours work if you write them down.</li>
     <li id="q5"><b>Q5 · MAX30102 jumper.</b> Where the <span class="mono">1V8</span>/<span class="mono">3V3</span> pads sit on the board, and how the factory left them, is unknown (bom.md l.30). The printed labels on your board decide.</li>

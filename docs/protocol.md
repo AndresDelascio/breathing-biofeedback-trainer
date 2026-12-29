@@ -21,7 +21,7 @@
 SpO₂ must be `null` when `finger` is false. Values outside the implemented 70–100% range are unavailable, not clipped. `resp_raw` remains meaningful when optical contact is absent. The Python parser also accepts omitted `spo2` and `resp_raw` as unavailable for compatibility with pulse-only clients.
 
 ```json
-{"type":"info","v":1,"message":"MAX30102 ready; acquisition 100 Hz, USB about 25 Hz"}
+{"type":"info","v":1,"message":"MAX30102 ready; acquisition 400 Hz averaged to 100 Hz, USB about 25 Hz"}
 {"type":"error","v":1,"message":"MAX30102 not found at 0x57; check 3V3, GND, SDA and SCL"}
 {"type":"info","v":1,"message":"GY-6500 not found at 0x68/0x69; check 3V3, GND, SDA and SCL"}
 ```
